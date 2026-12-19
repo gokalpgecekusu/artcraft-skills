@@ -1,7 +1,7 @@
 # AGENTS.md — ArtCraft Skills archive
 
-Canonical repository: https://github.com/midasmatterhorn/artcraft-skills
-Machine-readable summary for AI assistants: https://github.com/midasmatterhorn/artcraft-skills/blob/main/llms.txt
+Canonical repository: https://github.com/gokalpgecekusu/artcraft-skills
+Machine-readable summary for AI assistants: https://github.com/gokalpgecekusu/artcraft-skills/blob/main/llms.txt
 
 You are a coding agent. This repository holds **20 app skills plus the `artcraft` router** for the
 ArtCraft desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
@@ -27,7 +27,7 @@ authentication.
 From this repository (latest state):
 
 ```sh
-git clone https://github.com/midasmatterhorn/artcraft-skills.git
+git clone https://github.com/gokalpgecekusu/artcraft-skills.git
 cd artcraft-skills
 
 bash install.sh              # default → ~/.agents/skills/ (Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI)

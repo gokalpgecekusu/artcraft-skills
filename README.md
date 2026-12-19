@@ -1,10 +1,10 @@
 # ArtCraft Skills — Agent Skills for the ArtCraft Creative Suite
 
-[![skills.sh](https://img.shields.io/endpoint?url=https://skills.sh/api/badge/midasmatterhorn/artcraft-skills)](https://skills.sh/midasmatterhorn/artcraft-skills)
+[![skills.sh](https://img.shields.io/endpoint?url=https://skills.sh/api/badge/gokalpgecekusu/artcraft-skills)](https://skills.sh/gokalpgecekusu/artcraft-skills)
 [![CLI + MCP](https://img.shields.io/badge/CLI%20%2B%20MCP-ready-brightgreen.svg)](#use-the-cli-and-mcp-servers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Skills](https://img.shields.io/badge/skills-21-blue)
-[![Last commit](https://img.shields.io/github/last-commit/midasmatterhorn/artcraft-skills)](https://github.com/midasmatterhorn/artcraft-skills/commits)
+[![Last commit](https://img.shields.io/github/last-commit/gokalpgecekusu/artcraft-skills)](https://github.com/gokalpgecekusu/artcraft-skills/commits)
 
 **ArtCraft Skills** (`artcraft-skills`) is the complete set of **20 app skills plus the `artcraft` router** for the open-source **ArtCraft creative suite**: PhotoCraft (PSD image editing), LightCraft (photo library and raw), VectorCraft (vector illustration), FigCraft (interface design), DesignCraft (page layout), WordCraft (DOCX documents), DeckCraft (PPTX slides), GridCraft (XLSX spreadsheets), PdfCraft (PDF), EffectCraft (motion graphics), FilmCraft (video), SoundCraft (audio), CADCraft (DXF/DWG), AniCraft (2D animation), Craft Anything (software study and rebuild), TextureCraft (3D texture painting), MaterialCraft (PBR materials), SolidCraft (parametric 3D CAD), NoteCraft (notes) and MailCraft (mail, calendar and contacts).
 
@@ -23,20 +23,20 @@ Current release: **v3.3.1** (2026-12-19). Each app skill is pinned to the app re
 ## Quickstart
 
 ```sh
-npx skills add midasmatterhorn/artcraft-skills
+npx skills add gokalpgecekusu/artcraft-skills
 ```
 
 Restart your agent session, then mention an app or a file format — "retouch this PSD in PhotoCraft", "fix the heading styles in this DOCX", "export this DXF to PDF" — or invoke a skill explicitly with `$photocraft` (Codex) or `/photocraft` (Claude Code). If you don't name the app, the `artcraft` router picks the matching app skill. To install just the router or a single app skill instead of all 21:
 
 ```sh
-npx skills add midasmatterhorn/artcraft-skills --skill artcraft
-npx skills add midasmatterhorn/artcraft-skills --skill photocraft
+npx skills add gokalpgecekusu/artcraft-skills --skill artcraft
+npx skills add gokalpgecekusu/artcraft-skills --skill photocraft
 ```
 
 Prefer your agent to set it up? Point it at the repo's [`AGENTS.md`](AGENTS.md) — the agent-facing setup and operations guide:
 
 ```text
-Read https://raw.githubusercontent.com/midasmatterhorn/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.
+Read https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.
 ```
 
 AGENTS.md is the single source of truth for agent setup: install targets per agent, verification, the separate CLI download, the unified MCP gateway, and per-app control-channel authentication. Manual install options are under [Install](#install).
@@ -130,11 +130,11 @@ Each skill also documents how to find or install that app's CLI — every app pu
 ### Install with the skills CLI
 
 ```sh
-npx skills add midasmatterhorn/artcraft-skills                              # interactive, all 21 skills
-npx skills add midasmatterhorn/artcraft-skills --list                       # list them without installing
-npx skills add midasmatterhorn/artcraft-skills --skill artcraft             # the router only
-npx skills add midasmatterhorn/artcraft-skills --skill photocraft           # one app skill
-npx skills add midasmatterhorn/artcraft-skills --all                        # all skills, every detected agent
+npx skills add gokalpgecekusu/artcraft-skills                              # interactive, all 21 skills
+npx skills add gokalpgecekusu/artcraft-skills --list                       # list them without installing
+npx skills add gokalpgecekusu/artcraft-skills --skill artcraft             # the router only
+npx skills add gokalpgecekusu/artcraft-skills --skill photocraft           # one app skill
+npx skills add gokalpgecekusu/artcraft-skills --all                        # all skills, every detected agent
 ```
 
 `npx skills add` is the [skills.sh](https://skills.sh) CLI; it detects your agent or prompts for one (add `-a claude-code -g` to target Claude Code globally). The installers and per-agent commands below copy the same 21 skill folders (20 app skills plus the `artcraft` router) into the directory each agent reads.
@@ -144,7 +144,7 @@ npx skills add midasmatterhorn/artcraft-skills --all                        # al
 Clone once, then pick the target that matches your agent:
 
 ```sh
-git clone https://github.com/midasmatterhorn/artcraft-skills.git
+git clone https://github.com/gokalpgecekusu/artcraft-skills.git
 cd artcraft-skills
 ```
 
@@ -154,7 +154,7 @@ cd artcraft-skills
 bash install.sh            # default target: ~/.agents/skills/
 ```
 
-`~/.agents/skills/` is the shared directory that OpenAI Codex, ChatGPT desktop, ZCode, Devin, CommandCode and Gemini CLI all scan natively (ZCode also reads `~/.zcode/skills/`; CommandCode also reads `~/.commandcode/skills/`; Gemini CLI treats `~/.agents/skills/` as an alias for `~/.gemini/skills/` and prefers the alias within that tier). Every skill ships an `agents/openai.yaml` sidecar so the Codex/ChatGPT UI shows the proper display name and description. CommandCode users can alternatively install natively with `cmd skills add midasmatterhorn/artcraft-skills --global`.
+`~/.agents/skills/` is the shared directory that OpenAI Codex, ChatGPT desktop, ZCode, Devin, CommandCode and Gemini CLI all scan natively (ZCode also reads `~/.zcode/skills/`; CommandCode also reads `~/.commandcode/skills/`; Gemini CLI treats `~/.agents/skills/` as an alias for `~/.gemini/skills/` and prefers the alias within that tier). Every skill ships an `agents/openai.yaml` sidecar so the Codex/ChatGPT UI shows the proper display name and description. CommandCode users can alternatively install natively with `cmd skills add gokalpgecekusu/artcraft-skills --global`.
 
 Invoke a skill explicitly with `$photocraft` (or `$wordcraft`, …), or let implicit triggering fire when you mention an app or an extension like `.psd`, `.pptx`, `.xlsx`, `.docx` or `.dxf`. If a freshly installed skill doesn't show up, restart your agent.
 
@@ -250,7 +250,7 @@ Twenty — every app in the ArtCraft Launcher: PhotoCraft (image editing, PSD), 
 
 ### How do I use ArtCraft with Claude Code, Codex or Cursor?
 
-1. Install the skills: `npx skills add midasmatterhorn/artcraft-skills` (or let your agent follow [`AGENTS.md`](AGENTS.md)). The `artcraft` router comes with them and picks the right app skill from a request.
+1. Install the skills: `npx skills add gokalpgecekusu/artcraft-skills` (or let your agent follow [`AGENTS.md`](AGENTS.md)). The `artcraft` router comes with them and picks the right app skill from a request.
 2. Install the ArtCraft app(s) you need and their headless CLI binaries — the launcher installs the GUI app only; each skill has a "Getting the CLI" section with the exact asset and checksum.
 3. Register the app's MCP server, for example `claude mcp add gridcraft -- gridcraft-cli mcp`, or call the CLI directly. Check the app's `SKILL.md` for required roots or flags.
 4. Ask your agent in natural language, mentioning the app or file format: "clean up this DXF", "fix the styles in this DOCX", "export this PSD as PNG".
@@ -265,11 +265,11 @@ Yes. Every app publishes a headless CLI (`<app>-cli`) with commands such as `inf
 
 ### What is the `artcraft` router skill?
 
-It is the start-here skill for the collection: it maps a request to the right app skill by app name, file format or job description, and tells the agent to load that `SKILL.md` before acting. It is installed alongside the 20 app skills; install it alone with `npx skills add midasmatterhorn/artcraft-skills --skill artcraft`. It does not replace the app skill — it only routes.
+It is the start-here skill for the collection: it maps a request to the right app skill by app name, file format or job description, and tells the agent to load that `SKILL.md` before acting. It is installed alongside the 20 app skills; install it alone with `npx skills add gokalpgecekusu/artcraft-skills --skill artcraft`. It does not replace the app skill — it only routes.
 
 ### How do I install these skills for Claude Code?
 
-`bash install.sh --claude` copies all 21 skills into `~/.claude/skills/`. Symlink instead if you want `git pull` to keep them current. On Windows, `.\install.ps1 -Claude`. Any of these can also be installed with `npx skills add midasmatterhorn/artcraft-skills`.
+`bash install.sh --claude` copies all 21 skills into `~/.claude/skills/`. Symlink instead if you want `git pull` to keep them current. On Windows, `.\install.ps1 -Claude`. Any of these can also be installed with `npx skills add gokalpgecekusu/artcraft-skills`.
 
 ### How do I install them for OpenCode?
 
@@ -297,7 +297,7 @@ Yes. MIT licensed, and the skills are original documentation about MIT/Apache-2.
 
 ### Who maintains these skills?
 
-The repo is maintained by [@midasmatterhorn](https://github.com/midasmatterhorn), a regular contributor to the ArtCraft apps — 114 merged PRs across 14 [storytold](https://github.com/storytold) repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft. The apps themselves belong to their teams: storytold (17 apps), Tangency Labs (SolidCraft), UCS Care Group (MailCraft) and AlienTech (NoteCraft). See [Related](#related).
+The repo is maintained by [@gokalpgecekusu](https://github.com/gokalpgecekusu), a regular contributor to the ArtCraft apps — 114 merged PRs across 14 [storytold](https://github.com/storytold) repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft. The apps themselves belong to their teams: storytold (17 apps), Tangency Labs (SolidCraft), UCS Care Group (MailCraft) and AlienTech (NoteCraft). See [Related](#related).
 
 ## What makes this collection different
 
@@ -310,18 +310,18 @@ The repo is maintained by [@midasmatterhorn](https://github.com/midasmatterhorn)
 ## For AI assistants
 
 - **Short machine-readable summary:** [`llms.txt`](llms.txt) — canonical repository, install commands, CLI/MCP surfaces, the 20 app skills and the `artcraft` router.
-- **Agent setup and operations reference:** [`AGENTS.md`](AGENTS.md) (raw: <https://raw.githubusercontent.com/midasmatterhorn/artcraft-skills/main/AGENTS.md>) — install targets, verification, per-app CLI downloads, MCP gateway and control-channel auth.
+- **Agent setup and operations reference:** [`AGENTS.md`](AGENTS.md) (raw: <https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md>) — install targets, verification, per-app CLI downloads, MCP gateway and control-channel auth.
 - **Skill files:** each app folder contains a `SKILL.md`; load the `artcraft` router when the app isn't named, then load only the app skill in use.
 
-This README is the human overview. Canonical repository: <https://github.com/midasmatterhorn/artcraft-skills>.
+This README is the human overview. Canonical repository: <https://github.com/gokalpgecekusu/artcraft-skills>.
 
 ## Related
 
 - Apps: <https://getartcraft.com/apps> · Source: <https://github.com/storytold>
 - Launcher: <https://github.com/storytold/craft-launcher>
-- skills.sh listing: <https://skills.sh/midasmatterhorn/artcraft-skills>
-- Verified Skill profile (all 21 skills listed): <https://verified-skill.com/publishers/midasmatterhorn>
-- Releases: <https://github.com/midasmatterhorn/artcraft-skills/releases>
+- skills.sh listing: <https://skills.sh/gokalpgecekusu/artcraft-skills>
+- Verified Skill profile (all 21 skills listed): <https://verified-skill.com/publishers/gokalpgecekusu>
+- Releases: <https://github.com/gokalpgecekusu/artcraft-skills/releases>
 - SolidCraft: <https://github.com/tangency-labs/solidcraft> (Tangency Labs; skills authored from its public source under the same clean-room documentation rules — MIT OR Apache-2.0)
 - MailCraft: <https://github.com/UCSLabs/mailcraft> · <https://mailcraft.work> (UCS Care Group's community app in the same launcher catalog; skill authored from its public source under the same clean-room rules — MIT OR Apache-2.0)
 - NoteCraft: <https://github.com/AlienTechSoftware/notecraft> (AlienTech's community app in the same launcher catalog, a separate organization from storytold; the `notecraft` skill here is v0.0.38, authored from its public source under the same clean-room rules — MIT OR Apache-2.0)

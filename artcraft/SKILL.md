@@ -17,7 +17,7 @@ Matches ArtCraft Skills 3.3.1 (router, 2026-12-19).
 
 # ArtCraft Skills
 
-**Start here.** This is the router for the [ArtCraft Skills](https://github.com/midasmatterhorn/artcraft-skills)
+**Start here.** This is the router for the [ArtCraft Skills](https://github.com/gokalpgecekusu/artcraft-skills)
 collection: 20 app skills plus this router for the open-source ArtCraft creative suite. This file
 only picks the right skill — the app's `SKILL.md` carries the commands, capabilities, limits and
 verification protocol. Load it before answering.
@@ -100,18 +100,18 @@ formats; do not describe an app from another app's skill.
 ## Install and update
 
 The full collection — this router plus 20 app skills — is MIT licensed and lives at
-<https://github.com/midasmatterhorn/artcraft-skills>.
+<https://github.com/gokalpgecekusu/artcraft-skills>.
 
 ```sh
-npx skills add midasmatterhorn/artcraft-skills              # all 21 skills
-npx skills add midasmatterhorn/artcraft-skills --skill artcraft   # just this router (then add app skills)
+npx skills add gokalpgecekusu/artcraft-skills              # all 21 skills
+npx skills add gokalpgecekusu/artcraft-skills --skill artcraft   # just this router (then add app skills)
 ```
 
 For per-agent install targets, the separate CLI downloads, the unified `craft-ai-mcp --stdio`
 gateway and control-channel authentication, read the repository's
-[`AGENTS.md`](https://github.com/midasmatterhorn/artcraft-skills/blob/main/AGENTS.md). The
-[`README.md`](https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md) is the human
-overview; [`llms.txt`](https://github.com/midasmatterhorn/artcraft-skills/blob/main/llms.txt) is the
+[`AGENTS.md`](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md). The
+[`README.md`](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md) is the human
+overview; [`llms.txt`](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/llms.txt) is the
 short machine-readable summary.
 
 ## Working with an AI agent

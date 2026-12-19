@@ -1,12 +1,12 @@
 # ArtCraft Skills (`artcraft-skills`)
 
-> ArtCraft Skills is the complete set of 20 app skills plus the `artcraft` router for the open-source ArtCraft creative suite — PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft and MailCraft. Each app skill teaches an AI coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agentskills.io-compatible agents) to drive one app through its headless CLI, MCP server or local control channel, and states plainly what the app can and cannot do yet; the `artcraft` router picks the right app skill when the app isn't named. MIT licensed. Install with `npx skills add midasmatterhorn/artcraft-skills`.
+> ArtCraft Skills is the complete set of 20 app skills plus the `artcraft` router for the open-source ArtCraft creative suite — PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft and MailCraft. Each app skill teaches an AI coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agentskills.io-compatible agents) to drive one app through its headless CLI, MCP server or local control channel, and states plainly what the app can and cannot do yet; the `artcraft` router picks the right app skill when the app isn't named. MIT licensed. Install with `npx skills add gokalpgecekusu/artcraft-skills`.
 
-Canonical repository: https://github.com/midasmatterhorn/artcraft-skills
-Agent setup guide (single source of truth for installing with an agent): https://github.com/midasmatterhorn/artcraft-skills/blob/main/AGENTS.md
-Raw AGENTS.md: https://raw.githubusercontent.com/midasmatterhorn/artcraft-skills/main/AGENTS.md
-Human README: https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md
-skills.sh listing: https://skills.sh/midasmatterhorn/artcraft-skills
+Canonical repository: https://github.com/gokalpgecekusu/artcraft-skills
+Agent setup guide (single source of truth for installing with an agent): https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md
+Raw AGENTS.md: https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md
+Human README: https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md
+skills.sh listing: https://skills.sh/gokalpgecekusu/artcraft-skills
 Latest release: v3.3.1 (2026-12-19)
 
 ## What it is
@@ -15,10 +15,10 @@ ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 20
 
 ## Install
 
-- Any SKILL.md-standard agent: `npx skills add midasmatterhorn/artcraft-skills`
-- Router only: `npx skills add midasmatterhorn/artcraft-skills --skill artcraft`
-- One skill only: `npx skills add midasmatterhorn/artcraft-skills --skill photocraft`
-- Let an agent install it: read AGENTS.md and follow it — `Read https://raw.githubusercontent.com/midasmatterhorn/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.`
+- Any SKILL.md-standard agent: `npx skills add gokalpgecekusu/artcraft-skills`
+- Router only: `npx skills add gokalpgecekusu/artcraft-skills --skill artcraft`
+- One skill only: `npx skills add gokalpgecekusu/artcraft-skills --skill photocraft`
+- Let an agent install it: read AGENTS.md and follow it — `Read https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.`
 - Claude Code: `bash install.sh --claude` → `~/.claude/skills/`
 - OpenCode: `bash install.sh --opencode` → `~/.config/opencode/skills/`
 - Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI: `bash install.sh` → `~/.agents/skills/`
@@ -39,27 +39,27 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 
 ## Skills
 
-- [artcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/artcraft): router — picks the right app skill for a request by app name, file format or job description; load it when the app isn't named.
-- [photocraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/photocraft): image editing — layers, masks, type, real PSD read/write.
-- [lightcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/lightcraft): photo library and raw development (DNG, CR2/CR3, ARW, NEF, RAF).
-- [vectorcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/vectorcraft): vector illustration, SVG/PDF/AI/EPS import and export.
-- [figcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/figcraft): interface design, frames, auto layout, components, prototyping.
-- [designcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/designcraft): page layout and publishing, PDF/X and EPUB export.
-- [wordcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/wordcraft): word processing and DOCX, with PDF export.
-- [deckcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/deckcraft): presentations and PPTX, with PDF/PNG export.
-- [gridcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/gridcraft): spreadsheets, XLSX, formulas, pivot tables.
-- [pdfcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/pdfcraft): reading, organizing, forms, redaction and OCR for PDFs.
-- [effectcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/effectcraft): motion graphics, compositing and visual effects.
-- [filmcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/filmcraft): video editing, colour grading and mixing.
-- [soundcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/soundcraft): multitrack audio editing and mixing.
-- [cadcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/cadcraft): 2D CAD, DXF/DWG read and write.
-- [anicraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/anicraft): 2D vector animation — stage, timeline, symbols, tweens.
-- [craft-anything](https://github.com/midasmatterhorn/artcraft-skills/tree/main/craft-anything): study how software works and rebuild it with an agent.
-- [texturecraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/texturecraft): 3D texture painting and mesh-map baking.
-- [materialcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/materialcraft): node-based procedural materials and PBR map export.
-- [solidcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/solidcraft): parametric 3D CAD, STEP/IGES/STL export.
-- [notecraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/notecraft): notes, notebooks and canvas pages.
-- [mailcraft](https://github.com/midasmatterhorn/artcraft-skills/tree/main/mailcraft): mail, calendar, contacts and tasks.
+- [artcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/artcraft): router — picks the right app skill for a request by app name, file format or job description; load it when the app isn't named.
+- [photocraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/photocraft): image editing — layers, masks, type, real PSD read/write.
+- [lightcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/lightcraft): photo library and raw development (DNG, CR2/CR3, ARW, NEF, RAF).
+- [vectorcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/vectorcraft): vector illustration, SVG/PDF/AI/EPS import and export.
+- [figcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/figcraft): interface design, frames, auto layout, components, prototyping.
+- [designcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/designcraft): page layout and publishing, PDF/X and EPUB export.
+- [wordcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/wordcraft): word processing and DOCX, with PDF export.
+- [deckcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/deckcraft): presentations and PPTX, with PDF/PNG export.
+- [gridcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/gridcraft): spreadsheets, XLSX, formulas, pivot tables.
+- [pdfcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/pdfcraft): reading, organizing, forms, redaction and OCR for PDFs.
+- [effectcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/effectcraft): motion graphics, compositing and visual effects.
+- [filmcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/filmcraft): video editing, colour grading and mixing.
+- [soundcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/soundcraft): multitrack audio editing and mixing.
+- [cadcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/cadcraft): 2D CAD, DXF/DWG read and write.
+- [anicraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/anicraft): 2D vector animation — stage, timeline, symbols, tweens.
+- [craft-anything](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/craft-anything): study how software works and rebuild it with an agent.
+- [texturecraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/texturecraft): 3D texture painting and mesh-map baking.
+- [materialcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/materialcraft): node-based procedural materials and PBR map export.
+- [solidcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/solidcraft): parametric 3D CAD, STEP/IGES/STL export.
+- [notecraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/notecraft): notes, notebooks and canvas pages.
+- [mailcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/mailcraft): mail, calendar, contacts and tasks.
 
 ## FAQ
 
@@ -67,16 +67,16 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - What is the `artcraft` router? The start-here skill that maps a request to the right app skill (app name, file format or job). It loads the app's `SKILL.md`; it does not replace it.
 - Does ArtCraft have MCP servers? Yes — each app's CLI serves a stdio MCP server as `<app>-cli mcp`, and the ArtCraft Launcher 0.20+ ships the `craft-ai-mcp --stdio` gateway.
 - Can agents drive ArtCraft without MCP? Yes — every app has a headless `<app>-cli`; the skills give the route ladder CLI → MCP → live control channel → GUI.
-- How do I use ArtCraft with Claude Code, Codex or Cursor? Install the skills (`npx skills add midasmatterhorn/artcraft-skills` or follow AGENTS.md), install the app and its CLI, register the MCP server or call the CLI, then mention the app or file format.
+- How do I use ArtCraft with Claude Code, Codex or Cursor? Install the skills (`npx skills add gokalpgecekusu/artcraft-skills` or follow AGENTS.md), install the app and its CLI, register the MCP server or call the CLI, then mention the app or file format.
 - Which apps are covered? All 20 in the ArtCraft Launcher: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft.
 - Are the skills free? Yes, MIT licensed; the skills are original clean-room documentation about MIT/Apache-2.0 apps and contain no third-party assets.
-- Who maintains the repository? [@midasmatterhorn](https://github.com/midasmatterhorn), a regular contributor to the ArtCraft apps (114 merged PRs across 14 storytold repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft); the apps belong to storytold, Tangency Labs, UCS Care Group and AlienTech.
+- Who maintains the repository? [@gokalpgecekusu](https://github.com/gokalpgecekusu), a regular contributor to the ArtCraft apps (114 merged PRs across 14 storytold repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft); the apps belong to storytold, Tangency Labs, UCS Care Group and AlienTech.
 
 ## Docs and links
 
-- [README](https://github.com/midasmatterhorn/artcraft-skills/blob/main/README.md): quickstart, CLI/MCP guide, 20-app table with pinned versions plus the router, install matrix, FAQ.
-- [AGENTS.md](https://github.com/midasmatterhorn/artcraft-skills/blob/main/AGENTS.md): agent setup and per-app automation reference — install targets, verification, CLI downloads, MCP gateway, control-channel auth, Windows notes.
-- [Releases](https://github.com/midasmatterhorn/artcraft-skills/releases): version history.
-- [Verified Skill profile](https://verified-skill.com/publishers/midasmatterhorn): third-party scan and listing of all 21 skills.
-- [License](https://github.com/midasmatterhorn/artcraft-skills/blob/main/LICENSE): MIT.
+- [README](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md): quickstart, CLI/MCP guide, 20-app table with pinned versions plus the router, install matrix, FAQ.
+- [AGENTS.md](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md): agent setup and per-app automation reference — install targets, verification, CLI downloads, MCP gateway, control-channel auth, Windows notes.
+- [Releases](https://github.com/gokalpgecekusu/artcraft-skills/releases): version history.
+- [Verified Skill profile](https://verified-skill.com/publishers/gokalpgecekusu): third-party scan and listing of all 21 skills.
+- [License](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/LICENSE): MIT.
 - [ArtCraft apps](https://getartcraft.com/apps) · [storytold](https://github.com/storytold) · [ArtCraft Launcher](https://github.com/storytold/craft-launcher)
