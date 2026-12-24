@@ -18,7 +18,19 @@ ArtCraft is the open-source, clean-room creative suite from the [`storytold`](ht
 
 Current release: **v4.0.1** (2026-12-24). Each app skill is pinned to the app release and commit it describes; the apps are early alpha and move fast.
 
-**Contents:** [Quickstart](#quickstart) · [CLI and MCP](#use-the-cli-and-mcp-servers) · [The skills](#the-skills) · [Install](#install) · [FAQ](#faq) · [What makes this collection different](#what-makes-this-collection-different) · [For AI assistants](#for-ai-assistants) · [Related](#related) · [Contributing](#contributing) · [License](#license)
+**Contents:** [Let your agent set it up](#let-your-agent-set-it-up) · [Quickstart](#quickstart) · [CLI and MCP](#use-the-cli-and-mcp-servers) · [The skills](#the-skills) · [Install](#install) · [FAQ](#faq) · [What makes this collection different](#what-makes-this-collection-different) · [For AI assistants](#for-ai-assistants) · [Related](#related) · [Contributing](#contributing) · [License](#license)
+
+## Let your agent set it up
+
+<a href="AGENTS.md"><img src="assets/agent-setup.svg" alt="Paste one line, get 21 skills. A speech bubble says: Read AGENTS.md and install the ArtCraft skills." width="100%"></a>
+
+**Paste this into your agent:**
+
+```text
+Read https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.
+```
+
+It installs all 21 skills in the right folder and checks them. [`AGENTS.md`](AGENTS.md) also shows your agent how to get the app CLIs and connect over MCP. It works with Codex, Claude Code, Cursor, Gemini CLI, OpenCode and any agent that reads `SKILL.md`. To install by hand, see [Install](#install).
 
 ## Quickstart
 
@@ -42,14 +54,6 @@ Prefer a download? Every release has one package per system:
 | Linux | [`artcraft-skills-v4.0.1-linux.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.1/artcraft-skills-v4.0.1-linux.zip) |
 
 All three hold the same 21 skills. Each one gives only its own system's paths, commands and install steps. [Install from a release package](#install-from-a-release-package) has the unpack commands.
-
-Prefer your agent to set it up? Point it at the repo's [`AGENTS.md`](AGENTS.md) — the agent-facing setup and operations guide:
-
-```text
-Read https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.
-```
-
-AGENTS.md is the single source of truth for agent setup: install targets per agent, verification, the separate CLI download, the unified MCP gateway, and per-app control-channel authentication. Manual install options are under [Install](#install).
 
 ## Use the CLI and MCP servers
 
@@ -118,7 +122,7 @@ Each skill also documents how to find or install that app's CLI — every app pu
 
 ## Install
 
-> **Setting up with your coding agent?** Use the [AGENTS.md handoff](#quickstart) — it is the single source of truth for agent setup, including the CLI download and MCP gateway. The instructions below are the manual route for humans.
+> **Setting up with your coding agent?** Use the [AGENTS.md handoff](#let-your-agent-set-it-up) — it is the single source of truth for agent setup, including the CLI download and MCP gateway. The instructions below are the manual route for humans.
 
 **Works with:** any agent that implements the [agentskills.io](https://agentskills.io) `SKILL.md` standard — Claude Code, OpenAI Codex & ChatGPT desktop, OpenCode, Devin, CommandCode, ZCode, Gemini CLI, Google Antigravity, Cursor and more.
 
