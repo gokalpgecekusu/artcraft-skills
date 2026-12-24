@@ -21,9 +21,27 @@ Matches SoundCraft 0.21.0.
 **Start here.** SoundCraft is a pre-alpha, clean-room Pro Tools-shaped DAW — multitrack audio/MIDI sessions, a mixer with CLAP/VST3/AU hosting, automation, recording, bounce — one session per app, no tabs.
 
 - **Route ladder:** `soundcraft-cli` headless (`run`, `script`, `commands`, `describe`, `info`, `convert`) → `soundcraft-cli mcp` (stdio, 17 tools) → a running app's control channel (`--control <port>`, 18 methods, loopback, no authentication) → GUI.
-- **Installed version:** `soundcraft-cli --version` must print `soundcraft-cli 0.21.0`; with no CLI, `"/Applications/SoundCraft.app/Contents/MacOS/SoundCraft" --version` prints `soundcraft 0.21.0 (macos aarch64)`. If it differs, the installed build wins — re-check ids with `soundcraft-cli commands --json` and `describe ID` before trusting any count or parameter below.
+- **Installed version:** `soundcraft-cli --version` must print `soundcraft-cli 0.21.0`. If it differs, the installed build wins — re-check ids with `soundcraft-cli commands --json` and `describe ID` before trusting any count or parameter below.
+  <!-- os:macos -->
+  With no CLI, `"/Applications/SoundCraft.app/Contents/MacOS/SoundCraft" --version` prints `soundcraft 0.21.0 (macos aarch64)`.
+  <!-- os:end -->
+  <!-- os:windows -->
+  The CLI adds the platform: `soundcraft-cli 0.21.0 (windows x86_64)`. The installed copy is `"$env:LOCALAPPDATA\Programs\ArtCraft\SoundCraft\soundcraft-cli.exe"`.
+  <!-- os:end -->
+  <!-- os:linux -->
+  The CLI adds the platform: `soundcraft-cli 0.21.0 (linux x86_64)` on x86_64. A deb or rpm install puts it at `/usr/bin/soundcraft-cli`.
+  <!-- os:end -->
 - **Biggest limit:** session interchange is import-only — no AAF/OMF/`.ptx` export and no rate conversion of AAF media. Never promise that, MIDI output/clock, MP3/AAC export, ADM/Atmos or video export.
-- **Install reality:** a launcher-only install has no CLI (the bundle holds only `SoundCraft`); agent runs use `--no-audio` and a throwaway `SOUNDCRAFT_CONFIG_DIR`.
+<!-- os:macos -->
+- **Install reality:** a launcher-only install has no CLI (the bundle holds only `SoundCraft`).
+<!-- os:end -->
+<!-- os:windows -->
+- **Install reality:** the Windows installer and portable zip hold `soundcraft-cli.exe`, but the installer does not add it to `PATH`.
+<!-- os:end -->
+<!-- os:linux -->
+- **Install reality:** deb, rpm, Flatpak and tarball packages hold `soundcraft-cli`; the AppImage starts the desktop app only.
+<!-- os:end -->
+- **Agent runs:** use `--no-audio` and a throwaway `SOUNDCRAFT_CONFIG_DIR`.
 
 ## Overview
 
@@ -160,16 +178,39 @@ Do not assign these; each is absent or partial:
 
 ## How to operate
 
+<!-- os:macos -->
 ### Launch on macOS
 
 - `open -a SoundCraft`, or `open -a SoundCraft --args --demo`. A terminal launch of the app executable with `--control` prints `SOUNDCRAFT_CONTROL_PORT=<port>` on **stdout**; `open -a … --args` does not show it, so prefer a fixed port there.
+<!-- os:end -->
+<!-- os:windows -->
+### Launch on Windows
+
+- Start SoundCraft from the Start menu, or run `soundcraft.exe` from its install folder: `& "$env:LOCALAPPDATA\Programs\ArtCraft\SoundCraft\soundcraft.exe" --demo`. The release build is a GUI program, so a console may not show its output: pass a fixed port with `--control`.
+<!-- os:end -->
+<!-- os:linux -->
+### Launch on Linux
+
+- Start SoundCraft from the desktop menu, or run `soundcraft` (deb, rpm), `bin/soundcraft` in the unpacked tarball, the AppImage file, or `flatpak run ai.storyteller.soundcraft`. A terminal launch with `--control` prints `SOUNDCRAFT_CONTROL_PORT=<port>` on **stdout**.
+<!-- os:end -->
 - App flags (`apps/soundcraft/src/launch_args.rs`): `--demo` / `--sample`, `--no-audio` (never open an output device in a smoke test), `--control <port>` (`0` = pick a free port and print it), `--version`/`-V`, `-h`/`--help`, and positional files: `.scraft` opens as a session, `.aaf` opens the Session Data (AAF) window, `.mid`/`.midi`/`.smf` imports MIDI, anything else imports as audio (`crates/ui-egui/src/dialogs/files.rs`).
 - Environment: `SOUNDCRAFT_CONTROL_PORT` (port or loopback `host:port`; another host is ignored with a warning), `SOUNDCRAFT_CONFIG_DIR` (the whole settings folder; empty disables it), `SOUNDCRAFT_NO_PREFS` (recommended for agent test runs), `SOUNDCRAFT_NO_SYSTEM_FONTS`, `SOUNDCRAFT_WAYLAND` (Linux: `1` keeps native Wayland instead of XWayland), `RUST_LOG`. On/off variables take `1/on/true/yes` or `0/off/false/no`.
+<!-- os:macos -->
 - Settings on macOS: `~/Library/Application Support/SoundCraft/` — `ui.json`, `Autosave/`, `Presets/`, `logs/soundcraft.log`. A `portable.txt` beside the executable switches to `<exe dir>/SoundCraftData`.
-- The Nightly channel is a separate bundle with a launcher-owned profile; do not pass its `--launch-profile`/`--profile-root` flags to `soundcraft-cli` (it refuses them with exit 2).
+<!-- os:end -->
+<!-- os:windows -->
+- Settings on Windows: `%APPDATA%\SoundCraft\`, which holds `ui.json`, `Autosave\`, `Presets\` and `logs\soundcraft.log`. The portable zip ships a `portable.txt` beside the executable, so that copy uses `SoundCraftData` beside it.
+- Isolate an agent run in PowerShell: `$env:SOUNDCRAFT_CONFIG_DIR = "$env:TEMP\soundcraft-agent-$PID"`.
+<!-- os:end -->
+<!-- os:linux -->
+- Settings on Linux: `$XDG_CONFIG_HOME/soundcraft/`, by default `~/.config/soundcraft/`, which holds `ui.json`, `Autosave/`, `Presets/` and `logs/soundcraft.log`. A `portable.txt` beside the executable switches to `<exe dir>/SoundCraftData`.
+- Isolate an agent run: `export SOUNDCRAFT_CONFIG_DIR="$(mktemp -d)"`.
+<!-- os:end -->
+- The Nightly channel is a separate build with a launcher-owned profile; do not pass its `--launch-profile`/`--profile-root` flags to `soundcraft-cli` (it refuses them with exit 2).
 
 ### Getting the CLI (the launcher installs the app, not the CLI)
 
+<!-- os:macos -->
 The ArtCraft Launcher installs `SoundCraft.app`; it does not put `soundcraft-cli` on your `PATH`. It ships **no** CLI binary inside the bundle — `Contents/MacOS` holds only `SoundCraft` — so a launcher-only install has no `soundcraft-cli` at all. The CLI is published on the app's GitHub release: `soundcraft-cli-0.21.0-macos-universal.zip`, **9,862,432 bytes (9.4 MB)**, SHA-256 `8f765ae92917254b5231d75e89acf903f7258f23d1604305385fbe93efcdb6a7` (the `SHA256SUMS.txt` asset is 5,123 bytes). `soundcraft-cli` answering *command not found* means "not installed yet", not "not supported".
 
 Find it, in this order:
@@ -186,7 +227,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/Downloads/soundcraft-cli" && cd "$HOME/Downlo
 curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
 expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
 actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-[ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+[ -n "$expected" ] && [ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
 unzip -oq "$ASSET"
 install -m 0755 "soundcraft-cli-$APP_VER-macos-universal/soundcraft-cli" "$HOME/.local/bin/soundcraft-cli"
 "$HOME/.local/bin/soundcraft-cli" --version
@@ -195,6 +236,87 @@ install -m 0755 "soundcraft-cli-$APP_VER-macos-universal/soundcraft-cli" "$HOME/
 `~/.local/bin` must be on `PATH` for the shell that runs the skill: `export PATH="$HOME/.local/bin:$PATH"` (put it in your shell profile to keep it).
 
 The downloaded asset unzips to `soundcraft-cli` plus licences and a README, and `--version` prints `soundcraft-cli 0.21.0 (macos aarch64)`. Rules: never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an existing `soundcraft-cli` of a different version without telling the user. macOS is what this recipe covers; on Linux/Windows the CLI ships inside the app package.
+<!-- os:end -->
+
+<!-- os:windows -->
+The Windows MSI installer and portable zip hold `soundcraft-cli.exe` beside `soundcraft.exe`. The
+release publishes no separate Windows CLI zip. The installer does not add its folder to `PATH`, so
+`soundcraft-cli` answering *command not found* does not mean "not supported".
+
+Find it, in this order:
+
+1. **On `PATH`**: `Get-Command soundcraft-cli.exe`, then check `--version`.
+2. **Installed copy**: the installer defaults to the current account and also offers an install for
+   everyone.
+
+   ```powershell
+   $cli = "$env:LOCALAPPDATA\Programs\ArtCraft\SoundCraft\soundcraft-cli.exe"
+   if (-not (Test-Path $cli)) { $cli = "$env:ProgramFiles\ArtCraft\SoundCraft\soundcraft-cli.exe" }
+   & $cli --version
+   ```
+
+3. **Download the portable zip** from the release, in Windows PowerShell:
+
+```powershell
+$v = '0.21.0'; $a = "soundcraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/soundcraft/releases/download/v$v"
+$dir = "$HOME\Downloads\soundcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter soundcraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+`--version` must report 0.21.0. A different version means the CLI has drifted from this skill: re-check
+ids with `soundcraft-cli commands` before trusting them. The examples below write `soundcraft-cli`, so
+add the folder to `PATH` for this session: `$env:Path = "$(Split-Path $cli);$env:Path"`.
+
+Rules: never unzip into `C:\Program Files`, and never replace an existing `soundcraft-cli.exe` of a
+different version without telling the user. Prefer the installed copy. The project README lists the
+installers and executables as code-signed.
+<!-- os:end -->
+
+
+<!-- os:linux -->
+Every Linux package except the AppImage holds `soundcraft-cli`, so `soundcraft-cli` answering
+*command not found* means "not on `PATH`" or "not installed yet", not "not supported".
+
+Find it, in this order:
+
+1. **On `PATH`**: `command -v soundcraft-cli`. A deb or rpm install puts it at
+   `/usr/bin/soundcraft-cli`.
+2. **Flatpak**: `flatpak run --command=soundcraft-cli ai.storyteller.soundcraft --version`. The
+   sandbox limits which files it can reach.
+3. **AppImage**: it starts the desktop app only. Use step 4 for the CLI.
+4. **Download the tarball** from the release:
+
+```sh
+V=0.21.0; ARCH=$(uname -m)   # x86_64 or aarch64
+A="soundcraft-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/soundcraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/soundcraft-cli" && cd "$HOME/Downloads/soundcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name soundcraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+```
+
+`--version` must report 0.21.0. A different version means the CLI has drifted from this skill: re-check
+ids with `soundcraft-cli commands` before trusting them. To call it by name, link it:
+`mkdir -p ~/.local/bin && ln -s "$CLI" ~/.local/bin/soundcraft-cli`, with `~/.local/bin` on `PATH`.
+
+Rules: never `sudo` into `/usr/local`, and never replace an existing `soundcraft-cli` of a different
+version without telling the user. Prefer an installed package.
+<!-- os:end -->
+
 
 ### Document and window model
 
@@ -217,9 +339,14 @@ One session per app; `session.new`/`session.open`/`session.close` replace it. Pr
 ### Keyboard shortcuts
 
 Space play/stop; Shift+Space half-speed; Cmd+Space or F12 record; F1–F4 edit modes; F5–F10 tools (F6+F7 or F7+F8 = Smart Tool, Cmd/Ctrl+7 = Smart Tool, Cmd/Ctrl+6 = Pencil); Enter new memory location; Cmd+= Mix/Edit; Tab to transient; Cmd+Shift+N new tracks; Cmd+S/O/N save/open/new; Cmd+E separate; Cmd+D duplicate; Cmd+U strip silence; Cmd+Z undo; Cmd+Shift+K export clips; Cmd+Alt+B bounce mix; Cmd+P print score; Cmd+1 Transport, Cmd+3 Big Counter, Cmd+4 Automation, Cmd+5 Memory Locations, Cmd+9 Video; Alt+Shift+C track commit; Shift+A bypass a track's inserts; Cmd+Alt+[ / ] waveform zoom (held keys repeat); Cmd+Ctrl+1–5 zoom presets; Cmd+Alt+0–5 clip rating; Cmd+W close window; plain Left/Right centre the Edit window on the edit selection; Delete/Backspace clears the selection when no text field has focus. In Commands Keyboard Focus, single keys edit: N toggles Insertion Follows Playback, B separates, X/C/V cut/copy/paste, Z undo, O/E-adjacent keys move the timeline selection (`crates/ui-egui/src/shortcuts.rs`). Cmd+Alt+L is declared by both `clip.loop` and `edit.move_selection_left`; the keyboard handler resolves the earlier-registered `edit.move_selection_left`, so trigger Clip Loop by id. The in-app **Setup › Keyboard Shortcuts** window (`window.shortcuts`) is the live list.
+<!-- os:windows linux -->
+
+Read `Cmd` in this skill as `Ctrl` on this system (`crates/ui-egui/src/shortcuts.rs` `shortcut_label`). Two chord families have no key here: the `Cmd+Ctrl+1` to `Cmd+Ctrl+5` zoom presets (call `view.zoom_preset {"preset": 1}`) and `Cmd+Ctrl+S` search (use the Window menu). `Ctrl+Tab` tabs back, because the desktop takes `Alt+Tab`.
+<!-- os:end -->
 
 ### Recipes
 
+<!-- os:macos linux -->
 ```sh
 # Headless: demo session → set a level → insert an EQ → bounce → print the session JSON.
 soundcraft-cli run --demo \
@@ -236,9 +363,25 @@ soundcraft-cli convert in.wav out.aifc --bit-depth 24 --rate 48000
 
 # MIDI input: narrow a track to channel 1 of one device, then inspect what arrived.
 soundcraft-cli run --demo --cmd 'track.input={"track":"Keys","input":"MIDI:1:Launchkey MK3 MIDI 1"}'
+```
+<!-- os:end -->
 
+<!-- os:macos -->
+```sh
 # Live app (where a GUI is allowed): fixed control port, no output device, then drive it.
 open -a SoundCraft --args --demo --no-audio --control 7801
+```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+# Live app (where a GUI is allowed): fixed control port, no output device, then drive it.
+# With the tarball, start "$(dirname "$CLI")/soundcraft" instead.
+soundcraft --demo --no-audio --control 7801 &
+```
+<!-- os:end -->
+
+<!-- os:macos linux -->
+```sh
 soundcraft-cli app --port 7801 mix.new_bus '{"name":"Verb"}'
 soundcraft-cli app --port 7801 mix.send '{"track":"Bass","bus":"Verb","level_db":-12}'
 soundcraft-cli app --port 7801 automation.write_range '{"track":"Bass","param":"send_a_pan","start":0,"end":96000,"value":-0.5}'
@@ -266,6 +409,63 @@ claude mcp add soundcraft -- soundcraft-cli mcp --demo \
   --automation-write-root ./out
 claude mcp remove soundcraft      # undo when the session ends; the session file stays
 ```
+<!-- os:end -->
+
+
+<!-- os:windows -->
+```powershell
+# Headless: demo session → set a level → insert an EQ → bounce → print the session JSON.
+soundcraft-cli run --demo `
+  --cmd 'mix.volume={\"track\":\"Kick\",\"db\":-6}' `
+  --cmd 'mix.insert={\"track\":\"Bass\",\"plugin\":\"eq_7band\"}' `
+  --bounce mix.wav --inspect
+
+# Discover a build: ids + labels as text, then every detail as JSON.
+soundcraft-cli commands bounce
+soundcraft-cli commands --json --compact
+
+# Convert to a fresh file; aifc is a write alias, and a BWF source keeps its bext on WAV.
+soundcraft-cli convert in.wav out.aifc --bit-depth 24 --rate 48000
+
+# MIDI input: narrow a track to channel 1 of one device, then inspect what arrived.
+soundcraft-cli run --demo --cmd 'track.input={\"track\": \"Keys\",\"input\":\"MIDI:1:Launchkey MK3 MIDI 1\"}'
+
+# Live app (where a GUI is allowed): fixed control port, no output device, then drive it.
+$gui = Join-Path (Split-Path $cli) 'soundcraft.exe'
+Start-Process $gui -ArgumentList '--demo','--no-audio','--control','7801'
+soundcraft-cli app --port 7801 mix.new_bus '{\"name\":\"Verb\"}'
+soundcraft-cli app --port 7801 mix.send '{\"track\":\"Bass\",\"bus\":\"Verb\",\"level_db\":-12}'
+soundcraft-cli app --port 7801 automation.write_range '{\"track\":\"Bass\",\"param\":\"send_a_pan\",\"start\":0,\"end\":96000,\"value\":-0.5}'
+soundcraft-cli app --port 7801 audio.health '{}'
+soundcraft-cli app --port 7801 ui.screenshot '{\"path\":\"shot.png\"}'
+
+# Translate the interface while it runs, then bounce a bus.
+soundcraft-cli app --port 7801 ui.language '{\"language\":\"es\"}'
+soundcraft-cli app --port 7801 file.bounce_mix '{\"path\":\"mix.wav\",\"source\":\"Verb\"}'
+
+# Grid that follows the main counter, then a Clips/Markers grid, then back to a note value.
+soundcraft-cli run --in song.scraft --cmd 'view.grid={\"format\":\"timecode\",\"follow_main\":true}' --save song.scraft
+soundcraft-cli run --in song.scraft --cmd 'view.grid={\"format\":\"clips_markers\"}'
+soundcraft-cli run --in song.scraft --cmd 'view.grid={\"value\":\"1/16\"}'
+
+# Named clips from Strip Silence, then preview the ranges without touching the session.
+soundcraft-cli run --in song.scraft --cmd 'edit.strip_silence_preview={\"tracks\":[\"Vox\"]}'
+soundcraft-cli run --in song.scraft `
+  --cmd 'edit.strip_silence={\"tracks\":[\"Vox\"],\"mode\":\"strip\",\"name\":\"VOX\",\"number\":1,\"zeros\":2}' `
+  --save song.scraft --inspect
+
+# Give an MCP client a headless DAW confined to two read folders and one output folder.
+# The roots must exist. Quote '--' so PowerShell passes it on.
+New-Item -ItemType Directory -Force project, samples, out | Out-Null
+claude mcp add soundcraft '--' $cli mcp --demo `
+  --automation-read-root ./project --automation-read-root ./samples `
+  --automation-write-root ./out
+claude mcp remove soundcraft      # undo when the session ends; the session file stays
+```
+
+Windows PowerShell 5.1 strips plain double quotes from arguments to an `.exe`, so write each one as `\"`. When a JSON value holds a space, also put a space after a colon outside the quotes, as in the MIDI line, or the argument splits. A `soundcraft-cli script` file with one `ID JSON` per line avoids both rules; save it with `Set-Content -Encoding UTF8` (the reader accepts the BOM).
+<!-- os:end -->
+
 
 `mix.insert` takes a built-in id from `engine.plugins` (or a `clap:`/`vst3:`/`au:` id); `mix.send` needs the bus to exist. All positions in these examples are samples.
 
@@ -282,6 +482,9 @@ Legitimate work:
 - **Drive it headlessly** with `soundcraft-cli run` / `script` / `mcp`, or bridge MCP to a running app with `--connect`. Prefer `batch` for many edits (cap 1000), then `inspect_session` and `session.audio_health` to verify. Most document commands are undoable; queries, view/session settings, the live input toggles (`mix.record_arm`, `mix.input_monitor`, `track.set_record_to_input_only`) and the explicitly non-journaled `mix.insert_state` are not.
 - **Import an AAF only as a plan → review → import sequence.** Run `file.preview_aaf`, inspect `tracks` and `warnings`, choose `selected` indices, then pass the exact plan object to `file.import_aaf`. Keep `media_dir` as the folder the preview used; media must sit directly inside it, and only full-source copy is supported. Do not promise AAF export or sample-rate conversion of imported media.
 - **Read and repair `.scraft`.** Pretty JSON with `format_version: 1`: you may parse, diff and patch it, but never bump the version, do not add private top-level keys, and **never emit the same document field twice in one object** — the parser refuses it. Keep ids unique per namespace. Keep `Audio Files/` paths relative to the session folder. Never edit a session while the app or CLI has it open, and keep the file under 256 MiB.
+<!-- os:windows -->
+  When PowerShell writes a `.scraft`, use `[IO.File]::WriteAllText`, which adds no byte order mark.
+<!-- os:end -->
 - **Compose mix work from commands.** `mix.new_bus` before `mix.send`; `mix.insert {"plugin":"eq_7band"}` then `mix.insert_params`/`mix.insert_param`; `mix.volume`/`pan`/`trim` (give `index` on stereo pans); `automation.write_range` or `set_point`; `file.bounce_mix … source:"Verb"` to bounce a bus. `engine.plugins` lists built-ins by id; AU has no query — know the fourcc id or use the UI. AudioSuite accepts built-ins only.
 - **Set the grid explicitly** with `view.grid`/`view.nudge` `format` + `follow_main` instead of assuming a note-value scale; a Clips/Markers grid depends on what is visible, so inspect the session first.
 - **Name clips from a batch edit.** `clip.auto_rename` before a cut/Strip Silence run gives every resulting piece a numbered name.
@@ -295,10 +498,27 @@ Legitimate work:
 
 SoundCraft is pre-alpha and its docs lag the code in a few places. Run these in order:
 
+<!-- os:macos -->
 1. **Version first.** `soundcraft-cli --version` must print `soundcraft-cli 0.21.0`; with no CLI, `"/Applications/SoundCraft.app/Contents/MacOS/SoundCraft" --version` prints `soundcraft 0.21.0 (macos aarch64)` and `CFBundleShortVersionString` matches. A different version wins over this skill: re-run `soundcraft-cli commands --json` and `describe ID` before trusting any id, count or parameter below, and check that `.scraft` reads `format_version: 1`.
+<!-- os:end -->
+<!-- os:windows -->
+1. **Version first.** `soundcraft-cli --version` must print `soundcraft-cli 0.21.0 (windows x86_64)`. With no CLI on `PATH`, run `& $cli --version` with `$cli` from `Getting the CLI`. A different version wins over this skill: re-run `soundcraft-cli commands --json` and `describe ID` before trusting any id, count or parameter below, and check that `.scraft` reads `format_version: 1`.
+<!-- os:end -->
+<!-- os:linux -->
+1. **Version first.** `soundcraft-cli --version` must print `soundcraft-cli 0.21.0 (linux x86_64)` on x86_64 (the suffix names your platform). With no CLI on `PATH`, run `"$CLI" --version` or the Flatpak command from `Getting the CLI`. A different version wins over this skill: re-run `soundcraft-cli commands --json` and `describe ID` before trusting any id, count or parameter below, and check that `.scraft` reads `format_version: 1`.
+<!-- os:end -->
 2. **Discover the build before acting.** `soundcraft-cli commands --json --compact` carries the engine ids (485 in this build), `plugins` lists 31, and a running app reports 558 through `engine.commands`; a mismatch means the installed build has drifted from this skill. Bind to ids, not labels.
 3. **Round-trip and prove the audio.** `session.new` → one edit → `session.save` in a scratch folder → `session.open` it back → `file.bounce_mix`; confirm the returned `bytes`/`seconds` are plausible, `peak_db`/`lufs`/`true_peak_db` are not silent, and `soundcraft-cli info` re-reads the file (a WAV bounce also shows its `bwf.time_reference`, which must be the timecode position you expect). Export to a fresh path; a hard-link refusal means choose another name, not delete files.
 4. **Back up, isolate, and mind the caps.** Copy the whole session folder (`.scraft` + `Audio Files/`), not just the JSON; `Backups/` keeps the newest ten numbered copies. Run agents with `SOUNDCRAFT_CONFIG_DIR` pointing at a fresh folder; recovered autosaves come back with record-arm and input-monitor off, so re-arm explicitly. Keep sessions under 256 MiB — a larger save is refused before any audio is written.
 5. **Exercise the lock rules.** If an edit must move every clip, check for locked clips first: Separate/Trim leave them in place, Event Time operations split them.
-6. **Prove the audio path and the MIDI claim separately.** Use `audio.health` after playback starts — `late_callbacks` and `xruns` can rise while every command returns success. `ui.inspect` shows `midi_inputs`/`midi_events`, and a take with dropped events is marked incomplete; do not claim macOS/Windows MIDI recording from a macOS run.
+6. **Prove the audio path and the MIDI claim separately.** Use `audio.health` after playback starts — `late_callbacks` and `xruns` can rise while every command returns success. `ui.inspect` shows `midi_inputs`/`midi_events`, and a take with dropped events is marked incomplete.
+<!-- os:macos -->
+   Do not claim macOS/Windows MIDI recording from a macOS run.
+<!-- os:end -->
+<!-- os:windows -->
+   MIDI input is untested with a device on Windows: do not claim it works without playing and recording one.
+<!-- os:end -->
+<!-- os:linux -->
+   A Linux run proves nothing about macOS or Windows MIDI recording.
+<!-- os:end -->
 7. **Inspect, don't guess.** `soundcraft-cli describe ID`, `commands --json` and `engine.commands` give the authoritative schema; `session.audio_health` checks loaded media without touching files.

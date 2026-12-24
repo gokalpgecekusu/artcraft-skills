@@ -2,24 +2,42 @@
 
 All paths are repo-relative to https://github.com/storytold/designcraft.
 
-The registry is **612 engine ids** and **219 UI rows**; MCP has 26 tools, the control channel 29 arms /
+The registry holds the engine ids (count below) and **219 UI rows**; MCP has 27 tools, the control channel 29 arms /
 32 method strings, the CLI 11 subcommands, the native format version 5, and hyphenation covers 23
 languages. Related surfaces: save-as-IDML with its loss guard (§1, §7), `links.relinkFiles`,
 `file.new {binding}` plus the `rtlFeatures` interface preference (§10), `ui.set {linkBadge}` and the
 appearance keys (§4), and plain `mcp` refusing to start without both automation roots (§1, §3).
 
+<!-- os:macos -->
+Engine ids on macOS: **612**.
+<!-- os:end -->
+<!-- os:linux -->
+Engine ids on Linux: **612**. Read `Cmd` in shortcuts as `Ctrl`, and `Option` as `Alt`.
+<!-- os:end -->
+<!-- os:windows -->
+Engine ids on Windows: **611**. `file.printerMedia` is compiled on Unix only (`crates/engine/src/cmd/print.rs`). Read `Cmd` in shortcuts as `Ctrl`, and `Option` as `Alt`.
+<!-- os:end -->
+
 ## 1. CLI (`designcraft-cli`)
 
 Source: `apps/designcraft-cli/src/main.rs` (module doc; the `USAGE` const; subcommand dispatch in
-`main`). The macOS DMG installs it **inside the bundle** at
+`main`).
+<!-- os:macos -->
+The macOS DMG installs it **inside the bundle** at
 `Contents/MacOS/designcraft-cli` (`docs/mcp.md` §Where the CLI is), and the same binary is the release
 asset `designcraft-cli-0.23.0-macos-universal.zip` (148,782,449 bytes; SHA-256
 `c8ebd8a51514d32f5947359c9b7acd9d00832525d7448b7ecedddab7d009cabf`) — with that entry in
-`SHA256SUMS.txt`, installed into `~/.local/bin`, exactly as `Getting the CLI (the launcher installs
-the app, not the CLI)` in `SKILL.md` lays out.
+`SHA256SUMS.txt`, installed into `~/.local/bin`, exactly as `Getting the CLI` in `SKILL.md` lays out.
+<!-- os:end -->
+<!-- os:linux -->
+The Linux `.deb`, `.rpm` and tarball ship `designcraft-cli` beside the app (`packaging/linux/package.sh`); the `.deb` and `.rpm` put it in `/usr/bin`. See `Getting the CLI` in `SKILL.md`.
+<!-- os:end -->
+<!-- os:windows -->
+The Windows MSI and portable zip ship `designcraft-cli.exe` beside the app (`packaging/windows/designcraft.wxs`, `packaging/windows/package.ps1`). See `Getting the CLI` in `SKILL.md`.
+<!-- os:end -->
+
 `cargo install --path apps/designcraft-cli --locked` / `cargo build --release -p designcraft-cli` is a
-developer path only (full Rust toolchain and a source checkout), never the agent's first route — the
-release asset above is the portable copy.
+developer path only (full Rust toolchain and a source checkout), never the agent's first route.
 
 ```text
 designcraft-cli run [--in FILE | --sample] [--cmd ID[=JSON]]... [--page N] [--scale S]
@@ -120,7 +138,7 @@ command.id {"param": 1}            # one step per line; also command.id={json} o
   parameter tree (`MAX_STEP_PARAM_BYTES`). A script that reads a story and pastes it back stops at
   these limits with an error instead of doubling until memory runs out.
 
-## 3. MCP tools (`designcraft-cli mcp`) — 26
+## 3. MCP tools (`designcraft-cli mcp`) — 27
 
 Source: `crates/mcp` (`tools.rs` — `tool_definitions`, `dispatch`; `server.rs`, `headless.rs`,
 `backend.rs`); `docs/mcp.md`. Every input schema is closed (`additionalProperties: false`) and the
@@ -138,6 +156,7 @@ doesn't take, and a command `params` key the command doesn't name, are invalid-p
 | render (3) | `render_page`, `export_png`, `screenshot` |
 | input (5) | `select_tool`, `pointer`, `key`, `type_text`, `ime` |
 | window (8) | `click`, `drag`, `menu_list`, `ui_inspect`, `ui_set`, `dialog_set`, `dialog_confirm`, `dialog_cancel` |
+| agent (1) | `agent_folders` |
 
 - Headless: in-process `designcraft_engine::Session`, starts with an empty Letter document;
   `--sample` opens the sample magazine. `--automation-read-root`/`--automation-write-root` confine
@@ -202,11 +221,15 @@ build has no control channel. Clients that get an error reply should reconnect
 | `ui.resize` / `ui.focus` | window size / focus |
 | `ui.screenshot` / `ui.render` | window PNG / headless page render (page 0-based, scale, bleed; PNG, or base64 without a path) |
 | `app.open` / `app.save` / `app.export` | files (export = PNG of a page) |
-| `app.quit` | quits **without** asking about unsaved changes (the `app.quit` command / ⌘Q asks) |
+| `app.quit` | quits **without** asking about unsaved changes (the `app.quit` command / Cmd+Q asks) |
 
-Notes: default shortcuts owned by the macOS native menu (incl. Command-Z) are skipped by the
-egui shortcut handler; after a drag wait for both the expected document state and
-`document.inspect.canUndo` before testing undo; `ui.key` does not synthesize Cocoa menu events —
+<!-- os:macos -->
+On macOS, the egui shortcut handler skips default shortcuts owned by the native menu (incl.
+Command-Z), and `ui.key` does not synthesize Cocoa menu events.
+<!-- os:end -->
+
+Notes: after a drag wait for both the expected document state and
+`document.inspect.canUndo` before testing undo;
 use `ui.menu.invoke` to test a menu command (`docs/control-protocol.md`). `ui.click`/`ui.drag`
 validate the whole gesture before queuing input: at most 10,003 pending events
 (`MAX_PENDING_POINTER_EVENTS`, `crates/ui-egui/src/control.rs`); a click uses
@@ -430,9 +453,21 @@ left edge) and validated: finite, ascending, first 0, last margin width, ≤ 216
   (JPEG adds `quality` 1–100 and CMYK via the working space; PNG adds `transparent`); no `path`
   returns base64 `images`. `file.flattenerPreview {}` lists the regions/objects the export
   flattener rasterises per spread.
+<!-- os:macos -->
 - `file.print` adds `duplex`, `media` (a `file.printerMedia` key) and CUPS `driverOptions` (via
   `file.printerOptions`); `file.printBooklet` adds `paper`, `orientation` and `print` (printer
   instead of a PDF, Automatic flip by orientation).
+<!-- os:end -->
+<!-- os:linux -->
+- `file.print` adds `duplex`, `media` (a `file.printerMedia` key) and CUPS `driverOptions` (via
+  `file.printerOptions`); `file.printBooklet` adds `paper`, `orientation` and `print` (printer
+  instead of a PDF, Automatic flip by orientation).
+<!-- os:end -->
+<!-- os:windows -->
+- `file.print` adds `duplex`; `file.printBooklet` adds `paper`, `orientation` and `print` (printer
+  instead of a PDF, Automatic flip by orientation). `file.printerOptions` returns no options on
+  Windows, `driverOptions` is refused, and `file.printerMedia` does not exist there.
+<!-- os:end -->
 - `file.print` adds `created?: int` too.
 - `file.exportPdf` with `standard: "x4"` and `designcraft-cli validate-pdf` report fonts that
   draw visible text without an embedded font program, including inside placed PDF forms; invisible
@@ -512,14 +547,23 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 
 ## 11. Live discovery and pitfalls
 
-- `designcraft-cli commands` lists the **612 engine commands** and does not list the
+- `designcraft-cli commands` lists the engine commands and does not list the
   **219** UI commands. In a running app, `engine.commands` (control) / `list_commands` (MCP
   connected) returns both, with UI entries marked `"ui": true`. `describe` works for engine
   commands.
-- Counts are code-derived: 612 live engine ids (`cmd!(` extractions give 611 sites including the
+- Counts are code-derived: live engine ids (`cmd!(` extractions give 611 sites including the
   `#[cfg(test)]` `test.nestedFailure`, minus that one plus the two ids registered in multi-line
-  spec form), plus 219 `UI_COMMANDS`. MCP has 26 tools; the control surface has 29 arms / 32
+  spec form), plus 219 `UI_COMMANDS`. MCP has 27 tools; the control surface has 29 arms / 32
   method strings.
+<!-- os:macos -->
+  The live count is 612 on macOS.
+<!-- os:end -->
+<!-- os:linux -->
+  The live count is 612 on Linux.
+<!-- os:end -->
+<!-- os:windows -->
+  The live count is 611 on Windows: the Unix-only `file.printerMedia` is absent.
+<!-- os:end -->
 - Plain `designcraft-cli mcp` without both automation roots refuses to start; `--connect` needs
   none but only reaches a window that takes agents (a `--control` window refuses it).
 - UI-only commands (`view.*`, `window.*`, `help.*`, `edit.dynamicSpelling`, `app.*` except
@@ -553,9 +597,9 @@ automation boundaries validate keys against it (`crates/engine/src/cmd/params.rs
 | Text | Hyphenation reaches 23 languages (Estonian + 11 Indic added; Indic splits take no hyphen); `anchored.insert` takes text frames and refuses cycles; `anchored.select/resize/contentTransform/linkCaption`; one-pass numbering; per-language spelling (`spelling.status/at/ignoreWord`) | `crates/compose/src/hyphen.rs`, `crates/compose/Cargo.toml`, `crates/engine/src/cmd/anchored.rs`, `crates/doc/src/numbering.rs`, `docs/spelling.md` |
 | Validation | Hyperlink page destinations outside 1..page_count refused; a stroke that has a colour but 0 pt gets a weight | `crates/engine/src/cmd/interactive.rs`, `crates/engine/src/cmd/object.rs` |
 | PDF | Link rectangles in anchored frames; greyscale swatch images compress; non-X-1a presets keep live transparency | `crates/pdf/src/links.rs`, `crates/pdf/src/export/graphics.rs`, `crates/ui-egui/src/state.rs` |
-| MCP | `new_document.binding`, `ui_set.linkBadge` + appearance keys; 26 tools; plain `mcp` refuses without both roots, `--connect` drives an agent window (refuses `--control`) | `crates/mcp/src/{tools,agents}.rs`, `docs/mcp.md` |
+| MCP | `new_document.binding`, `ui_set.linkBadge` + appearance keys; 27 tools; plain `mcp` refuses without both roots, `--connect` drives an agent window (refuses `--control`) | `crates/mcp/src/{tools,agents}.rs`, `docs/mcp.md` |
 | Control | `ui.set {linkBadge}` + appearance keys; `ui.objectStyleWitness`; 29 arms / 32 method strings; HTTP request lines rejected before the body runs | `crates/ui-egui/src/control.rs`, `apps/designcraft/src/control_server.rs` |
 | CLI | `--launch-profile`/`--profile-root` refused with exit 2; 11 subcommands; `mcp` gains `--headless`/`--when-closed` | `apps/designcraft-cli/src/main.rs`, `src/args.rs` |
 | UI | `view.linkBadge`, `view.storyEditorParagraphMarks`; Story Editor ¶ marks; suite-shared appearance (`window.theme/mode/contrast/motion/appearance`), Control bar + History panel + rebuilt workspaces, dialogs in OS windows | `crates/ui-egui/src/menus/ui_commands.rs`, `crates/ui-egui/src/story_editor.rs` |
 | Layout/books | `layout.pages.splitSpread`, `layout.pages.moveToDocument/copyFromDocument`, `layout.adjust`; several TOCs + saved TOC styles + Entire Book scope (`toc.*`, `book.refreshToc/move/openDocument/tocFreshness/outsideFolder`) | `crates/engine/src/cmd/layout/`, `crates/engine/src/cmd/book/toc.rs`, `crates/engine/src/cmd/toc/` |
-| Export/print | `file.exportPng/Jpeg`, `file.flattenerPreview`, PDF Output conversion (CMYK destination/sRGB), two-sided print + `file.printerMedia/Options`, booklet `paper/orientation/print`; own-file saves refuse `onDiskChanged` | `crates/engine/src/cmd/export/images.rs`, `crates/engine/src/disk_version.rs`, `crates/pdf/src/color_out.rs` |
+| Export/print | `file.exportPng/Jpeg`, `file.flattenerPreview`, PDF Output conversion (CMYK destination/sRGB), two-sided print + `file.printerOptions` (Unix builds also `file.printerMedia`), booklet `paper/orientation/print`; own-file saves refuse `onDiskChanged` | `crates/engine/src/cmd/export/images.rs`, `crates/engine/src/disk_version.rs`, `crates/pdf/src/color_out.rs` |

@@ -106,11 +106,27 @@ constant time upstream. A missing or wrong token answers
 `{"ok": false, "error": "control authentication failed; closing the connection"}` and closes the
 connection *before* any request is dispatched.
 
+<!-- os:macos -->
+On macOS the app is not on `PATH`. Run this first in the same shell, so `filmcraft` works below:
+`filmcraft() { "/Applications/FilmCraft.app/Contents/MacOS/FilmCraft" "$@"; }`
+<!-- os:end -->
+
+<!-- os:macos linux -->
 ```sh
 export FILMCRAFT_CONTROL_TOKEN="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
 filmcraft --control 9886 &
 filmcraft-cli mcp --bridge 127.0.0.1:9886
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+$bytes = New-Object byte[] 32
+$rng = [Security.Cryptography.RandomNumberGenerator]::Create(); $rng.GetBytes($bytes); $rng.Dispose()
+$env:FILMCRAFT_CONTROL_TOKEN = -join ($bytes | ForEach-Object { $_.ToString('x2') })   # never printed
+& "$env:LOCALAPPDATA\Programs\ArtCraft\FilmCraft\filmcraft.exe" --control 9886
+filmcraft-cli mcp --bridge 127.0.0.1:9886
+```
+<!-- os:end -->
 
 Port 9886 is the documented example (PhotoCraft 7878, GridCraft 7979, WordCraft 7981, EffectCraft 9877);
 Blender's MCP add-ons default to 9876, a frequent neighbour. If the port cannot be bound or the token is
@@ -283,6 +299,7 @@ and `script.openPanel|findInScript|addMarkAtSelection|toggleOffscreen|thumbnailB
 
 ## 5. Building (developers)
 
+<!-- os:macos -->
 ```sh
 cargo build --release -p filmcraft -p filmcraft-cli   # app + CLI (packaging/macos/package.sh)
 cargo run --release -p filmcraft -- --control 9886
@@ -290,6 +307,25 @@ cargo xtask ci        # fmt, lints, tests, layering, asset attribution, wasm che
 cargo xtask web       # WebAssembly site into target/web/dist
 cargo xtask parity    # menu/effects parity against a local plan/premiere reference
 ```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+cargo build --release -p filmcraft -p filmcraft-cli   # app + CLI (packaging/linux/package.sh)
+cargo run --release -p filmcraft -- --control 9886
+cargo xtask ci        # fmt, lints, tests, layering, asset attribution, wasm check, i18n report
+cargo xtask web       # WebAssembly site into target/web/dist
+cargo xtask parity    # menu/effects parity against a local plan/premiere reference
+```
+<!-- os:end -->
+<!-- os:windows -->
+```sh
+cargo build --release -p filmcraft -p filmcraft-cli   # app + CLI (packaging/windows/package.ps1)
+cargo run --release -p filmcraft -- --control 9886
+cargo xtask ci        # fmt, lints, tests, layering, asset attribution, wasm check, i18n report
+cargo xtask web       # WebAssembly site into target/web/dist
+cargo xtask parity    # menu/effects parity against a local plan/premiere reference
+```
+<!-- os:end -->
 
 Official packages build with `--features filmcraft/neural-voices` (Kokoro TTS), so a plain `cargo build`
 differs from what the Launcher installs. `whisper` is not enabled by any packaging script.

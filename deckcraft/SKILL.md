@@ -20,10 +20,40 @@ Matches DeckCraft 0.20.0.
 **Start here.** DeckCraft makes and exports PowerPoint-compatible decks: slides, masters, layouts, shapes, text, tables, charts, SmartArt, media, transitions and animations; it reads/writes `.pptx`/`.potx`/`.ppsx` and `.deckcraft`, imports `.ppt`, and exports PDF/PNG/JPEG/GIF.
 
 - **Route:** headless `deckcraft-cli` (`run`, `render`, `convert`, `info`, `mcp`) → stdio MCP (`deckcraft-cli mcp`) → loopback control channel (`deckcraft --control PORT`, no authentication) → GUI; a web build installs `window.deckcraft`.
+<!-- os:macos -->
 - **Installed-version check:** `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must also print `deckcraft-cli 0.20.0`. A launcher-only install ships no CLI, and a `deckcraft-cli` already on `PATH` can be an old build even when its command count matches.
+<!-- os:end -->
+<!-- os:linux -->
+- **Installed-version check:** `deckcraft --version` must print `deckcraft 0.20.0`, and `deckcraft-cli --version` must print `deckcraft-cli 0.20.0` (the `.deb` and `.rpm` put both in `/usr/bin`). A `deckcraft-cli` already on `PATH` can be an old build even when its command count matches.
+<!-- os:end -->
+<!-- os:windows -->
+- **Installed-version check:** `& "$env:LOCALAPPDATA\Programs\ArtCraft\DeckCraft\deckcraft-cli.exe" --version` (Windows PowerShell; an all-users install is under `$env:ProgramFiles\ArtCraft\DeckCraft`) must print `deckcraft-cli 0.20.0`; it is installed beside `deckcraft.exe`. A `deckcraft-cli` already on `PATH` can be an old build even when its command count matches.
+<!-- os:end -->
+<!-- os:macos -->
 - **A stale CLI is drift, not a correction:** the app bundle decides; install the matching 0.20.0 CLI before using `commands`/`describe`, and never rewrite the counts below from an older CLI. If the app bundle itself is not 0.20.0, the installed app wins — re-derive ids and counts from a CLI that matches it.
+<!-- os:end -->
+<!-- os:linux -->
+- **A stale CLI is drift, not a correction:** the installed app decides; use the 0.20.0 CLI that ships with it before using `commands`/`describe`, and never rewrite the counts below from an older CLI. If the installed app itself is not 0.20.0, it wins: re-derive ids and counts from the CLI that ships with it.
+<!-- os:end -->
+<!-- os:windows -->
+- **A stale CLI is drift, not a correction:** the installed app decides; use the 0.20.0 CLI that ships with it before using `commands`/`describe`, and never rewrite the counts below from an older CLI. If the installed app itself is not 0.20.0, it wins: re-derive ids and counts from the CLI that ships with it.
+<!-- os:end -->
+<!-- os:macos -->
 - **Fast loop:** `deckcraft-cli run --cmd 'file.new={}' --cmd 'slide.new={"title":"Probe"}' --save probe.deckcraft`, then `deckcraft-cli info probe.deckcraft` and `deckcraft-cli render probe.deckcraft --all out/`.
+<!-- os:end -->
+<!-- os:linux -->
+- **Fast loop:** `deckcraft-cli run --cmd 'file.new={}' --cmd 'slide.new={"title":"Probe"}' --save probe.deckcraft`, then `deckcraft-cli info probe.deckcraft` and `deckcraft-cli render probe.deckcraft --all out/`.
+<!-- os:end -->
+<!-- os:windows -->
+- **Fast loop:** `& $cli run --cmd 'file.new={}' --cmd 'slide.new={\"title\":\"Probe\"}' --save probe.deckcraft`, then `& $cli info probe.deckcraft` and `& $cli render probe.deckcraft --all out/`. Set `$cli` as under Getting the CLI.
+<!-- os:end -->
 - **Biggest limit:** no MP4/MOV export, no `.ppt` writer, no `.odp`/macros/password protection; PDF artwork is raster, a PPTX round-trip is lossy, and real-world deck fidelity is unmeasured.
+<!-- os:linux -->
+- On Linux, read `Cmd` as `Ctrl` in every shortcut in this file.
+<!-- os:end -->
+<!-- os:windows -->
+- On Windows, read `Cmd` as `Ctrl` in every shortcut in this file.
+<!-- os:end -->
 
 ## Overview
 
@@ -68,7 +98,7 @@ The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_prese
 ### Content
 - **Pictures.** PNG, JPEG, GIF (animated, inside groups too), WebP, BMP, TIFF decode; EMF/WMF draw through craft-libs' `craft-metafile`, including EMF+-only files. Crop, brightness/contrast, duotone, alpha, artistic effects, compress and Set Transparent Colour are modelled; **Compress Pictures measures grouped pictures at their displayed size**. Photo albums take at most **48 items, 32 MiB a picture and 64 MiB in all**; **reopening an album is seeded within those limits, and editing an album larger than the editor can carry is refused** rather than deleting the rest (`crates/engine/src/cmd/insert/album.rs`).
 - **Charts.** 28 types including the seven Office-2016 `chartEx` types, plus radar, stock, region map and combo; chart text colour, palette, gridlines, data labels, bin options and six trendline kinds with forecast and equation/R². An unchanged chart keeps its embedded workbook; pattern fills read and write (`a:pattFill`). **Pie legend keys take each slice's `<c:dPt>` colour**, and a line/radar **legend key draws a line with its marker** instead of a filled square (`crates/render/src/chart.rs`). **Past 1 000 000 points a chart, or past 4 000 000 points/256 MiB of decode across the presentation, a chart is shown empty and its original part is written back whole (`Chart.verbatim`)** — its data is not modelled while it is in that state (`crates/pptx/src/convert.rs`; craft-libs `crates/pptx/src/{read,write}/chart.rs`).
-- **SmartArt.** A graphic is a group whose outline is edited in a Text Pane; 45 layouts, 9 styles, 17 colour sets, Add/Promote/Demote/Remove, layout switching, picture fill, convert to/from text or shapes; written to `.pptx` as a real diagram. **A diagram whose `dgm:dataModel` has no parent-child connections keeps its node text in `ptLst` order** instead of dropping it (craft-libs `crates/drawingml/src/diagram/parts.rs`).
+- **SmartArt.** A graphic is a group whose outline is edited in a Text Pane; 45 layouts, 9 styles, 17 colour sets, Add/Promote/Demote/Remove, layout switching, picture fill, convert to/from text or shapes; written to `.pptx` as a real diagram. **A diagram whose `dgm:dataModel` has no parent-child connections keeps its node text in `ptLst` order** instead of dropping it (`craft-libs/crates/drawingml/src/diagram/parts.rs`).
 - **Media.** Audio: MP3, AAC/M4A, ALAC, WAV, AIFF, CAF, FLAC, Ogg Vorbis, Opus. Video: H.264, HEVC, VP9 and AV1 in MP4/MOV and WebM/Matroska, decoded in software by craft-libs' `craft-video`; the Opus decoder and the Ogg/MP4/MOV/Matroska demuxers come from craft-audio/craft-media (`crates/media/Cargo.toml`, `Cargo.toml`). Trim, fades, volume, poster frame, show-media-controls and embedded 3-D model parts are modelled. **Audio set to Hide During Show stays hidden even while it plays; a video set to Hide While Not Playing shows its poster only while playing** (`MediaClip::hidden_during_show`, `crates/model/src/lib.rs`, `crates/ui-egui/src/show/ui.rs`). At most **16 video decoders** are live at once; more videos play their sound without a picture and retry on their next play or seek (`crates/ui-egui/src/media.rs`).
 - **Reuse Slides.** `slide.reuseList` lists the other file's slides, `slide.reuse` inserts the chosen ones; **reused geometry and text are scaled to the destination slide size**, and the source's custom table styles come along (picker thumbnails are still missing).
 - **Other insertables.** 70 Lucide 1.56.0 stroke icons as custom shapes (`insert.icon`), WordArt, symbols, date/time fields (13 formats), slide numbers, photo albums (insert and edit), Zoom links, and an Equation dialog that inserts pretty-printed text, not OMML.
@@ -80,7 +110,7 @@ The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_prese
 - **Views.** Normal, Outline, Slide Sorter, Notes Page and Reading; slide/notes/handout master views; Animation Pane with Play From; grayscale view mode follows into the slide thumbnails.
 
 ### Files
-- **Native `.deckcraft`:** a zip with a stored `mimetype`, `presentation.json`, `media/<id>` and `chart-parts/<index>` entries; readers ignore unknown fields, and legacy `.slidecraft` files still open. Load budgets: **256 MiB `presentation.json`**, 2 GiB per entry, 4 GiB total media + chart sidecars, 100 000 items (`crates/format/src/lib.rs`; craft-libs `crates/deckcraft-format/src/lib.rs`); the notes page is clamped to the slide-size bounds.
+- **Native `.deckcraft`:** a zip with a stored `mimetype`, `presentation.json`, `media/<id>` and `chart-parts/<index>` entries; readers ignore unknown fields, and legacy `.slidecraft` files still open. Load budgets: **256 MiB `presentation.json`**, 2 GiB per entry, 4 GiB total media + chart sidecars, 100 000 items (`crates/format/src/lib.rs`; `craft-libs/crates/deckcraft-format/src/lib.rs`); the notes page is clamped to the slide-size bounds.
 - **PowerPoint `.pptx`:** read and write; `.potx` and `.ppsx` are written with their own main content types. Unknown parts are kept where the model does not understand them. Embedded TrueType/OpenType/EOT fonts are read, written and drawn; a MicroType Express subset is kept and written back but not drawn, so its text uses a stand-in.
 - **PowerPoint 97–2003 `.ppt`/`.pot`/`.pps`:** **import only**, leniently, through `crates/ppt` (compound-file reader, masters and title masters become masters/layouts, slide shapes keep their text formatting and pictures). Unreadable slide objects are reported in `lostSlides`; encrypted files are refused; PowerPoint 95 and earlier is refused (`crates/ppt/src/lib.rs`, `crates/engine/src/cmd/file.rs::open_other`). There is no `.ppt` writer — save the opened deck as `.pptx` or `.deckcraft`.
 - **Outlines:** plain text and Markdown (headings become slides) and `.rtf` — PowerPoint's Outline/RTF save type — imported by content sniffing and by extension, and exported with bold/italic/underline and outline levels; **footer, date and slide-number placeholders are left out**, as in PowerPoint's outline view.
@@ -98,10 +128,12 @@ The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_prese
 ### File exchange and PowerPoint fidelity
 - **No external deck corpus.** Every PPTX test uses decks this repo authors; fidelity on real corporate decks, templates, fonts and `chartex` is mostly unmeasured, and "opens in PowerPoint without repair" is a docs claim, not verified.
 - **Known PPTX round-trip losses:** media playback options (#74) are still lost — volume, autoplay, loop, rewind, play-across-slides and full-screen are model-only, while trim, fades, bookmarks and the document-level show-media-controls flag do round-trip; a combo chart's secondary value axis is read but not written when the chart is rebuilt; editing a chart's data drops its embedded workbook (an unchanged chart keeps it); a chart's category-axis number format and the 1904 date system are not carried into DeckCraft's model (`crates/pptx/src/convert.rs` sets them to none/false); imported SmartArt is redrawn with DeckCraft's simpler layouts; relationship-bearing SmartArt/OLE kept only as XML loses drawing and data parts (#203).
-- **Charts over budget are placeholders.** Past 1 000 000 points for one chart, or 4 000 000 points / 256 MiB of chart decode across the presentation, the chart shows empty and its original part is kept for writing back; chart commands have no series to edit in that state (`crates/pptx/src/convert.rs`, `crates/model/src/chart.rs::Chart.verbatim`; craft-libs `crates/pptx/src/read/chart.rs`).
+- **Charts over budget are placeholders.** Past 1 000 000 points for one chart, or 4 000 000 points / 256 MiB of chart decode across the presentation, the chart shows empty and its original part is kept for writing back; chart commands have no series to edit in that state (`crates/pptx/src/convert.rs`, `crates/model/src/chart.rs::Chart.verbatim`; `craft-libs/crates/pptx/src/read/chart.rs`).
 - **Unsupported input:** OpenDocument `.odp` is not read, and there is no `.ppt` **writer** (97–2003 decks import, then must be saved as `.pptx`/`.deckcraft`). Macros are never run: a macro-enabled package (`.pptm`/`.potm`/`.ppsm`) is not a declared format — the OOXML reader sniffs any package with `[Content_Types].xml`, so it may import as a plain presentation, but the saved package is written as a plain `.pptx` and is not macro-enabled.
 - **Password-protected decks fail with a clear error** (OOXML and `.ppt`), and there is no password protection on save.
+<!-- os:macos -->
 - **A Finder-open `.ppsx` still does not start its show.** Only `open_from_system` (the command-line path) checks for `.ppsx`; the Apple-event path calls `open_path` without it (`crates/ui-egui/src/app/files.rs`, `apps/deckcraft/src/apple_events.rs`).
+<!-- os:end -->
 - **Internal docs still lag the code.** `docs/control-protocol.md` says a 16 MiB request line (code: 256 MiB); `docs/animation-parity.md` says 14 exit effects (code: 23); `docs/architecture.md` says 320 commands and 24 crates (code: 331 and 15); `docs/target-app-parity.md` says 328; `ROADMAP.md` says "226 commands"; `docs/mcp.md` omits the batch caps; and `format.align`'s parameter doc omits `thaiDist`. Trust the code and `deckcraft-cli commands`/`describe`.
 
 ### Pictures and media
@@ -117,7 +149,9 @@ The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_prese
 - **No MP4/MOV export.** Only the animated GIF exists: one static frame per slide, no transitions or build animations.
 
 ### Platform and UI
+<!-- os:macos -->
 - **No native macOS menu bar.** `menus::menu_tree()` exists but nothing installs it; use the ribbon, the command palette (Cmd+Shift+P) or commands.
+<!-- os:end -->
 - **Presenter view is a second window but is not assigned to the second display** by DeckCraft; on Linux and the BSDs it stays off when winit reports exactly one display.
 - **CPU rasterization and software video decode**; no GPU slide rendering or hardware decode. **English-only UI**, no string catalogue. Pen pressure works, tilt does not.
 
@@ -142,8 +176,9 @@ The MCP surface is 25 tools: `list_commands`, `run_command`, `batch`, `new_prese
 
 ## How to operate
 
-### Getting the CLI (the launcher installs the app, not the CLI)
+### Getting the CLI
 
+<!-- os:macos -->
 The ArtCraft Launcher installs `DeckCraft.app`; it does not put `deckcraft-cli` on your `PATH`.
 It ships **no** CLI binary inside the bundle — the bundle holds only `DeckCraft` — so a
 launcher-only install has no `deckcraft-cli` at all. The CLI is published on the app's GitHub
@@ -167,7 +202,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/Downloads/deckcraft-cli" && cd "$HOME/Downloa
 curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
 expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
 actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-[ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+[ -n "$expected" ] && [ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
 unzip -oq "$ASSET"
 install -m 0755 "deckcraft-cli-$APP_VER-macos-universal/deckcraft-cli" "$HOME/.local/bin/deckcraft-cli"
 "$HOME/.local/bin/deckcraft-cli" --version
@@ -177,18 +212,89 @@ install -m 0755 "deckcraft-cli-$APP_VER-macos-universal/deckcraft-cli" "$HOME/.l
 `export PATH="$HOME/.local/bin:$PATH"` (put it in your shell profile to keep it).
 
 Rules: never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an
-existing `deckcraft-cli` of a different version without telling the user. Building from source
-(`cargo install --path apps/deckcraft-cli --locked`) is a developer path only — full Rust toolchain,
-minutes of compiling; prefer the release binary above.
+existing `deckcraft-cli` of a different version without telling the user.
+<!-- os:end -->
+<!-- os:linux -->
+**Linux.** The `.deb`, `.rpm` and tarball ship `deckcraft-cli` beside the app (`packaging/linux/package.sh`). Find it, in this order:
+
+1. **Installed package**: `command -v deckcraft-cli` (`/usr/bin/deckcraft-cli`). It must report 0.20.0.
+2. **Flatpak**: `flatpak run --command=deckcraft-cli ai.storyteller.deckcraft --version` (`packaging/linux/flatpak-bundle.sh`).
+3. **AppImage**: it starts only the app. Use the tarball for the CLI.
+4. **Release tarball**, user-local, no `sudo`:
+
+```sh
+V=0.20.0; ARCH=$(uname -m)   # x86_64 or aarch64
+A="deckcraft-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/deckcraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/deckcraft-cli" && cd "$HOME/Downloads/deckcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name deckcraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+```
+
+The recipes below write `deckcraft-cli`. From the tarball, run `export PATH="$(dirname "$CLI"):$PATH"` first. Never replace an existing `deckcraft-cli` of a different version without telling the user.
+<!-- os:end -->
+<!-- os:windows -->
+**Windows.** The MSI and the portable zip put `deckcraft-cli.exe` beside `deckcraft.exe` (`packaging/windows/deckcraft.wxs`, `packaging/windows/package.ps1`). The MSI does not add it to `PATH`. Find it, in this order:
+
+1. **Installed for one account** (the default): `$env:LOCALAPPDATA\Programs\ArtCraft\DeckCraft\deckcraft-cli.exe`
+2. **Installed for everyone**: `$env:ProgramFiles\ArtCraft\DeckCraft\deckcraft-cli.exe`
+3. **On `PATH`**: `Get-Command deckcraft-cli -ErrorAction SilentlyContinue`. It must report 0.20.0.
+4. **Release portable zip** (Windows PowerShell 5.1, no administrator rights):
+
+```powershell
+$v = '0.20.0'; $a = "deckcraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/deckcraft/releases/download/v$v"
+$dir = "$HOME\Downloads\deckcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter deckcraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+Set `$cli` to the path you found. The PowerShell recipes below call `& $cli`; to type `deckcraft-cli` as written elsewhere, run `Set-Alias deckcraft-cli $cli` once. Windows PowerShell 5.1 drops the double quotes inside inline JSON passed to an `.exe`. For JSON without spaces, write each quote as `\"`. For JSON with spaces, use `--cmd-file`. Never replace an existing `deckcraft-cli` of a different version without telling the user.
+<!-- os:end -->
+
+Building from source (`cargo install --path apps/deckcraft-cli --locked`) is a developer path only: it needs the full Rust toolchain and minutes of compiling. Prefer a release binary.
 
 ### Launch
+<!-- os:macos -->
 ```sh
 open -a DeckCraft                          # normal GUI
 open -a DeckCraft --args --sample          # sample deck
 open -a DeckCraft talk.pptx                # open a file
 open -a DeckCraft --args --control 7990 --sample
 ```
-GUI flags: `--control PORT`, `--sample`, `--show`, `--help`/`-h`, `--version`/`-V`, and file paths; `-psn_*` is ignored. The port can also come from `DECKCRAFT_CONTROL_PORT`. The desktop parser is hand-rolled: an unknown argument is treated as a file path, so a mistyped flag shows up as a failed open, not a usage error. The app binary prints its version or usage and exits before opening a window: `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` → `deckcraft 0.20.0`; `--help` prints usage, then exits.
+`-psn_*` is ignored. The app binary prints its version or usage and exits before opening a window: `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` → `deckcraft 0.20.0`; `--help` prints usage, then exits.
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+deckcraft &                                # normal GUI
+deckcraft --sample &                       # sample deck
+deckcraft talk.pptx &                      # open a file
+deckcraft --control 7990 --sample &
+```
+`/usr/bin/deckcraft` comes from the `.deb` or `.rpm`; the tarball holds `bin/deckcraft`, and the Flatpak starts with `flatpak run ai.storyteller.deckcraft`. `deckcraft --version` prints `deckcraft 0.20.0` and exits before opening a window; `--help` prints usage, then exits.
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+Start-Process deckcraft                                        # normal GUI
+Start-Process deckcraft -ArgumentList '--sample'               # sample deck
+Start-Process deckcraft -ArgumentList '"C:\path to\talk.pptx"'  # open a file
+Start-Process deckcraft -ArgumentList '--control', '7990', '--sample'
+```
+The MSI registers `deckcraft.exe` under App Paths, so `Start-Process` finds it (`packaging/windows/deckcraft.wxs`). The binary is `$env:LOCALAPPDATA\Programs\ArtCraft\DeckCraft\deckcraft.exe` (installed for one account, the default) or `$env:ProgramFiles\ArtCraft\DeckCraft\deckcraft.exe` (for everyone). `deckcraft.exe` is a window-only program and may print nothing in a console (`apps/deckcraft/src/main.rs`), so read the version from `deckcraft-cli.exe --version`.
+<!-- os:end -->
+GUI flags: `--control PORT`, `--sample`, `--show`, `--help`/`-h`, `--version`/`-V`, and file paths. The port can also come from `DECKCRAFT_CONTROL_PORT`. The desktop parser is hand-rolled: an unknown argument is treated as a file path, so a mistyped flag shows up as a failed open, not a usage error.
 
 ### CLI
 `deckcraft-cli` is the most reliable automation surface; it needs no window.
@@ -208,6 +314,7 @@ GUI flags: `--control PORT`, `--sample`, `--show`, `--help`/`-h`, `--version`/`-
 `--cmd-file FILE` reads one command per line from a UTF-8 file (blank lines and full-line `#` comments skipped, CRLF and a BOM accepted, 16 MiB a line), which avoids shell quoting and command-line length limits; it can repeat and mix with `--cmd` in order.
 
 Examples:
+<!-- os:macos -->
 ```sh
 deckcraft-cli commands format.
 deckcraft-cli describe shape.insert
@@ -218,6 +325,33 @@ deckcraft-cli render q3.deckcraft --all --scale 1 out/
 deckcraft-cli convert q3.deckcraft q3.pdf
 deckcraft-cli run --in q3.deckcraft --export q3.rtf
 ```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+deckcraft-cli commands format.
+deckcraft-cli describe shape.insert
+deckcraft-cli run --cmd 'slide.new={"layout":"titleOnly","title":"Q3 results"}' \
+  --cmd 'shape.insert={"preset":"roundRect","rect":[80,160,320,120],"text":"Revenue"}' \
+  --save q3.deckcraft
+deckcraft-cli render q3.deckcraft --all --scale 1 out/
+deckcraft-cli convert q3.deckcraft q3.pdf
+deckcraft-cli run --in q3.deckcraft --export q3.rtf
+```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+# One command per line in a file, so no quoting is lost
+$cmds = 'slide.new={"layout":"titleOnly","title":"Q3 results"}',
+        'shape.insert={"preset":"roundRect","rect":[80,160,320,120],"text":"Revenue"}'
+[IO.File]::WriteAllText("$PWD\q3.cmds", ($cmds -join "`n"))
+& $cli commands format.
+& $cli describe shape.insert
+& $cli run --cmd-file q3.cmds --save q3.deckcraft
+& $cli render q3.deckcraft --all --scale 1 out/
+& $cli convert q3.deckcraft q3.pdf
+& $cli run --in q3.deckcraft --export q3.rtf
+```
+<!-- os:end -->
 `--print` prints each command's **answer**; it is not a printer flag. `convert` gives no PDF-layout options and only the first slide for PNG/JPEG; use `run --export` or `file.export` for notes/handouts and all slides.
 
 ### Conventions that prevent most automation bugs
@@ -238,19 +372,50 @@ deckcraft-cli run --in q3.deckcraft --export q3.rtf
 
 ### Drive a running app
 Start `deckcraft --control 7990`, then either `deckcraft-cli app …` or raw JSON lines:
+<!-- os:macos -->
 ```sh
 deckcraft-cli app --port 7990 --method ui.screenshot '{"path":"shot.png"}'
 deckcraft-cli app --port 7990 shape.insert '{"preset":"star5","rect":[100,100,200,200]}'
 ```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+deckcraft-cli app --port 7990 --method ui.screenshot '{"path":"shot.png"}'
+deckcraft-cli app --port 7990 shape.insert '{"preset":"star5","rect":[100,100,200,200]}'
+```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+Start-Process deckcraft -ArgumentList '--control', '7990'
+& $cli app --port 7990 --method ui.screenshot '{\"path\":\"shot.png\"}'
+& $cli app --port 7990 shape.insert '{\"preset\":\"star5\",\"rect\":[100,100,200,200]}'
+```
+<!-- os:end -->
+The lines on the wire:
 ```json
 {"id":1,"method":"engine.execute","params":{"command":"shape.insert","params":{"preset":"star5","rect":[100,100,200,200]}}}
 {"id":2,"method":"ui.screenshot","params":{"path":"shot.png"}}
 ```
 Use `ui.inspect` first to learn the window, `canvasRect`, `slideRect` and `canvasScale`, the active tool, dialogs and documents; `ui.pointer` takes **slide points**, while `ui.move`/`ui.click`/`ui.drag` take **window points** (egui coordinates, as `ui.inspect` reports them). The MCP equivalent is `deckcraft-cli mcp --connect 7990`. For headless MCP:
+<!-- os:macos -->
 ```json
 {"mcpServers":{"deckcraft":{"command":"deckcraft-cli",
   "args":["mcp","--automation-read-root","work/deck","--automation-write-root","work/deck/out"]}}}
 ```
+<!-- os:end -->
+<!-- os:linux -->
+```json
+{"mcpServers":{"deckcraft":{"command":"deckcraft-cli",
+  "args":["mcp","--automation-read-root","work/deck","--automation-write-root","work/deck/out"]}}}
+```
+<!-- os:end -->
+<!-- os:windows -->
+```json
+{"mcpServers":{"deckcraft":{"command":"C:\\Users\\YOU\\AppData\\Local\\Programs\\ArtCraft\\DeckCraft\\deckcraft-cli.exe",
+  "args":["mcp","--automation-read-root","work/deck","--automation-write-root","work/deck/out"]}}}
+```
+Replace `YOU` with the account name. An all-users install is under `C:\Program Files\ArtCraft\DeckCraft`.
+<!-- os:end -->
 Paths outside the roots are refused with ordinary tool errors; a root left out grants none of its access, `--flag=DIR` works, each flag may be repeated (multiple roots per kind), and roots cannot be combined with `--connect`.
 
 ### Drive a web build from its page
@@ -263,7 +428,15 @@ const { data } = await window.deckcraft.screenshot();   // base64 PNG
 A call rejects if the app does not answer within 30 s (`packaging/web/README.md`); the shared craft-libs `web-api` contract also refuses a 65th call waiting at once and releases a call the page gave up on. This is a page-local surface, not a network one — there is no port to connect to.
 
 ### Environment and logs
+<!-- os:macos -->
 - Settings/logs: `~/Library/Application Support/DeckCraft/` (`ui.json`, `prefs.json`, `logs/deckcraft.log`, rotated, capped at 16 MiB); recovery: `…/DeckCraft/Recovery/`.
+<!-- os:end -->
+<!-- os:linux -->
+- Settings/logs: `~/.config/deckcraft/` or `$XDG_CONFIG_HOME/deckcraft/` (`ui.json`, `prefs.json`, `logs/deckcraft.log`, rotated, capped at 16 MiB); recovery: `~/.local/share/deckcraft/recovery/` or `$XDG_DATA_HOME/deckcraft/recovery/`.
+<!-- os:end -->
+<!-- os:windows -->
+- Settings/logs: `%APPDATA%\DeckCraft\` (`ui.json`, `prefs.json`, `logs\deckcraft.log`, rotated, capped at 16 MiB); recovery: `%APPDATA%\DeckCraft\Recovery\`.
+<!-- os:end -->
 - `DECKCRAFT_CONTROL_PORT` sets the control port; `DECKCRAFT_NO_AUDIO=1` plays silently; `DECKCRAFT_NO_PREFS=1` skips preferences; `DECKCRAFT_NO_RECOVERY=1` skips AutoRecover; `DECKCRAFT_DICTIONARIES` adds dictionary folders; `RUST_LOG` sets log levels.
 
 ## Working with an AI agent
@@ -282,7 +455,15 @@ A call rejects if the app does not answer within 30 s (`packaging/web/README.md`
 - **Legacy decks:** `.ppt`/`.pot`/`.pps` can be opened and converted to `.pptx`/`.deckcraft`; expect `lostSlides` for objects the importer could not find.
 
 ### Inspect, repair and convert
+<!-- os:macos -->
 - `.deckcraft` is a zip: inspect `presentation.json`, `media/<id>` and `chart-parts/<index>` with `unzip -l`/`unzip -p`. Repair damaged media by restoring the member; do not rewrite the JSON unless the schema is understood. Older files with inline chart bytes still load and migrate on save; a manifest over 256 MiB is refused.
+<!-- os:end -->
+<!-- os:linux -->
+- `.deckcraft` is a zip: inspect `presentation.json`, `media/<id>` and `chart-parts/<index>` with `unzip -l`/`unzip -p`. Repair damaged media by restoring the member; do not rewrite the JSON unless the schema is understood. Older files with inline chart bytes still load and migrate on save; a manifest over 256 MiB is refused.
+<!-- os:end -->
+<!-- os:windows -->
+- `.deckcraft` is a zip: inspect `presentation.json`, `media/<id>` and `chart-parts/<index>` with `tar -tf` (list) and `tar -xf` (extract). Repair damaged media by restoring the member; do not rewrite the JSON unless the schema is understood. Older files with inline chart bytes still load and migrate on save; a manifest over 256 MiB is refused.
+<!-- os:end -->
 - Do **not** hand-edit a `.pptx` zip to "fix" it: use DeckCraft commands and re-export. Unknown PPTX parts are preserved by the writer, but hand-edited XML can break content types or relationships.
 - Convert between `.deckcraft`, `.pptx`, `.pdf`, `.txt`/`.md`/`.rtf` and images with `convert`, remembering that `convert` writes only the first slide for PNG/JPEG and uses default PDF options; an opened `.ppt` has to be saved as `.pptx` or `.deckcraft`.
 - A chart written back verbatim (over budget) will not respond to chart edits; replace it with a fresh `insert.chart` if the data must be editable.
@@ -308,8 +489,24 @@ A call rejects if the app does not answer within 30 s (`packaging/web/README.md`
 
 Alpha software with active auto-updates: the installed build is the truth, and a zero exit code is not proof of a good export.
 
+<!-- os:macos -->
 1. **Print the versions and compare with the pin (0.20.0).** `/Applications/DeckCraft.app/Contents/MacOS/DeckCraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must print `deckcraft-cli 0.20.0`. If the app bundle differs, it wins: re-read ids and counts with a CLI that matches that app. If only the CLI differs, it is CLI drift — install the 0.20.0 CLI before using `deckcraft-cli commands`/`describe` — and say which version you actually drove.
+<!-- os:end -->
+<!-- os:linux -->
+1. **Print the versions and compare with the pin (0.20.0).** `deckcraft --version` must print `deckcraft 0.20.0`; `command -v deckcraft-cli && deckcraft-cli --version` must print `deckcraft-cli 0.20.0`. If the installed app differs, it wins: re-read ids and counts with a CLI that ships with that app. If only a separate CLI copy differs, it is CLI drift: install the 0.20.0 CLI before using `deckcraft-cli commands`/`describe`, and say which version you actually drove.
+<!-- os:end -->
+<!-- os:windows -->
+1. **Print the versions and compare with the pin (0.20.0).** `& $cli --version`, with `$cli` set as under Getting the CLI, must print `deckcraft-cli 0.20.0`; the CLI installed beside `deckcraft.exe` has the app's version. If the installed app differs, it wins: re-read ids and counts with a CLI that ships with that app. If only a separate CLI copy differs, it is CLI drift: install the 0.20.0 CLI before using `deckcraft-cli commands`/`describe`, and say which version you actually drove.
+<!-- os:end -->
+<!-- os:macos -->
 2. **Round-trip a throwaway deck.** In a temp dir: `deckcraft-cli run --cmd 'file.new={}' --cmd 'slide.new={"title":"Probe"}' --save probe.deckcraft`; `deckcraft-cli info probe.deckcraft`; `deckcraft-cli convert probe.deckcraft probe.pptx`; `deckcraft-cli info probe.pptx` and compare slide count, titles and layouts. Never run destructive tests on the only copy of a deck.
+<!-- os:end -->
+<!-- os:linux -->
+2. **Round-trip a throwaway deck.** In a temp dir: `deckcraft-cli run --cmd 'file.new={}' --cmd 'slide.new={"title":"Probe"}' --save probe.deckcraft`; `deckcraft-cli info probe.deckcraft`; `deckcraft-cli convert probe.deckcraft probe.pptx`; `deckcraft-cli info probe.pptx` and compare slide count, titles and layouts. Never run destructive tests on the only copy of a deck.
+<!-- os:end -->
+<!-- os:windows -->
+2. **Round-trip a throwaway deck.** In a temp dir: `& $cli run --cmd 'file.new={}' --cmd 'slide.new={\"title\":\"Probe\"}' --save probe.deckcraft`; `& $cli info probe.deckcraft`; `& $cli convert probe.deckcraft probe.pptx`; `& $cli info probe.pptx` and compare slide count, titles and layouts. Never run destructive tests on the only copy of a deck.
+<!-- os:end -->
 3. **Spot-check the surface you will drive.** `deckcraft-cli commands FILTER` and `deckcraft-cli describe ID` show the ids and parameter names the installed CLI really accepts; compare them with the tables here before scripting. UI-only commands and pointer/window control need the running desktop app — begin with `ui.inspect` and never click blind; headless MCP accepts only its documented method subset (`references/commands-and-formats.md`).
 4. **Save before every export, then check the artefact.** `file.save` is atomic via a hidden `.saving` sibling; exports are ordinary writes. Check existence and non-zero size, PNG dimensions (and alpha when `transparentBackground` was used), PDF page count and selectable text, `.pptx` reopen plus render, GIF `GIF89a` header/dimensions/frame count, RTF re-open as an outline. Record the command lines and options so a failure is reproducible.
 5. **Look at the pixels.** `deckcraft-cli render probe.deckcraft --all out/` (or MCP `render_slide`) and inspect the PNGs. Text overflow, missing fonts, blank SVG/EMF pictures and chart scaling are failures the exit code cannot see.

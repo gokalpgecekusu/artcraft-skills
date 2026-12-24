@@ -22,7 +22,16 @@ layers, live type, vectors and smart objects, with real PSD read/write and PDF p
 raster artboards.
 
 - Route ladder: headless `photocraft-cli convert|info|run|batch|commands` (no GUI, no token) → `photocraft-cli mcp --headless` with both automation roots → `photocraft-cli mcp` on the person's open window → `--control <port>` for UI state, dialogs or pointer work → GUI last.
-- Installed version: `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version` must start with `photocraft-cli 0.24.6` followed by build metadata; on any other build the installed app wins — re-check counts and ids before acting.
+- Installed version: `--version` must start with `photocraft-cli 0.24.6` followed by build metadata; on any other build the installed app wins — re-check counts and ids before acting.
+  <!-- os:macos -->
+  - macOS: `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version`
+  <!-- os:end -->
+  <!-- os:windows -->
+  - Windows (PowerShell): `& "$env:LOCALAPPDATA\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe" --version`
+  <!-- os:end -->
+  <!-- os:linux -->
+  - Linux: `photocraft-cli --version` (the deb and rpm put it in `/usr/bin`); Flatpak: `flatpak run --command=photocraft-cli ai.storyteller.photocraft --version`
+  <!-- os:end -->
 - First look at a file: `photocraft-cli info <file>` prints the document as JSON (size, mode, depth, layer tree, `warnings`); read `warnings` before trusting an export.
 - Biggest limit: PSD fidelity (G1) — a re-saved PSD is never byte-identical and Photoshop may refuse it, and PDF import is raster-first. Never promise either as fidelity.
 
@@ -68,10 +77,10 @@ PhotoCraft is "Image editing; an open-source, clean-room reimplementation of Ado
 
 ### Automation surfaces
 
-- **One command registry, 672/672 menu items live** (`crates/ui-egui/src/menus/parity.rs:97` `FLOOR = 663` is a lower bound; `docs/parity-checklist.md:5`). The live registry measures **1040 commands** (`photocraft-cli commands | wc -l` on the installed bundle). Table macros expand per row, so a static count stays uncertain by a few dozen — the CLI remains the authority.
+- **One command registry, 672/672 menu items live** (`crates/ui-egui/src/menus/parity.rs:97` `FLOOR = 663` is a lower bound; `docs/parity-checklist.md:5`). The live registry measures **1040 commands** (line count of `photocraft-cli commands` on the installed build). Table macros expand per row, so a static count stays uncertain by a few dozen — the CLI remains the authority.
 - **CLI `photocraft-cli` — 8 subcommands + `help`**: `convert, info, run, batch, droplet, commands, mcp, serve` (`apps/photocraft-cli/src/args.rs`), exit codes 0 ok / 1 failure / 2 usage. **14 export flags** shared by `convert`/`run`/`batch`: `--format --quality --tiff-layers --tiff-compression --tiff-transparency --tiff-pyramid --tga-bits --dpx-bits --dds-compression --dds-mipmaps --jpeg-format --pcraft-full-composite --metadata --no-maximize-compatibility` (`--metadata` also takes `scrub`). `convert`/`run` also take `--approve-high-memory` and `--gpu`/`--no-gpu`, and `convert` alone takes `--pdf-dpi`, `--pdf-pages`, `--pdf-editable`. `info` takes `--compact` and `--detail`; `batch` takes `--recursive`, `--naming`, `--start-serial`, `--stop-on-error`, `--error-log`.
 - **MCP — 26 tools, 2 resources** (`crates/automation/src/server.rs` `#[tool]` entries; `photocraft://document`, `photocraft://commands`): **`agent_folders`** reports the session's folders and the PNG preview tool is `render_preview`. Headless `mcp --headless` lists **20**; the six bridge-only tools are `ui_inspect`, `ui_screenshot`, `ui_pointer`, `ui_menu_invoke`, `ui_set`, `control_call`. `command_list` takes `{"compact": true}` for id/label/enabled rows (`crates/automation/src/server/conventions.rs:17`). **`photocraft-cli mcp` reaches the open app by default** when agents are allowed; `--headless` forces a windowless session and `--when-closed launch|headless|error` decides what happens while the app is closed (`apps/photocraft-cli/src/args.rs` `McpArgs`).
-- **In-app agent link**: the desktop app can serve its control channel on loopback without `--control` when the ArtCraft Launcher's AI-agents switch (suite `AI-MCP` flag) or a legacy saved Control Port allows it, publishing `agent-connection.json` and keeping the token in `agent-control.token` (both in the settings folder, 0600), so MCP client configs hold no port or token (`crates/automation/src/agent_link.rs`, `docs/control-protocol.md`). `ui.inspect` reports `agentLink` (`port`, `launchFlags`, `error`, `mcpFlag`, `launcher`) (`crates/ui-egui/src/control/inspect.rs:17`).
+- **In-app agent link**: the desktop app can serve its control channel on loopback without `--control` when the ArtCraft Launcher's AI-agents switch (suite `AI-MCP` flag) or a legacy saved Control Port allows it, publishing `agent-connection.json` and keeping the token in `agent-control.token` (both in the settings folder), so MCP client configs hold no port or token (`crates/automation/src/agent_link.rs`, `docs/control-protocol.md`). `ui.inspect` reports `agentLink` (`port`, `launchFlags`, `error`, `mcpFlag`, `launcher`) (`crates/ui-egui/src/control/inspect.rs:17`).
 - **Control channel** (`photocraft --control <port>`, loopback only): first frame must authenticate. Two accepted forms: **challenge** — `{"method":"auth.challenge","params":{"clientNonce":"<64 hex>"}}` answered with `serverNonce`+`serverProof`, then `{"method":"auth","params":{"proof":"<64 hex>"}}` (HMAC-SHA256 keyed by the token; the token never crosses the wire) — or the legacy `{"id":"auth","method":"auth","params":{"token":"<64 hex>"}}` frame. The protocol lives in `craft::automation::security` (`crates/automation/src/security.rs:11`). **32 methods** (`crates/ui-egui/src/control.rs:133` `METHODS`), including `ui.capsLock`, `ui.notice.post`, `ui.release` and `ui.wheel`. 60 s reply timeout, 1 MiB request cap, 16 connections.
 - **Headless server** `photocraft-cli serve` (stdio or `--port`) answers **19 methods** (`crates/automation/src/rpc.rs:42`).
 - **Read/write roots**: `--automation-read-root` repeats (ordered; both `--flag <dir>` and `--flag=<dir>` work); exactly one `--automation-write-root`. With the agent link, folders may instead come from Preferences › AI Integrations (`integrations.readRoot`/`writeRoot`), flags/env winning; an empty pair falls back to `Documents/ArtCraft/Agents/PhotoCraft`. The same folder in both directions shares one capability, so an implicit save works there; a folder opened outside the write capability has **no implicit save target** and needs an explicit Save As. `prefs.set` refuses the whole `integrations` section, so an agent cannot widen its own file access (`docs/control-protocol.md`, `crates/engine-core/src/prefs.rs:1489`).
@@ -108,6 +117,7 @@ Read this before assigning work — several of these are why agents must not pro
 
 ## How to operate
 
+<!-- os:macos -->
 ### Launch (macOS)
 
 ```sh
@@ -118,11 +128,49 @@ open -a PhotoCraft --args --control 7878 --control-token-file "$HOME/.photocraft
 ```
 
 - Binary: `Contents/MacOS/PhotoCraft` inside the app bundle. **The macOS bundle also ships `photocraft-cli` beside it** (`Contents/MacOS/photocraft-cli`) — *Getting the CLI* below covers that copy, the release download and the `PATH` step; other platforms also get a Linux `.deb`/`.rpm`.
-- App flags, parsed by clap so a typo is a usage error (exit 2): files, `-h/--help`, `--version`, `--safe-gpu`, `--in-window-menus`, `--new-instance`, `--present-mode <fifo|vsync|autovsync|novsync|immediate|mailbox|autonovsync>`, `--frame-latency <1..3>`, `--stroke-trace <stderr|FILE.csv>`, `--control <port>`, `--control-token <64-hex>`, `--control-token-file <path>`, `--automation-read-root <dir>` (repeatable), `--automation-write-root <dir>`, `--` (`apps/photocraft/src/launch_args.rs`). Env equivalents: `PHOTOCRAFT_CONTROL_PORT`, `PHOTOCRAFT_CONTROL_TOKEN(_FILE)`, `PHOTOCRAFT_AUTOMATION_{READ,WRITE}_ROOT`, `PHOTOCRAFT_CONFIG_DIR`, `PHOTOCRAFT_NEW_INSTANCE`.
-- With `--control` and no token flags, a fresh 256-bit token is generated and printed to stderr; a `--control-token-file` is created mode 0600 when missing and reused when present. Treat the token as a credential: it grants the whole non-filesystem control surface over unencrypted loopback (`crates/automation/src/security.rs`, `docs/control-protocol.md`).
-- **Without `--control`** the app may serve agents: Preferences › AI Integrations (or the launcher's AI-agents switch when the suite `AI-MCP` flag is on) starts a loopback control server and publishes `agent-connection.json`; the token lives in `agent-control.token` in the settings folder. Launch flags win over the preferences. Turning the switch off stops the server at once.
-- Never launch the GUI just to inspect a file — use the CLI. On macOS occluded windows stop rendering, and `ui.screenshot` raises the window and may steal focus (`ui.screenshot {focus:false}` avoids it).
+<!-- os:end -->
+<!-- os:windows -->
+### Launch (Windows)
 
+```powershell
+$app = "$env:LOCALAPPDATA\Programs\ArtCraft\PhotoCraft\photocraft.exe"   # all users: "$env:ProgramFiles\ArtCraft\PhotoCraft\photocraft.exe"
+& $app                                    # normal GUI launch
+& $app "C:\path\to\file.psd"              # open a file in the running instance
+& $app --control 7878 --control-token-file "$HOME\.photocraft\control.token" --automation-read-root "$PWD" --automation-write-root "$PWD"
+```
+
+- Binary: `photocraft.exe` in the install folder, with `photocraft-cli.exe` beside it. *Getting the CLI* below covers that copy and the portable zip. `photocraft.exe` is a window program, so the prompt returns at once.
+<!-- os:end -->
+<!-- os:linux -->
+### Launch (Linux)
+
+```sh
+photocraft                                     # normal GUI launch, deb or rpm install
+photocraft /path/to/file.psd                   # open a file in the running instance
+photocraft --control 7878 --control-token-file "$HOME/.photocraft/control.token" \
+     --automation-read-root "$PWD" --automation-write-root "$PWD"
+flatpak run ai.storyteller.photocraft          # Flatpak install
+./photocraft-0.24.6-linux-x86_64.AppImage      # AppImage
+```
+
+- Binary: `/usr/bin/photocraft` for the deb and rpm, with `photocraft-cli` beside it. *Getting the CLI* below covers the other packages.
+- The first AppImage GUI launch registers a launcher icon and menu entry in `~/.local/share`. Set `PHOTOCRAFT_NO_DESKTOP_INTEGRATION=1` to skip that.
+<!-- os:end -->
+- App flags, parsed by clap so a typo is a usage error (exit 2): files, `-h/--help`, `--version`, `--safe-gpu`, `--in-window-menus`, `--new-instance`, `--present-mode <fifo|vsync|autovsync|novsync|immediate|mailbox|autonovsync>`, `--frame-latency <1..3>`, `--stroke-trace <stderr|FILE.csv>`, `--control <port>`, `--control-token <64-hex>`, `--control-token-file <path>`, `--automation-read-root <dir>` (repeatable), `--automation-write-root <dir>`, `--` (`apps/photocraft/src/launch_args.rs`). Env equivalents: `PHOTOCRAFT_CONTROL_PORT`, `PHOTOCRAFT_CONTROL_TOKEN(_FILE)`, `PHOTOCRAFT_AUTOMATION_{READ,WRITE}_ROOT`, `PHOTOCRAFT_CONFIG_DIR`, `PHOTOCRAFT_NEW_INSTANCE`.
+- With `--control` and no token flags, a fresh 256-bit token is generated and printed to stderr; a `--control-token-file` is created when missing and reused when present. Treat the token as a credential: it grants the whole non-filesystem control surface over unencrypted loopback (`crates/automation/src/security.rs`, `docs/control-protocol.md`).
+- **Without `--control`** the app may serve agents: Preferences › AI Integrations (or the launcher's AI-agents switch when the suite `AI-MCP` flag is on) starts a loopback control server and publishes `agent-connection.json`; the token lives in `agent-control.token` in the settings folder. Launch flags win over the preferences. Turning the switch off stops the server at once.
+- Never launch the GUI just to inspect a file — use the CLI.
+<!-- os:macos linux -->
+- A created `--control-token-file` has mode 0600.
+<!-- os:end -->
+<!-- os:macos -->
+- On macOS occluded windows stop rendering, and `ui.screenshot` raises the window and may steal focus (`ui.screenshot {focus:false}` avoids it).
+<!-- os:end -->
+<!-- os:windows -->
+- Pass `--control-token-file` and keep the file in your user profile. Do not rely on the token printed to stderr, because `photocraft.exe` is a window program.
+<!-- os:end -->
+
+<!-- os:macos -->
 ### Getting the CLI (the launcher installs the app, not the CLI)
 
 The ArtCraft Launcher installs `PhotoCraft.app`; it does not put `photocraft-cli` on your `PATH`. It
@@ -150,7 +198,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/Downloads/photocraft-cli" && cd "$HOME/Downlo
 curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
 expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
 actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-[ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+[ -n "$expected" ] && [ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
 unzip -oq "$ASSET"
 install -m 0755 "photocraft-cli-$APP_VER-macos-universal/photocraft-cli" "$HOME/.local/bin/photocraft-cli"
 "$HOME/.local/bin/photocraft-cli" --version
@@ -161,12 +209,77 @@ install -m 0755 "photocraft-cli-$APP_VER-macos-universal/photocraft-cli" "$HOME/
 
 Rules: never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an existing
 `photocraft-cli` of a different version without telling the user. Prefer the bundle copy (step 2) — it
-is the same commit as the app; a downloaded CLI is only needed on a machine without the app. Building
-from source (`cargo install --path apps/photocraft-cli --locked`) is a developer path only — full Rust
-toolchain, minutes of compiling; prefer the release binary above.
+is the same commit as the app; a downloaded CLI is only needed on a machine without the app.
+<!-- os:end -->
+<!-- os:windows -->
+### Getting the CLI (Windows)
+
+The MSI and the portable zip both put `photocraft-cli.exe` beside `photocraft.exe`. Neither adds it to `PATH`.
+
+Find it, in this order:
+
+1. **Installed copy (primary):** `%LOCALAPPDATA%\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe` by default, or `C:\Program Files\ArtCraft\PhotoCraft\photocraft-cli.exe` for an all-users install. For a custom folder, read `InstallDir` under `Software\PhotoCraft` in `HKCU` or `HKLM`.
+2. **On `PATH`:** `Get-Command photocraft-cli -ErrorAction SilentlyContinue`. It must report 0.24.6. A different version means the CLI and the app have drifted: re-read the version pin at the top of this skill before trusting ids.
+3. **Portable zip:** `photocraft-0.24.6-windows-x64-portable.zip` (216,408,913 bytes, SHA-256 `1ea07afe59fc0e750f3d6bc529fce1834fe36f7985e214e160e84cbe6300b5eb`). Its files sit at the zip root.
+
+```powershell
+$v = '0.24.6'; $a = "photocraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/photocraft/releases/download/v$v"
+$dir = "$HOME\Downloads\photocraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter photocraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+The commands in this file call `photocraft-cli` by name. In each new PowerShell session, point that name at your copy:
+
+```powershell
+$cli = "$env:LOCALAPPDATA\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe"   # or the path of the portable copy
+Set-Alias photocraft-cli $cli
+photocraft-cli --version
+```
+
+A portable copy keeps its settings in `PhotoCraftData\` beside its executables because `portable.txt` sits there. The portable CLI therefore does not see an installed app's `agent-connection.json`: drive an installed app with the installed CLI. Never replace an installed `photocraft-cli.exe` of a different version without telling the user.
+<!-- os:end -->
+<!-- os:linux -->
+### Getting the CLI (Linux)
+
+The Linux packages ship `photocraft-cli` with the app. Find it, in this order:
+
+1. **Installed package (primary):** the deb and rpm install `/usr/bin/photocraft-cli`. `command -v photocraft-cli` finds it, and `photocraft-cli --version` must report 0.24.6. A different version means the CLI and the app have drifted: re-read the version pin at the top of this skill before trusting ids.
+2. **Flatpak:** `flatpak run --command=photocraft-cli ai.storyteller.photocraft --version`. Use this CLI for a Flatpak app, because the app keeps its data in its own folder. The sandbox may not reach every folder.
+3. **AppImage:** `./photocraft-0.24.6-linux-x86_64.AppImage --cli --version`. A symlink to the AppImage named `photocraft-cli` also starts the CLI.
+4. **Tarball:** `photocraft-0.24.6-linux-x86_64.tar.gz` (208,252,657 bytes, SHA-256 `b4fe2594df1481a3c24348ecfaab2611e8594f757373b70975f5802635a27859`). The snippet also picks the `aarch64` tarball on an ARM machine.
+
+```sh
+V=0.24.6; ARCH=$(uname -m)   # x86_64 or aarch64
+A="photocraft-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/photocraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/photocraft-cli" && cd "$HOME/Downloads/photocraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name photocraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+mkdir -p "$HOME/.local/bin" && ln -s "$CLI" "$HOME/.local/bin/photocraft-cli"
+```
+
+`~/.local/bin` must be on `PATH` for the shell that runs the skill: `export PATH="$HOME/.local/bin:$PATH"`. If `ln` reports an existing file, check its `--version` and ask the user before replacing it. Never `sudo`; installing a deb or rpm is the user's step.
+<!-- os:end -->
+
+Building from source (`cargo install --path apps/photocraft-cli --locked`) is a developer path only — full Rust toolchain, minutes of compiling; prefer the release binary.
 
 ### Headless CLI
 
+<!-- os:macos linux -->
 ```sh
 photocraft-cli convert in.pdf out.pcraft [--pdf-dpi 300] [--pdf-pages 2-7] [--pdf-editable]
 photocraft-cli convert in.psd out.pcraft [--format <ext>] [--quality 1-100] [--tiff-layers] \
@@ -189,6 +302,23 @@ photocraft-cli mcp [--headless | --when-closed launch|headless|error] \
 photocraft-cli serve [--port <port>] [--control-token <hex> | --control-token-file <path>] \
                    [--automation-read-root <dir>]... [--automation-write-root <dir>]
 ```
+<!-- os:end -->
+<!-- os:windows -->
+Windows PowerShell 5.1 strips plain double quotes from arguments to an `.exe`, so write each one as `\"` inside single quotes.
+
+```powershell
+photocraft-cli convert in.pdf out.pcraft [--pdf-dpi 300] [--pdf-pages 2-7] [--pdf-editable]
+photocraft-cli convert in.psd out.pcraft [--format <ext>] [--quality 1-100] [--tiff-layers] [--tiff-compression none|lzw|zip] [--tiff-transparency on|off] [--tiff-pyramid] [--jpeg-format baseline|optimized|progressive] [--pcraft-full-composite] [--metadata all|none|scrub] [--no-maximize-compatibility] [--tga-bits 24|32] [--dpx-bits 8|10|12|16] [--dds-compression none|bc1|bc2|bc3] [--dds-mipmaps] [--in-place] [--approve-high-memory] [--gpu|--no-gpu]
+photocraft-cli info out.pcraft [--compact] [--detail]   # JSON: size, mode, depth, layer tree, warnings
+photocraft-cli run in.png --cmd layer.new.layer --params '{\"name\":\"Ink\"}' --cmd filter.blur.gaussianBlur --params '{\"radius\":3}' --out out.psd <same export flags>
+photocraft-cli run --new '{\"width\":800,\"height\":600,\"background\":\"white\"}' --cmd document.inspect --out new.pcraft
+photocraft-cli batch --actions actions.json [--action <name>] --in .\raw --out .\graded [--format jpg] [--in-place]
+photocraft-cli droplet job.pcdroplet .\images [--out .\done]
+photocraft-cli commands [--json] [--filter blur]
+photocraft-cli mcp [--headless | --when-closed launch|headless|error] [--bridge 127.0.0.1:7878] [--control-token <hex> | --control-token-file <path>] [--automation-read-root <dir>]... [--automation-write-root <dir>]
+photocraft-cli serve [--port <port>] [--control-token <hex> | --control-token-file <path>] [--automation-read-root <dir>]... [--automation-write-root <dir>]
+```
+<!-- os:end -->
 
 Behaviour that bites: each `--params` belongs to the `--cmd` before it; `run` needs exactly one of `<FILE>` or `--new`, and at least one `--cmd` or `--out`; command results are one JSON line each on stdout while warnings go to stderr; `convert`/`run` refuse an `<OUT>` that is the `<IN>` unless `--in-place`; `batch` refuses an `--out` equal to `--in` and fails the file whose nested action fails; `--quality` sets JPEG and lossy WebP (without it WebP is lossless); `--metadata none` omits XMP and text, `scrub` also drops EXIF and resolution (flat raster output only); `--pdf-dpi` must be a positive finite number, `--pdf-pages` is 1-based, and a range beyond the page count is refused by name; an operation the memory gate refuses needs `--approve-high-memory` here, or `file.approveMemory` over automation. `mcp` without `--headless` prefers the open app when agents are allowed and otherwise obeys When PhotoCraft Is Closed; `--bridge` and `serve --port` refuse automation roots/token flags they cannot honour.
 
@@ -198,16 +328,31 @@ One window holds the open documents as tabs (the control channel exposes them as
 
 ### Open / save / export flow
 
-- Open: File › Open (`Cmd+O`), drag-and-drop, `open -a PhotoCraft <file>`, `photocraft-cli`, or `app.open`/`doc.open` over automation. `.pdf` (and PDF-flavoured `.ai`) opens page-by-page as raster artboards; use the CLI for page ranges, DPI and editable import. Save (`Cmd+S`) writes back to the document's own PSD/PSB/`.pcraft`; Save As (`Cmd+Shift+S`) picks the format from the extension — `.pcraft` for lossless native, PSD/PSB for Photoshop handoff, any writable codec extension for flat output, `.pdf` for one flattened page, `.cin`, `.iff`, `.jls`, `.jxl` (lossless), `.dds`. A document opened through a read root outside the write root needs an explicit Save As.
+- Open: File › Open (`Cmd+O`), drag-and-drop, the launch commands above, `photocraft-cli`, or `app.open`/`doc.open` over automation. `.pdf` (and PDF-flavoured `.ai`) opens page-by-page as raster artboards; use the CLI for page ranges, DPI and editable import. Save (`Cmd+S`) writes back to the document's own PSD/PSB/`.pcraft`; Save As (`Cmd+Shift+S`) picks the format from the extension — `.pcraft` for lossless native, PSD/PSB for Photoshop handoff, any writable codec extension for flat output, `.pdf` for one flattened page, `.cin`, `.iff`, `.jls`, `.jxl` (lossless), `.dds`. A document opened through a read root outside the write root needs an explicit Save As.
 - Over the control channel/MCP use `app.open`/`app.save` (desktop) or `doc.*` (serve/MCP) with paths **relative to the automation roots** (or absolute beneath one); the refused ambient commands are listed above. Embedded smart objects are the exception that works: `layer.smartObjects.editContents`, `saveContents`, `convertToLayers` run pathless.
 - Modal workspaces gate menu invocation: while the RAW Develop workspace (`filter.cameraRaw`), Liquify, Content-Aware Fill, Filter Gallery or Adaptive Wide Angle is open, `ui.menu.invoke` refuses every other item and accepts only that workspace's `{"ui":{…}}` requests — finish with `{"ui":{"commit":true}}` or `{"ui":{"cancel":true}}` first (`docs/control-protocol.md`). `engine.execute` is *not* gated.
-- Keyboard shortcuts: authoritative tables are `crates/engine-core/src/shell_commands.rs` (shell + tool defaults) and the menu catalogue. Examples: `Cmd+O`/`Cmd+S`/`Cmd+Shift+S`, `Cmd+Shift+A` RAW Develop Filter, `Cmd+Alt+Shift+W` Export As, `Cmd+F` Search…, `Cmd+J` Layer via Copy, `Cmd+D` Deselect, `F5` Brush Settings, `F6` Color, `F7` Layers. Photoshop `.kys` sets import/export through `edit.keyboardShortcuts`; Edit › Toolbar opens Customize Toolbar.
+- Keyboard shortcuts: authoritative tables are `crates/engine-core/src/shell_commands.rs` (shell + tool defaults) and the menu catalogue. Examples: `Cmd+O`/`Cmd+S`/`Cmd+Shift+S`, `Cmd+Shift+A` RAW Develop Filter, `Cmd+Alt+Shift+W` Export As, `Cmd+F` Search…, `Cmd+J` Layer via Copy, `Cmd+D` Deselect, `F5` Brush Settings, `F6` Color, `F7` Layers. Photoshop `.kys` sets import/export through `edit.keyboardShortcuts`; Edit › Toolbar opens Customize Toolbar. On Windows and Linux, `Cmd` is `Ctrl` and `Option` is `Alt`.
 
 ### State on disk
 
-- Settings: macOS `~/Library/Application Support/Photocraft/` (`config.toml`, legacy `preferences.json`, `Presets/` with `.pcbrushes`, `actions.json`, gradient/style presets, `.asl` style libraries, `ui.ron`); Windows `%APPDATA%\Photocraft`; Linux `$XDG_CONFIG_HOME/photocraft` or `~/.config/photocraft`. Override with `PHOTOCRAFT_CONFIG_DIR`; portable mode (`portable.txt` or `PhotoCraft.portable` beside the executable) keeps everything in `<exe dir>/PhotoCraftData` (`apps/photocraft/src/app_dirs.rs`).
-- **Agent files**: `agent-control.token` (the control token, 0600) and `agent-connection.json` (port + pid, removed when the connection stops) live in the same settings folder when the app serves agents without `--control`.
-- Crash recovery: `<data dir>/Recovery/<key>.pcraft` directory bundles plus `<key>.json` metadata, offered at the next launch and deleted when the document is saved or closed. Autosave interval is preference `fileHandling.autosaveMinutes`, default 10, valid 1–240.
+- Settings: the settings folder holds `config.toml`, legacy `preferences.json`, `Presets/` with `.pcbrushes`, `actions.json`, gradient/style presets, `.asl` style libraries and `ui.ron`. Override with `PHOTOCRAFT_CONFIG_DIR`; portable mode (`portable.txt` or `PhotoCraft.portable` beside the executable) keeps everything in `<exe dir>/PhotoCraftData` (`apps/photocraft/src/app_dirs.rs`).
+<!-- os:macos -->
+- **Settings folder:** `~/Library/Application Support/Photocraft/`.
+- **Recovery folder:** `~/Library/Application Support/Photocraft/Recovery/`.
+<!-- os:end -->
+<!-- os:linux -->
+- **Settings folder:** `$XDG_CONFIG_HOME/photocraft/`, or `~/.config/photocraft/` when that variable is unset. A Flatpak install keeps its data under `~/.var/app/ai.storyteller.photocraft/`.
+- **Recovery folder:** `$XDG_STATE_HOME/photocraft/Recovery/`, or `~/.local/state/photocraft/Recovery/` when that variable is unset (`apps/photocraft/src/app_dirs.rs`).
+<!-- os:end -->
+<!-- os:windows -->
+- **Settings folder:** `%APPDATA%\Photocraft\`.
+- **Recovery folder:** `%LOCALAPPDATA%\Photocraft\Recovery\`.
+<!-- os:end -->
+- **Agent files**: `agent-control.token` (the control token) and `agent-connection.json` (port + pid, removed when the connection stops) live in the same settings folder when the app serves agents without `--control`.
+<!-- os:macos linux -->
+- `agent-control.token` has mode 0600.
+<!-- os:end -->
+- Crash recovery: the recovery folder holds `<key>.pcraft` directory bundles plus `<key>.json` metadata, offered at the next launch and deleted when the document is saved or closed. A portable copy or a `PHOTOCRAFT_CONFIG_DIR` override keeps `Recovery/` with its settings. Autosave interval is preference `fileHandling.autosaveMinutes`, default 10, valid 1–240.
 
 ## Working with an AI agent
 
@@ -217,7 +362,18 @@ Preferred ladder — use the highest rung that answers the question:
 2. **MCP headless** (`photocraft-cli mcp --headless --automation-read-root … --automation-write-root …`) for command sequences plus inspection; without roots it has no file authority (by design). `agent_folders` tells you which folders the session may use.
 3. **The in-app agent link** (plain `photocraft-cli mcp`) when the user has let agents use PhotoCraft and you need the live window; it reads `agent-connection.json` on every tool call, so the app may start or quit under you. `--when-closed` decides the closed-app behaviour.
 4. **Control channel on a live app** (`--bridge`, or `photocraft --control`) when UI state, dialogs, pointer gestures or screenshots are genuinely required. Authenticate with the challenge handshake where you can; the legacy token frame sends the credential to whatever holds the port.
-5. **GUI pointer events last** — `ui.pointer`/`ui.key`/`ui.click` are validated and replayable but depend on window focus on macOS.
+5. **GUI pointer events last** — `ui.pointer`/`ui.key`/`ui.click` are validated and replayable.
+<!-- os:macos -->
+   They depend on window focus on macOS.
+<!-- os:end -->
+<!-- os:windows -->
+
+**MCP client config (Windows):** set `command` to the full path of `photocraft-cli.exe` and `args` to `["mcp"]`, because nothing is on `PATH`. Add `--headless` and the automation root flags to `args` as needed. Double each backslash inside JSON.
+<!-- os:end -->
+<!-- os:linux -->
+
+**MCP client config (Linux):** set `command` to the CLI's absolute path (`/usr/bin/photocraft-cli` for the deb and rpm) and `args` to `["mcp"]`. Add `--headless` and the automation root flags to `args` as needed. For a Flatpak install, set `command` to `flatpak` and `args` to `["run", "--command=photocraft-cli", "ai.storyteller.photocraft", "mcp"]`. For an AppImage, use its absolute path and `args` `["--cli", "mcp"]`.
+<!-- os:end -->
 
 Legitimate work:
 
@@ -235,10 +391,26 @@ Do not: assign generative-AI work (the Remove tool's mode is inert), expect Phot
 
 PhotoCraft is alpha: verify every artefact, never trust a silent export.
 
-1. **Installed version first.** `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version` must start with `photocraft-cli 0.24.6` followed by build metadata. On any other build the installed app wins: re-run `photocraft-cli commands | wc -l` (1040 here) and re-check the ids, tool counts and format behaviour you are about to rely on before asserting them.
-2. **Round-trip smoke test** in a scratch directory: `photocraft-cli run --new '{"width":64,"height":64,"background":"white"}' --cmd layer.new.layer --out t.pcraft`, then `photocraft-cli info t.pcraft`, then `photocraft-cli convert t.pcraft t.png` and open the PNG in another viewer. Read each command's JSON line and the stderr; converting a layered `.pcraft` to PNG prints `warning: N layer(s) flattened`.
+1. **Installed version first.** `--version` must start with `photocraft-cli 0.24.6` followed by build metadata. On any other build the installed app wins: recount the lines of `photocraft-cli commands` (1040 here) and re-check the ids, tool counts and format behaviour you are about to rely on before asserting them.
+   <!-- os:macos -->
+   Run `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version`, then `photocraft-cli commands | wc -l`.
+   <!-- os:end -->
+   <!-- os:windows -->
+   Run `& "$env:LOCALAPPDATA\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe" --version`, then `(photocraft-cli commands).Count`.
+   <!-- os:end -->
+   <!-- os:linux -->
+   Run `photocraft-cli --version`, then `photocraft-cli commands | wc -l`. For a Flatpak install, run `flatpak run --command=photocraft-cli ai.storyteller.photocraft --version`.
+   <!-- os:end -->
+2. **Round-trip smoke test** in a scratch directory. Create the file:
+   <!-- os:macos linux -->
+   `photocraft-cli run --new '{"width":64,"height":64,"background":"white"}' --cmd layer.new.layer --out t.pcraft`
+   <!-- os:end -->
+   <!-- os:windows -->
+   `photocraft-cli run --new '{\"width\":64,\"height\":64,\"background\":\"white\"}' --cmd layer.new.layer --out t.pcraft`
+   <!-- os:end -->
+   Then `photocraft-cli info t.pcraft`, then `photocraft-cli convert t.pcraft t.png` and open the PNG in another viewer. Read each command's JSON line and the stderr; converting a layered `.pcraft` to PNG prints `warning: N layer(s) flattened`.
 3. **PDF checks.** `photocraft-cli convert doc.pdf out.pcraft --pdf-dpi 150 --pdf-pages 2-4`, then `photocraft-cli info out.pcraft`: each page is one raster artboard (`rect` on the artboard node plus a `Page N` pixel layer), and a page limit or DPI cap warns. On write, `photocraft-cli convert t.png t.pdf` warns `PDF was saved flattened…` — one page, no layers. An editable import that falls back warns per page; never assume the text is text.
 4. **Format expectations.** `.jls` writes (JPEG-LS); `.jp2` writes are refused as `unknown file format: jp2` (read-only), as are `.sgi`, `.ras` and AVIF in official builds. `.jxl` writes, but `photocraft-cli info` on it reports `JPEG XL support isn't included in this build`. An unknown-file-format error means the codec is not compiled in, not that the file is broken.
-5. **Counts and surfaces.** `photocraft-cli commands | wc -l` = 1040; `photocraft-cli --help` lists the eight subcommands plus `help`; a JSON-RPC `initialize` + `tools/list` piped into `photocraft-cli mcp --headless` (both automation roots set) returns 20 tools, and `resources/list` returns `photocraft://document` and `photocraft://commands`; `photocraft-cli serve` answers `{"id":1,"method":"methods","params":{}}` with the 19 method names.
+5. **Counts and surfaces.** `photocraft-cli commands` prints 1040 lines; `photocraft-cli --help` lists the eight subcommands plus `help`; a JSON-RPC `initialize` + `tools/list` piped into `photocraft-cli mcp --headless` (both automation roots set) returns 20 tools, and `resources/list` returns `photocraft://document` and `photocraft://commands`; `photocraft-cli serve` answers `{"id":1,"method":"methods","params":{}}` with the 19 method names.
 6. **Read the warnings.** Depth reduction, CMYK→RGB, dropped layers, dropped XMP/DPI and missing fonts print to stderr on `convert`/`run`/`batch` and appear in `info`/`app.save` `warnings`. An export with no warning is the only export you should believe.
 7. **Version projects; stay reversible.** Keep the `.pcraft` for lossless re-edits and hand Photoshop the PSD/PSB; keep the original source. Work on copies (`image.duplicate`, or `history.newDocument`), and remember automation saves never fire script events.

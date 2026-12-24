@@ -61,10 +61,10 @@ corpus case numbers that back it):
 | Layers | solid, null, adjustment, footage, precomposition and text: times and stretch, switches (enabled/audio/solo/shy/locked/effects/motion blur/collapse/3D/guide), label, blend mode, parent, track matte (alpha/luma, inverted or not, matte layer above or below). An unnamed text layer takes the **first 40 characters of its first line**, as EffectCraft names a text layer after its text |
 | Transform | Anchor Point, Position, Scale, Rotation, Opacity, X/Y Rotation, Orientation; static or keyed, with per-side interpolation, temporal ease, spatial tangents and roving keys. A keyed or expression-driven **Orientation** imports with its value or keys (#3087); After Effects slerps between keys where EffectCraft interpolates each angle, so in-between values can differ |
 | Expressions | on transform/mask properties and on effect, camera and light parameters, with the enable switch |
-| Cameras and lights | one- and two-node cameras (POI, position, zoom, DoF, focus distance, aperture); spot, point, parallel and ambient lights. Environment lights are reported |
-| Text | Source Text with style runs (font by PostScript name, size, fill/stroke, tracking, leading, faux styles, caps, superscript/subscript, scales, kerning, ligatures, tsume), paragraph settings, point or box text, vertical text; text animators with range selectors |
+| Cameras and lights | one- and two-node cameras (POI, position, zoom, DoF, focus distance, aperture, Blur Level); spot, point, parallel and ambient lights. Environment lights are reported |
+| Text | Source Text with style runs (font by PostScript name, size, fill/stroke, tracking, leading, faux styles, caps, superscript/subscript, scales, kerning, ligatures, tsume), paragraph settings, point or box text, vertical text; text animators with range selectors, including Stroke Opacity; a text layer's Source Text expression |
 | Masks | stack order, path with tangents, mode, inverted, feather (x/y), opacity, expansion, path keys; a mask with no stored path arrives as the source rectangle |
-| Effects | one shared table for both directions (`effectcraft_aep::effect_map`): Lumetri Color, Curves, Mesh Warp, Tint, Gradient Ramp, Exposure, Invert, the blurs, Drop Shadow, Glow, Fill, Hue/Saturation, Levels, Timewarp, Channel Blur, Black & White, Tritone, Luma Key, the chokers, Transform, HDR Highlight Compression, Echo, Linear Wipe, Offset, Color Stabilizer, CC Color Neutralizer, EXtractoR, IDentifier, and the five expression controls. **Effects outside the table are reported, not imported**; Puppet arrives with its name and fx switch but without meshes and pins |
+| Effects | one shared table for both directions (`effectcraft_aep::effect_map`): Lumetri Color, Curves, Mesh Warp, Tint, Gradient Ramp, Exposure, Invert, the blurs, Drop Shadow, Glow, Fill, Hue/Saturation, Levels, Timewarp, Channel Blur, Black & White, Tritone, Luma Key, the chokers, Transform, HDR Highlight Compression, Echo, Linear Wipe, Offset, Color Stabilizer, CC Color Neutralizer, EXtractoR, IDentifier, Apply Color LUT (with the embedded LUT), Remove Grain, CC Toner (as Multi-Tone Tint), and the five expression controls. **Effects outside the table arrive as non-rendering placeholders and are reported** (a pseudo effect whose controls stay addressable is no loss); Puppet arrives with its name and fx switch but without meshes and pins |
 | Layer styles | the nine styles plus Blending Options; Global Light becomes the composition's |
 | Shape layers | groups, rectangle/ellipse/polystar/bezier path, fill/stroke/gradient, trim paths, round corners, merge paths, offset paths, repeater |
 | Markers | layer and composition markers with duration, comment, chapter, URL, frame target, label, cue point |
@@ -90,7 +90,7 @@ each mesh's Triangles, Expansion and each pin group's pins, keyed pins and atom 
 
 - **Not read or written:** `.ffx` animation presets, `.mogrt` templates, AE SDK plug-ins (`.aex` /
   `.plugin`, a different ABI), `.prproj`. Those stay out of scope.
-- **Reported rather than carried:** effects outside the table, Puppet meshes and pins, undecoded
+- **Reported rather than carried:** effects outside the table, Apply Color LUT on export, Puppet meshes and pins, undecoded
   text and style settings, approximated keyframes (a bezier mask-path side becomes linear), mask
   colour/lock/feather falloff/motion blur/RotoBezier, and anything the exporter cannot build.
 - **Render parity is not promised.** The importer's render checks compare specific cases against
@@ -122,8 +122,13 @@ plain `cargo test` proves much less about `.aep` import than its green output su
 
 ## Agent recipe
 
-1. `effectcraft-cli exec file.importAep '{"path":"in.aep","dryRun":true}'` — read `report`, including
-   each category's `unlisted` count.
+1. Run a dry-run import and read `report`, including each category's `unlisted` count:
+   <!-- os:macos linux -->
+   `effectcraft-cli exec file.importAep '{"path":"in.aep","dryRun":true}'`
+   <!-- os:end -->
+   <!-- os:windows -->
+   `effectcraft-cli exec file.importAep '{\"path\":\"in.aep\",\"dryRun\":true}'` (Windows PowerShell)
+   <!-- os:end -->
 2. Decide: import with `allowLosses: false` (clean) or `true` (accept the listed losses). Never
    silently pass `true` on a user's file.
 3. Import into a scratch `.ecproj`, render one frame per imported composition, compare against the

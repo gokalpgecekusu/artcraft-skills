@@ -19,7 +19,15 @@ Matches MaterialCraft 0.5.0.
 
 **Start here.** Node-graph procedural PBR material designer: `.sbs`/`.mcraft` documents, `.mcmat` procedural materials, map and MaterialX OpenPBR export.
 - Route: headless `materialcraft-cli` (12 subcommands) → `materialcraft-cli mcp` (21 tools) → `--control <port>` JSON channel → GUI.
+<!-- os:macos -->
 - Version check: `"/Applications/MaterialCraft.app/Contents/MacOS/materialcraft-cli" --version` must print `materialcraft-cli 0.5.0 (...)`; the bundle CLI is not on `PATH` by default.
+<!-- os:end -->
+<!-- os:linux -->
+- Version check: `materialcraft-cli --version` must print `materialcraft-cli 0.5.0 (...)`. The deb and rpm put it on `PATH`; for other packages see *Getting the CLI* below.
+<!-- os:end -->
+<!-- os:windows -->
+- Version check: `& "$env:ProgramFiles\MaterialCraft\materialcraft-cli.exe" --version` must print `materialcraft-cli 0.5.0 (...)`. The installer does not add the CLI to `PATH`: in this guide `materialcraft-cli` means `& $cli`, set in *Getting the CLI* below.
+<!-- os:end -->
 - First move: `materialcraft-cli info <file>` to inspect a package, or `commands --filter <text>` before scripting an id.
 - Biggest limit: no GPU renderer and no in-app mesh-map baker; the 3D view is CPU-only (BVH ray casts, CPU displacement).
 
@@ -67,13 +75,25 @@ cook is cancelled.
   `{"id","method","params"}` → `{"id","ok":true,"result"}`. **The first request must authenticate**,
   directly (`auth` with the token) or through the framework's challenge handshake (`auth.challenge`,
   then `auth` with the proof), which never sends the token. The desktop app accepts **only a 64-hex
-  token** (`MATERIALCRAFT_CONTROL_TOKEN`, e.g. `openssl rand -hex 32`) or the per-launch token file
-  `<temp>/materialcraft-control-<port>.token`; the file is created owner-only (0600) after bind and
-  refused when it is a symlink, not a regular file, foreign-owned or group/other readable. One auth
+  token** (`MATERIALCRAFT_CONTROL_TOKEN`) or the per-launch token file
+  `<temp>/materialcraft-control-<port>.token`. One auth
   attempt in 10 s; 16 connections; 30 s idle close; 60 s reply timeout; 1 MiB request line
   (`docs/control-protocol.md`, `apps/materialcraft/src/control_server.rs`,
   `crates/automation/src/security.rs`). The token grants full command authority, including host
   file access.
+<!-- os:macos linux -->
+  Make a token with `openssl rand -hex 32`. The token file is created owner-only (0600) after
+  bind and refused when it is a symlink, not a regular file, foreign-owned or group/other readable.
+<!-- os:end -->
+<!-- os:linux -->
+  `<temp>` is `$TMPDIR`, or `/tmp` when that is unset.
+<!-- os:end -->
+<!-- os:windows -->
+  The token file is `%TEMP%\materialcraft-control-<port>.token`. The owner and mode checks are
+  Unix only, so on Windows the user's `TEMP` folder permissions protect it. To supply your own
+  token, generate it without printing it:
+  `$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); $env:MATERIALCRAFT_CONTROL_TOKEN = -join ($b | ForEach-Object { $_.ToString('x2') })`.
+<!-- os:end -->
 - **JSON-lines server** `materialcraft-cli serve` — **12 methods** (`crates/automation/src/rpc.rs`
   `METHODS`): `ping`, `methods`, `session.inspect`, `command.list`, `command.run`, `command.batch`,
   `package.open`, `package.save`, `bitmap.import`, `outputs.export`, `material.export`, `render`.
@@ -282,9 +302,24 @@ Do not claim any of these:
 
 ## How to operate
 
+<!-- os:macos -->
 - **Launch on macOS**: `open -a "MaterialCraft"` (GUI only — never from an agent that cannot see the
   screen). The binary accepts `[package.sbs] [--control <port>] [--empty]`; `--version` and
   `--help` print and exit (`apps/materialcraft/src/main.rs`). A Nightly build refuses `--control`.
+<!-- os:end -->
+<!-- os:linux -->
+- **Launch on Linux**: open MaterialCraft from the applications menu, or run `materialcraft` (deb
+  and rpm; the tarball has it in `bin/`). GUI only, never from an agent that cannot see the screen.
+  The binary accepts `[package.sbs] [--control <port>] [--empty]`; `--version` and `--help` print and
+  exit (`apps/materialcraft/src/main.rs`). A Nightly build refuses `--control`.
+<!-- os:end -->
+<!-- os:windows -->
+- **Launch on Windows**: use the Start Menu shortcut, or `Start-Process "$env:ProgramFiles\MaterialCraft\materialcraft.exe"`
+  (GUI only, never from an agent that cannot see the screen). The binary accepts
+  `[package.sbs] [--control <port>] [--empty]`; `--version` and `--help` print and exit. It is a
+  windowed program, so pipe it (`... --version | Out-String`) to see the output
+  (`apps/materialcraft/src/main.rs`). A Nightly build refuses `--control`.
+<!-- os:end -->
 - **One-shot headless build**: `materialcraft-cli new atomics out.sbs --size 2048` →
   `cook out.sbs` → `export out.sbs maps --format png --depth 8 --size 2048` →
   `render out.sbs preview.png --size 1024x1024 --scene rounded_cube --hq`.
@@ -297,6 +332,7 @@ Do not claim any of these:
   1024 --set wear=0.4`; bake labeled maps or MaterialX with `export out.mcmat build --profile
   materialx --size 2048`. The graph must have connected outputs and no missing nodes, and its
   dependencies must be reachable, or publication refuses it.
+<!-- os:macos linux -->
 - **Script a package and set inputs**: `materialcraft-cli run out.sbs graph.exposed.set
   '{"id":"roughness","value":0.4}' -o out.sbs` (for a package that exposes `roughness`), or a batch:
   `materialcraft-cli batch steps.json` with `[{"id","params"}]` or `{"open": <input>, "steps": [...],
@@ -304,6 +340,24 @@ Do not claim any of these:
   `--input slope=slope.png` set exposed and image inputs without opening a graph (`--set` values are
   JSON, else strings). Per-output colour spaces are only through `file.export`'s `colorSpaces` (CLI
   `run` or MCP), not a CLI flag.
+<!-- os:end -->
+<!-- os:windows -->
+- **Script a package and set inputs**. Windows PowerShell 5.1 strips `"` from inline JSON passed
+  to an `.exe`, so escape each quote as `\"`, or use `batch` with a JSON file. MCP and the control
+  channel take JSON unchanged.
+
+```powershell
+& $cli run out.sbs graph.exposed.set '{\"id\":\"roughness\",\"value\":0.4}' -o out.sbs   # package must expose roughness
+[IO.File]::WriteAllText("$PWD\steps.json", '[{"id":"graph.exposed.set","params":{"id":"roughness","value":0.4}}]')
+& $cli batch steps.json
+```
+
+  The batch file must be UTF-8 without a BOM; `WriteAllText` writes that. It holds
+  `[{"id","params"}]` or `{"open": <input>, "steps": [...], "save": <out.sbs>}`.
+  `cook out.sbs --set roughness=0.4 --set tint="#aa7744"` and `--input slope=slope.png` set exposed
+  and image inputs without opening a graph (`--set` values are JSON, else strings). Per-output colour
+  spaces are only through `file.export`'s `colorSpaces` (CLI `run` or MCP), not a CLI flag.
+<!-- os:end -->
 - **Discover before scripting**: `nodes --category "Atomic nodes"`, `commands --filter material`,
   `library.tree {canvas?}`, `library.functions {filter?}`, then `run` the id you found.
   `graph.node.info` describes a node and `graph.node.parameterInfo` reports a parameter's type,
@@ -319,6 +373,7 @@ Do not claim any of these:
   "graph": "<name>"}` — save the source first. The Explorer tree takes `folder.create {"parent": "",
   "name": "Materials"}`, `explorer.copy {"graph": 0}`, `explorer.paste {"folder": "Materials"}` and
   `folder.rename {"folder": "Materials", "name": "Surfaces"}`.
+<!-- os:macos linux -->
 - **Drive the live app or an agent**: launch `materialcraft --control <port>`, authenticate first with
   a 64-hex token from `MATERIALCRAFT_CONTROL_TOKEN` or the token file (or the challenge handshake),
   then `command.run`/`session.inspect`/`view.screenshot`; set `MATERIALCRAFT_NO_PREFS=1` for scripted
@@ -327,7 +382,27 @@ Do not claim any of these:
   and `agent_folders` names the folders it may use; `mcp --headless --read-root . --write-root .` is
   the no-window alternative. Then `library_list` → `graph_new` → `node_add`/`node_connect`/
   `node_param` → `view_render` → `outputs_export` → `material_export` → `package_save`.
+<!-- os:end -->
+<!-- os:linux -->
+  The window publishes `agent-connection.json` in `$XDG_DATA_HOME/materialcraft/`, default
+  `~/.local/share/materialcraft/`.
+<!-- os:end -->
+<!-- os:windows -->
+- **Drive the live app or an agent**: run
+  `Start-Process "$env:ProgramFiles\MaterialCraft\materialcraft.exe" -ArgumentList '--control','<port>'`, authenticate
+  first with a 64-hex token from `MATERIALCRAFT_CONTROL_TOKEN` or the token file (or the challenge
+  handshake), then `command.run`/`session.inspect`/`view.screenshot`. Set
+  `$env:MATERIALCRAFT_NO_PREFS = '1'` before the launch for scripted runs so the user's layout is
+  untouched. For MCP, turn on *Preferences ▸ AI Agents ▸ Let AI agents use this window* and register
+  `materialcraft-cli mcp` with no arguments, using the full path:
+  `"command":"C:\\Program Files\\MaterialCraft\\materialcraft-cli.exe","args":["mcp"]`. The CLI finds
+  the window through `%APPDATA%\MaterialCraft\data\agent-connection.json`, and `agent_folders` names
+  the folders it may use. `mcp --headless --read-root . --write-root .` is the no-window
+  alternative. Then `library_list` → `graph_new` → `node_add`/`node_connect`/
+  `node_param` → `view_render` → `outputs_export` → `material_export` → `package_save`.
+<!-- os:end -->
 
+<!-- os:macos -->
 ### Getting the CLI (the app bundle ships it)
 
 The launcher installs `MaterialCraft.app`, whose bundle **contains**
@@ -356,7 +431,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/Downloads/materialcraft-cli" && cd "$HOME/Dow
 curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
 expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
 actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-[ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+[ -n "$expected" ] && [ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
 unzip -oq "$ASSET"
 install -m 0755 "materialcraft-cli-$APP_VER-macos-universal/materialcraft-cli" "$HOME/.local/bin/materialcraft-cli"
 "$HOME/.local/bin/materialcraft-cli" --version
@@ -366,6 +441,85 @@ install -m 0755 "materialcraft-cli-$APP_VER-macos-universal/materialcraft-cli" "
 `/usr/local`, never unzip into `/Applications`, and never replace an existing `materialcraft-cli` of
 a different version without telling the user. macOS is the tested path; on Linux/Windows
 the CLI ships inside the app package.
+<!-- os:end -->
+<!-- os:linux -->
+### Getting the CLI (the Linux packages ship it)
+
+Find it, in this order:
+
+1. **Installed copy**: the deb and rpm put it at `/usr/bin/materialcraft-cli`.
+
+```sh
+command -v materialcraft-cli && materialcraft-cli --version    # materialcraft-cli 0.5.0 (...)
+```
+
+   A different version means the CLI and the app have drifted.
+2. **Flatpak**: `flatpak run --command=materialcraft-cli ai.storyteller.materialcraft --version`
+   (`packaging/linux/flatpak-bundle.sh`). The sandbox limits which files it sees.
+3. **Tarball from the release**, user-local, no `sudo`. Use it for the AppImage too, because the
+   AppImage starts the window:
+
+```sh
+V=0.5.0; ARCH=$(uname -m)   # x86_64 or aarch64
+A="materialcraft-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/materialcraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/materialcraft-cli" && cd "$HOME/Downloads/materialcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name materialcraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+mkdir -p "$HOME/.local/bin" && ln -s "$CLI" "$HOME/.local/bin/materialcraft-cli"   # fails if that name exists
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Settings and `agent-connection.json` live in `$XDG_DATA_HOME/materialcraft/`, default
+`~/.local/share/materialcraft/`. Autosaves go under `~/Documents/MaterialCraft/`
+(`crates/automation/src/agents.rs`, `crates/ui-egui/src/user_directory.rs`). Never `sudo` into
+`/usr/local`, and never replace an existing `materialcraft-cli` of a different version without
+telling the user. The programs need glibc 2.35 or later.
+<!-- os:end -->
+<!-- os:windows -->
+### Getting the CLI (the MSI and the portable zip ship it)
+
+The MSI installs for all users into `C:\Program Files\MaterialCraft\`, with `materialcraft-cli.exe`
+beside `materialcraft.exe` (`packaging/windows/materialcraft.wxs`). It does not add the folder to
+`PATH`. Find the CLI in this order:
+
+1. **Installed copy**:
+
+```powershell
+$cli = "$env:ProgramFiles\MaterialCraft\materialcraft-cli.exe"
+& $cli --version                                  # materialcraft-cli 0.5.0 (...)
+```
+
+2. **On `PATH`**: `Get-Command materialcraft-cli -ErrorAction SilentlyContinue`. If it answers, set
+   `$cli = 'materialcraft-cli'`; `& $cli --version` must report 0.5.0. A different version means the
+   CLI and the app have drifted.
+3. **Portable zip from the release**, which needs no administrator rights:
+
+```powershell
+$v = '0.5.0'; $a = "materialcraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/materialcraft/releases/download/v$v"
+$dir = "$HOME\Downloads\materialcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter materialcraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+Settings and `agent-connection.json` live in `%APPDATA%\MaterialCraft\data\`. Autosaves go under
+`%USERPROFILE%\Documents\MaterialCraft\` (`crates/automation/src/agents.rs`,
+`crates/ui-egui/src/user_directory.rs`). Never replace an existing `materialcraft-cli` of a
+different version without telling the user.
+<!-- os:end -->
 
 ## Working with an AI agent
 
@@ -402,10 +556,22 @@ the CLI ships inside the app package.
 
 ## Verification protocol
 
+<!-- os:macos -->
 1. **Check the installed version first.**
    `"/Applications/MaterialCraft.app/Contents/MacOS/materialcraft-cli" --version` must print
    `materialcraft-cli 0.5.0 (...)`. If it differs, the installed app wins: re-run `commands` and
    `nodes` and re-read the ids, parameter names and counts in this skill before using them.
+<!-- os:end -->
+<!-- os:linux -->
+1. **Check the installed version first.** `materialcraft-cli --version` must print
+   `materialcraft-cli 0.5.0 (...)`. If it differs, the installed app wins: re-run `commands` and
+   `nodes` and re-read the ids, parameter names and counts in this skill before using them.
+<!-- os:end -->
+<!-- os:windows -->
+1. **Check the installed version first.** `& $cli --version` must print
+   `materialcraft-cli 0.5.0 (...)`. If it differs, the installed app wins: re-run `commands` and
+   `nodes` and re-read the ids, parameter names and counts in this skill before using them.
+<!-- os:end -->
 2. **Round-trip both containers**: `new` → edit → `cook` → `export` → `render` → save as `.sbs`,
    reopen in a fresh `info`, then save the same package as `.mcraft` and reopen that. Confirm graph,
    wire types, folders, resources and outputs survived, and re-cook to the same means. A `.mcraft`
@@ -422,6 +588,19 @@ the CLI ships inside the app package.
    of silently repairing; treat a warning list as part of the result.
 6. **Back up per session**: copy `.sbs`/`.mcraft` files before batch edits, keep the undo limit in
    mind (default 200 steps), and update the app only between projects.
+<!-- os:macos -->
 7. **Record the versions you use**: the app version (`MaterialCraft --version` prints
    `MaterialCraft <version> (<sha> <date>)`), the CLI version, and the `.mcmat`/SBS versions you
    shipped.
+<!-- os:end -->
+<!-- os:linux -->
+7. **Record the versions you use**: the app version (`materialcraft --version` prints
+   `MaterialCraft <version> (<sha> <date>)`), the CLI version, and the `.mcmat`/SBS versions you
+   shipped.
+<!-- os:end -->
+<!-- os:windows -->
+7. **Record the versions you use**: the app version
+   (`& "$env:ProgramFiles\MaterialCraft\materialcraft.exe" --version | Out-String` prints
+   `MaterialCraft <version> (<sha> <date>)`), the CLI version, and the `.mcmat`/SBS versions you
+   shipped.
+<!-- os:end -->

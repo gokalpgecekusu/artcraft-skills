@@ -39,22 +39,45 @@ stack/stackLayout/sticker/stickers/tape/timerMusic; `bool.intersectEach`/`subtra
 
 Discovery, in order of usefulness to an agent:
 
-```sh
+```
 figcraft-cli commands --filter component      # id, label, params, shortcut, * = undoable
 figcraft-cli commands --json --filter style   # {id, label, params, menu, shortcut, undoable}
+```
+<!-- os:macos linux -->
+```sh
 figcraft-cli commands --json | jq length      # the live count of your build (809 here)
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+(figcraft-cli commands --json | ConvertFrom-Json).Count   # the live count of your build (809 here)
+```
+<!-- os:end -->
 
 MCP equivalents: `list_commands {filter, brief}` (brief leaves the parameter docs out) and the
 resource `figcraft://command/<id>`.
 
 ## 2. `figcraft-cli`
 
+<!-- os:macos -->
 The macOS release **ships the CLI inside the app bundle**, beside the app binary (276 MB); the
 separate universal zip (`figcraft-cli-0.21.0-macos-universal.zip`, 116.9 MB, 122,560,796 bytes,
 SHA-256 `e07575ec28a6d822f2233983c6024c3457c151a453e27b486255443e1289a21f`) is also published for a
-`PATH` install. The Linux AppImage bundles it as `FigCraft.AppImage cli …`. `cargo build --release
--p figcraft-cli` is a developer path only.
+`PATH` install.
+<!-- os:end -->
+<!-- os:linux -->
+On Linux the `.deb`, `.rpm` and tarball ship `figcraft-cli` beside `figcraft`, and the AppImage
+bundles it as `FigCraft.AppImage cli …` (`packaging/linux/package.sh`, `docs/mcp.md`). Get it as
+shown under Getting the CLI in `SKILL.md`.
+<!-- os:end -->
+<!-- os:windows -->
+The Windows MSI and portable zip ship `figcraft-cli.exe` beside the app; there is no separate CLI
+zip. The MSI installs per account by default (`%LOCALAPPDATA%\Programs\ArtCraft\FigCraft`) or for
+everyone (`C:\Program Files\ArtCraft\FigCraft`). Call it by full path, or set the alias shown under
+Getting the CLI in `SKILL.md`.
+<!-- os:end -->
+
+`cargo build --release -p figcraft-cli` is a developer path only.
 
 Eleven subcommands plus `help` / `--help` / `-h` and `--version` / `-V`
 (`apps/figcraft-cli/src/{main,lib,args,diff}.rs`, `docs/cli.md`):
@@ -164,8 +187,29 @@ units, y down; `x`/`y` in `node.create`/`node.set` are relative to the parent fr
 | `agent.folders` | `{}` → `{read_folder, write_folder, confined, roots}`: the folders this connection may open/save from and confinement in force (`roots`: `{read, write, allowedServers}` or null). On the agents channel these are the agent folders; on `--control` the app's automation roots, or `confined: false` and null folders. |
 | `app.quit` | `{}` — close the app without asking about unsaved changes. |
 
-```
+<!-- os:macos linux -->
+```sh
 token=$(cat "<settings folder>/control/7979.token")
+```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+# Sends the token from its file without printing it.
+$token = [IO.File]::ReadAllText("$env:APPDATA\FigCraft\control\7979.token").Trim()
+$tcp = [Net.Sockets.TcpClient]::new('127.0.0.1', 7979)
+$writer = [IO.StreamWriter]::new($tcp.GetStream()); $writer.NewLine = "`n"; $writer.AutoFlush = $true
+$reader = [IO.StreamReader]::new($tcp.GetStream())
+$request = @{ id = 1; method = 'engine.execute'; token = $token
+  params = @{ command = 'shape.rectangle'; params = @{ x = 10; y = 10; width = 100; height = 50 } } }
+$writer.WriteLine(($request | ConvertTo-Json -Compress -Depth 5)); $reader.ReadLine()
+$writer.WriteLine('{"id":2,"method":"document.inspect","params":{"depth":4}}'); $reader.ReadLine()
+$tcp.Close()
+```
+<!-- os:end -->
+
+The lines on the wire:
+
+```
 {"id":1,"method":"engine.execute","params":{"command":"shape.rectangle","params":{"x":10,"y":10,"width":100,"height":50}},"token":"…"}
 {"id":1,"ok":true,"result":{"id":2}}
 {"id":2,"method":"engine.execute","params":{"command":"node.set","params":{"ids":[2],"props":{"fill":"#FF6B6B","cornerRadius":8}}}}
@@ -269,6 +313,16 @@ Both roots are always required except for `--attach` (the agent folder itself as
 enough for the open window). For a windowless setup add `"--headless"` with the roots. The deprecated
 attached form is `["mcp", "--attach", "7979"]`.
 
+<!-- os:windows -->
+On Windows, write paths in the JSON with doubled backslashes:
+
+```json
+{"mcpServers": {"figcraft": {"command": "C:\\Users\\NAME\\AppData\\Local\\Programs\\ArtCraft\\FigCraft\\figcraft-cli.exe",
+  "args": ["mcp", "--automation-read-root", "C:\\Users\\NAME\\Documents\\ArtCraft\\Agents\\FigCraft",
+    "--automation-write-root", "C:\\Users\\NAME\\Documents\\ArtCraft\\Agents\\FigCraft"]}}}
+```
+<!-- os:end -->
+
 | Tool | What it does |
 |---|---|
 | `list_commands {filter?, brief?}` | Every command: id, label, menu, shortcut, undoable, params doc. `brief: true` drops the params docs and matches `filter` against id/label/menu only. |
@@ -362,6 +416,7 @@ Semantics an agent must respect:
 
 ## 7. File-access confinement
 
+<!-- os:macos linux -->
 ```sh
 figcraft-cli mcp --headless --automation-read-root WORK/project --automation-write-root WORK/project/out
 figcraft --control 7979 --automation-read-root WORK/project --automation-write-root WORK/project/out
@@ -369,6 +424,15 @@ figcraft-cli render in/doc.figcraft -o out/ok.png --automation-read-root in --au
 figcraft --control 7979 --automation-read-root WORK/project --automation-write-root WORK/project/out \
     --automation-allow-server wss://figcraft.example.com/
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+figcraft-cli mcp --headless --automation-read-root WORK\project --automation-write-root WORK\project\out
+Start-Process figcraft -ArgumentList '--control 7979 --automation-read-root WORK\project --automation-write-root WORK\project\out'
+figcraft-cli render in\doc.figcraft -o out\ok.png --automation-read-root in --automation-write-root out
+Start-Process figcraft -ArgumentList '--control 7979 --automation-read-root WORK\project --automation-write-root WORK\project\out --automation-allow-server wss://figcraft.example.com/'
+```
+<!-- os:end -->
 
 - reads must be inside a read **or** write root; writes only inside a write root; everything else
   is refused and nothing is written (a `run` script file is a read too, so keep it inside a root);
@@ -659,7 +723,7 @@ Build a screen headlessly, audit it, then check the round trip:
 ]
 ```
 
-```sh
+```
 figcraft-cli run build.json --out home.figcraft
 figcraft-cli run audit.json --in home.figcraft --out checked.figcraft   # design.audit then design.fix
 figcraft-cli export checked.figcraft -o out/ --format png --scale 2

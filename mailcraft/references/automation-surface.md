@@ -4,6 +4,12 @@ The tables below follow the command registry, the MCP tool definitions, the cont
 CLI verb list. `mailcraft-cli commands --json` on your build is the live contract for ids, params,
 shortcuts and agent classes.
 
+<!-- os:windows -->
+On Windows, `mailcraft-cli` below means `C:\Program Files\MailCraft\mailcraft-cli.exe` (or the
+`$cli` path from `SKILL.md`), and `mailcraft` means `mailcraft.exe` in the same folder. The installer
+does not add that folder to `PATH`. In a shortcut name such as `Mod+P`, `Mod` is `Ctrl`.
+<!-- os:end -->
+
 ## MCP server
 
 Transport: stdio, JSON-RPC 2.0, one message per line, **1 MiB** maximum (`MAX_LINE`,
@@ -97,8 +103,16 @@ Start with `mailcraft --control <port>`; loopback only. **The key file is
 `<settings>/control-key.local-<port>`** — named after the port in every packaging, Flatpak included
 (`crates/control-key/src/lib.rs` `key_path`). One app per port; a stale file from an earlier run is
 replaced when the app starts; mode 0600 on Unix; removed when the window closes; a new key each
-start. `<settings>` is `~/Library/Application Support/MailCraft` on macOS, `%APPDATA%\MailCraft` on
-Windows, `$XDG_CONFIG_HOME/mailcraft` or `~/.config/mailcraft` otherwise.
+start.
+<!-- os:macos -->
+`<settings>` is `~/Library/Application Support/MailCraft`.
+<!-- os:end -->
+<!-- os:linux -->
+`<settings>` is `$XDG_CONFIG_HOME/mailcraft`, default `~/.config/mailcraft`.
+<!-- os:end -->
+<!-- os:windows -->
+`<settings>` is `%APPDATA%\MailCraft\`.
+<!-- os:end -->
 
 **21 method names**: 18 dispatch arms (one of them is `"engine.execute" | "command"`, so 19
 dispatch names) plus `auth` and `auth.challenge`; the key handling lives in `crates/control-key/`

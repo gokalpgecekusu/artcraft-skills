@@ -120,6 +120,7 @@ picture/printout box. HTML `style` is for browsers and ignored by NoteCraft.
 * `.notecraft/recycle-bin/` — recycled pages, sections and groups.
 * `.notecraft/templates/<name>/` — pages saved as templates.
 * `.notecraft/pens.txt` — the saved pen rack.
+* A page folder's own `.notecraft/ink-stage-*`: ink being saved; backups and exports skip it.
 * `_protected.ncsafe` — a locked section's sealed content (`NCSAFE1\0`, Argon2id key,
   XChaCha20-Poly1305). `_protected.open` marks an in-progress unlock/seal.
 
@@ -152,5 +153,7 @@ Deleting or rewriting these by hand loses versions, recovery or a protected sect
 
 A protected section is `_node.toml` (with `protected = true`) plus `_protected.ncsafe` while
 locked; the pages, ink, attachments and versions are inside the sealed file. A backup copies only
-`_node.toml` and `_protected.ncsafe` from it. An agent without the password cannot read or edit the
+`_node.toml` and `_protected.ncsafe` from it. Locking refuses, and keeps the files, when the
+section holds a link, a special file, an unsealable name or unfinished ink
+(`crates/store/src/protect.rs`). An agent without the password cannot read or edit the
 content; do not attempt to parse or rewrite the sealed file.

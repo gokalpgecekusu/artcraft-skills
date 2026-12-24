@@ -8,12 +8,35 @@ Matches PdfCraft 0.23.2.
 
 # PdfCraft
 
-**Start here.** PdfCraft is an alpha, Acrobat-shaped PDF workbench: read and render, organize pages, combine/split, annotate and fill forms, sign, redact, OCR, compare, print, partial prepress, and convert between PDF and Office. Route ladder: headless `pdfcraft-cli` (a separate release asset, not inside the `.app`) → `pdfcraft-cli mcp` (stdio) → the opt-in UI control channel (`--control PORT` plus a token) → the GUI.
+**Start here.** PdfCraft is an alpha, Acrobat-shaped PDF workbench: read and render, organize pages, combine/split, annotate and fill forms, sign, redact, OCR, compare, print, partial prepress, and convert between PDF and Office. Route ladder: headless `pdfcraft-cli` → `pdfcraft-cli mcp` (stdio) → the opt-in UI control channel (`--control PORT` plus a token) → the GUI.
+<!-- os:macos -->
+On macOS `pdfcraft-cli` is a separate release asset, not inside the `.app`.
+<!-- os:end -->
+<!-- os:windows -->
+On Windows `pdfcraft-cli.exe` ships beside `pdfcraft.exe`.
+<!-- os:end -->
+<!-- os:linux -->
+On Linux the `.deb`, `.rpm`, tarball and Flatpak ship `pdfcraft-cli` with the app.
+<!-- os:end -->
 Check the install before trusting any flag or tool id:
+<!-- os:macos -->
 ```sh
 "/Applications/PdfCraft.app/Contents/MacOS/PdfCraft" --version   # pdfcraft 0.23.2
 pdfcraft-cli --version                                            # only if the CLI is installed
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+(Get-Item "$env:LOCALAPPDATA\Programs\ArtCraft\PdfCraft\pdfcraft.exe").VersionInfo.ProductVersion   # 0.23.2
+& "$env:LOCALAPPDATA\Programs\ArtCraft\PdfCraft\pdfcraft-cli.exe" --version                          # pdfcraft-cli 0.23.2
+```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+pdfcraft --version       # pdfcraft 0.23.2
+pdfcraft-cli --version   # pdfcraft-cli 0.23.2
+```
+<!-- os:end -->
 The installed version wins over this pin: on a mismatch re-check `pdfcraft-cli tools`, `--help` and the `ui.*` method names first. Biggest limit: rendering is borrowed from `hayro` 0.7.x and unmeasured against Acrobat, and the app is alpha — never promise Acrobat-identical output.
 
 ## Overview
@@ -24,7 +47,17 @@ The PDF object graph is the document model: there is no separate project file, s
 
 ## Capabilities
 
-Unless a bullet says **partial**, the path is wired into the UI and/or the CLI. If your installed version differs, run the bundle's `Contents/MacOS/PdfCraft --version` and `pdfcraft-cli tools` before trusting flags or tool names. Tool names live in `crates/automation/src/tools.rs`; command ids in `crates/engine/src/commands.rs`; UI panels and dialogs are under `crates/ui-egui/src`.
+Unless a bullet says **partial**, the path is wired into the UI and/or the CLI.
+<!-- os:macos -->
+If your installed version differs, run the bundle's `Contents/MacOS/PdfCraft --version` and `pdfcraft-cli tools` before trusting flags or tool names.
+<!-- os:end -->
+<!-- os:windows -->
+If your installed version differs, read `ProductVersion` of `pdfcraft.exe` and run `pdfcraft-cli tools` before trusting flags or tool names.
+<!-- os:end -->
+<!-- os:linux -->
+If your installed version differs, run `pdfcraft --version` and `pdfcraft-cli tools` before trusting flags or tool names.
+<!-- os:end -->
+Tool names live in `crates/automation/src/tools.rs`; command ids in `crates/engine/src/commands.rs`; UI panels and dialogs are under `crates/ui-egui/src`.
 
 ### Automation surface at a glance
 
@@ -111,7 +144,15 @@ Unless a bullet says **partial**, the path is wired into the UI and/or the CLI. 
 ### Platform, interface and packaging
 - Native macOS/Windows/Linux/FreeBSD app plus a WebAssembly shell; no account, telemetry or cloud processing. Windows installs per-user by default.
 - **Interface translations come from pinned `craft-i18n` catalogs** (`craft-i18n.rev`, embedded at build time via `crates/ui-egui/src/i18n.rs`), so no language total is measurable in-tree. Chinese interface text can still show missing-glyph boxes, Arabic RTL is not qualified end to end, and no help is translated. A missing entry falls back to English instead of failing. Preferences ▸ Interface size offers 14 presets from 75 % to 300 %, including 110 % and 115 % (`crates/ui-egui/src/platform/ui_scale.rs`).
+<!-- os:macos -->
 - The macOS `.app` contains only the GUI; the CLI is a separate signed/notarized release asset.
+<!-- os:end -->
+<!-- os:windows -->
+- On Windows the MSI and the portable zip ship `pdfcraft-cli.exe` beside `pdfcraft.exe`, with the OCR models in `models`.
+<!-- os:end -->
+<!-- os:linux -->
+- On Linux the `.deb`, `.rpm`, tarball and Flatpak ship both binaries and the OCR models. A separate CLI-only tarball has no models.
+<!-- os:end -->
 - **Menus come from craft-menu and are native on macOS**; the Tools panel, toolbar rail and eleven side panels are one craft-ui dock `Workspace` shown by a `DockArea`, and their arrangement is shared with the control channel's `ui.dock.apply` (`crates/ui-egui/src/panels/side_panels.rs`). Home can pin tools through the **Pin a tool…** dialog (`crates/ui-egui/src/dialogs/pin_tools.rs`).
 - **Startup update prompt with direct self-updating** (`craft-update` with the `ui` feature).
 - **Web build partial:** browser print dialog, no crash-recovery store, only a subset of fonts embedded. It exposes an in-page `window.pdfcraft` API over the UI control channel when opened with `?control`, and OCR runs in Web Workers (`apps/pdfcraft-web/src/api.rs`, `apps/pdfcraft-ocr-worker/src/main.rs`); there is no network transport, and the web build answers no `ui.open` and no dock methods.
@@ -145,16 +186,36 @@ The repo's ranked shortfall list is `docs/gaps.md`; read it before promising any
 
 ## How to operate
 
+<!-- os:macos -->
 ### Launch (macOS)
 - App: `PdfCraft.app` as installed by the ArtCraft Launcher (bundle id `ai.storyteller.pdfcraft`, minimum macOS 11.0). The binary is `Contents/MacOS/PdfCraft` inside the bundle.
 - `open -a PdfCraft` or `open -a PdfCraft FILE.pdf`; pass flags with `open -a PdfCraft --args --control 4777 --control-token-file ~/.pdfcraft-control-token`.
 - The bundle's `Contents/MacOS/PdfCraft --version` prints `pdfcraft 0.23.2` and `-h`/`--help` prints usage, both without opening a window.
+- Logs: `logs/pdfcraft.log` under the user's Application Support/PdfCraft folder.
+<!-- os:end -->
+<!-- os:windows -->
+### Launch (Windows)
+- App: `pdfcraft.exe` in `%LOCALAPPDATA%\Programs\ArtCraft\PdfCraft` (MSI for the current user, the default), in `%ProgramFiles%\ArtCraft\PdfCraft` (MSI for everyone), or where you unpacked the portable zip.
+- `& "$env:LOCALAPPDATA\Programs\ArtCraft\PdfCraft\pdfcraft.exe" FILE.pdf`; pass flags the same way, for example `--control 4777 --control-token-file "$HOME\.pdfcraft-control-token"`.
+- `pdfcraft.exe` is a windowed program. Read the version from `ProductVersion`, not from `--version` output.
+- Installed copy: settings in `%APPDATA%\PdfCraft\config.toml`, logs in `%APPDATA%\PdfCraft\data\logs\pdfcraft.log`, crash recovery in `%LOCALAPPDATA%\PdfCraft\Recovery`.
+- Portable copy: `portable.txt` keeps settings, logs, crash recovery and new digital IDs in `PdfCraftData` beside `pdfcraft.exe`.
+<!-- os:end -->
+<!-- os:linux -->
+### Launch (Linux)
+- `pdfcraft` or `pdfcraft FILE.pdf` after a `.deb` or `.rpm` install. A tarball copy starts as `bin/pdfcraft`, a Flatpak as `flatpak run ai.storyteller.pdfcraft`, and an AppImage by running the file.
+- `pdfcraft --version` prints `pdfcraft 0.23.2` and `-h`/`--help` prints usage, both without opening a window.
+- Preferences: `$XDG_CONFIG_HOME/pdfcraft/`, else `~/.config/pdfcraft/`.
+- Logs and crash recovery: `$XDG_DATA_HOME/pdfcraft/`, else `~/.local/share/pdfcraft/`. The log is `logs/pdfcraft.log`.
+<!-- os:end -->
+
 - Launch parsing: explicit flags are `--version`, `-h`/`--help`, `--control <PORT>`, `--control-token <TOKEN>`, `--control-token-file <FILE>`, `--create-images [images…]`, `--combine files…`, `--two-paged`, `--new-window`; **every other `--key value` is a view/preference key** handed to `set_option` (**62** keys). An unknown key is refused by `set_option` and logged; the app still opens.
 - View keys: `--page N`, `--zoom 150`, `--layout single|continuous|two-up|two-page`, `--page-gaps on|off`, `--cover on|off`, `--rotate 0|90|180|270`, `--select <ranges>`, `--find <text>`, `--comment PAGE:INDEX`, `--layer "Name=on|off"`, `--grid-zoom 50..300`, `--thumbnail-zoom 50..150`, `--organize on|off`, `--fields on|off`, `--always-default-view on|off`, `--rulers on|off`.
 - Panels/mode/tools: `--panel comments|bookmarks|pages|fields|layers|attachments|signatures|accessibility|tags|search|compare|none`, `--mode all|read|edit|convert|sign`, `--tool <catalogue id>`, `--quick <quick tool>`, `--tools full|expanded|collapsed`, `--tools-side left|right`, `--palette <query>`, `--dialog properties|security|fonts|custom|…|none`.
 - Preferences: `--theme light|dark|system`, `--language auto|<code>`, `--author <name>`, `--date-format …`, `--ui-scale auto|50..300`, `--recent-files 0..50`, and more; keys are taken verbatim.
 - One window, several documents as tabs; split view adds a second pane (`view.split`), and panels can be floated, tab-stacked or split. On Windows and Linux/BSD a launch that only names files hands them to the running instance; `--new-window` starts an independent window.
 
+<!-- os:macos -->
 ### Getting the CLI (the launcher installs the app, not the CLI)
 
 The ArtCraft Launcher installs `PdfCraft.app`; it does not put `pdfcraft-cli` on your `PATH`. It ships **no** CLI binary inside the bundle — the bundle holds only `PdfCraft` — so a launcher-only install has no `pdfcraft-cli` at all. The CLI is published on the app's GitHub release, `pdfcraft-cli-0.23.2-macos-universal.zip`, so `pdfcraft-cli` answering *command not found* means "not installed yet", not "not supported".
@@ -173,7 +234,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/Downloads/pdfcraft-cli" && cd "$HOME/Download
 curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
 expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
 actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-[ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+[ -n "$expected" ] && [ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
 unzip -oq "$ASSET"
 install -m 0755 "pdfcraft-cli-$APP_VER-macos-universal/pdfcraft-cli" "$HOME/.local/bin/pdfcraft-cli"
 "$HOME/.local/bin/pdfcraft-cli" --version
@@ -181,12 +242,92 @@ install -m 0755 "pdfcraft-cli-$APP_VER-macos-universal/pdfcraft-cli" "$HOME/.loc
 
 `~/.local/bin` must be on `PATH` for the shell that runs the skill: `export PATH="$HOME/.local/bin:$PATH"` (put it in your shell profile to keep it).
 
-Rules: never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an existing `pdfcraft-cli` of a different version without telling the user. Linux: `pdfcraft-cli-0.23.2-linux-x86_64.tar.gz` and `pdfcraft-cli-0.23.2-linux-aarch64.tar.gz` are published alongside the macOS zip.
+Rules: never `sudo` into `/usr/local`, never unzip into `/Applications`, and never replace an existing `pdfcraft-cli` of a different version without telling the user.
+<!-- os:end -->
+<!-- os:windows -->
+### Getting the CLI (it ships with the Windows app)
+
+The MSI and the portable zip both put `pdfcraft-cli.exe` beside `pdfcraft.exe`. Neither adds it to
+`PATH`, so *command not found* means "look in the app folder", not "not supported".
+
+Find it, in this order:
+
+1. **Installed copy.** The default folders are `%LOCALAPPDATA%\Programs\ArtCraft\PdfCraft` (current user)
+   and `%ProgramFiles%\ArtCraft\PdfCraft` (everyone). The registry names the folder:
+
+```powershell
+$dir = (Get-ItemProperty HKCU:\Software\PdfCraft, HKLM:\Software\PdfCraft -ErrorAction SilentlyContinue).InstallDir | Select-Object -First 1
+if ($dir) { $cli = Join-Path $dir 'pdfcraft-cli.exe'; & $cli --version }
+```
+
+2. **On `PATH`**: `Get-Command pdfcraft-cli -ErrorAction SilentlyContinue`.
+3. **Unpack the portable zip** from the release:
+
+```powershell
+$v = '0.23.2'; $a = "pdfcraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/pdfcraft/releases/download/v$v"
+$dir = "$HOME\Downloads\pdfcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter pdfcraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+`pdfcraft-cli --version` must report 0.23.2, the pin. A different version means the CLI and this skill
+have drifted: re-check `pdfcraft-cli tools` before trusting names.
+
+The rest of this skill writes `pdfcraft-cli`. In the same PowerShell session, run
+`Set-Alias pdfcraft-cli $cli` first.
+
+Rules: never unzip into `Program Files`, and never replace an existing `pdfcraft-cli.exe` of a different
+version without telling the user. Building from source (`cargo install --path apps/pdfcraft-cli --locked`)
+is a developer path only; prefer the release binary above.
+<!-- os:end -->
+<!-- os:linux -->
+### Getting the CLI (it ships with the Linux app)
+
+Find it, in this order:
+
+1. **Installed package or `PATH`**: `command -v pdfcraft-cli`. The `.deb` and `.rpm` install
+   `/usr/bin/pdfcraft-cli`. `pdfcraft-cli --version` must report 0.23.2, the pin. A different version means
+   the CLI and this skill have drifted: re-check `pdfcraft-cli tools` before trusting names.
+2. **Flatpak**: `flatpak run --command=pdfcraft-cli ai.storyteller.pdfcraft --version`. The Flatpak sandbox
+   reaches your Documents and Downloads folders, so keep PDFs there. The AppImage starts only the app, so
+   use the tarball below with it.
+3. **Unpack the CLI-only release tarball**, user-local, no `sudo`. The binary needs glibc 2.35 or newer:
+
+```sh
+V=0.23.2; ARCH=$(uname -m)   # x86_64 or aarch64
+A="pdfcraft-cli-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/pdfcraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/pdfcraft-cli" && cd "$HOME/Downloads/pdfcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name pdfcraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+export PATH="$(dirname "$CLI"):$PATH"   # for this shell, so `pdfcraft-cli` works below
+```
+
+The CLI-only tarball holds no OCR models. For OCR, use the `.deb`, the `.rpm` or the full
+`pdfcraft-0.23.2-linux-$ARCH.tar.gz`, or set `PDFCRAFT_MODELS` to a folder that holds the models.
+
+Rules: never unpack into `/usr`, and never replace an existing `pdfcraft-cli` of a different version
+without telling the user.
+<!-- os:end -->
 
 ### Headless CLI
 
 Documented subcommands: `info`, `render`, `text`, `edit`, `combine`, `extract`, `split`, `check`, `audit`, `batch`, `tools`, `run`, `ui`, `mcp`; the internal `check-one` worker is spawned by `check`.
 
+<!-- os:macos linux -->
 ```sh
 pdfcraft-cli info report.pdf          # + declared pdfa/pdfua, output_intents, xfa
 pdfcraft-cli text paper.pdf --page 3
@@ -201,15 +342,48 @@ pdfcraft-cli run text_find doc=1 query=invoice
 pdfcraft-cli run --script steps.json --root ./work --report
 pdfcraft-cli audit maybe-redacted.pdf      # exits non-zero on findings
 ```
+<!-- os:end -->
+<!-- os:windows -->
+Quote any value that holds a comma, or PowerShell splits it into several arguments.
+
+```powershell
+pdfcraft-cli info report.pdf          # + declared pdfa/pdfua, output_intents, xfa
+pdfcraft-cli text paper.pdf --page 3
+pdfcraft-cli render paper.pdf --page 1 --dpi 144 --out p1.png    # .png/.jpg/.tif/.pam
+pdfcraft-cli edit in.pdf --rotate '1,2:90' --delete 5 --title "Q3" --out out.pdf
+pdfcraft-cli combine a.pdf b.pdf --out combined.pdf
+pdfcraft-cli extract report.pdf --pages '1,3,5-8' --out highlights.pdf
+pdfcraft-cli split report.pdf --every 10 --out-dir parts
+pdfcraft-cli batch scans --recursive --steps 'ocr,optimize' --out-dir out --root .
+(pdfcraft-cli tools | ConvertFrom-Json).name
+pdfcraft-cli run text_find doc=1 query=invoice
+pdfcraft-cli run --script steps.json --root .\work --report
+pdfcraft-cli audit maybe-redacted.pdf      # exits non-zero on findings
+```
+<!-- os:end -->
 
 A script is a JSON array of `{"tool": "...", "args": {...}}` steps; one session keeps document ids stable (`doc_open` → 1). With `--root DIR` every read/write path must resolve inside DIR. `--report` prints one JSON document with per-step status/result. `doc_open` accepts Adobe open parameters on the path (`#page=12`, `#nameddest=Intro`, `#Intro`).
+<!-- os:windows -->
+
+Save a script as UTF-8 without a byte order mark, because the reader rejects one. In Windows PowerShell 5.1 use `[IO.File]::WriteAllText((Join-Path $PWD 'steps.json'), $json)`. `Set-Content -Encoding utf8` adds the mark.
+<!-- os:end -->
 
 ### MCP (opt-in, stdio, no port)
-Add `{"command":"pdfcraft-cli","args":["mcp","--root","work/pdfs"]}` to the agent's MCP config. `--compact` makes `tools/list` return 15 core tools plus `tool_search` and `tool_call` (17 entries); `tools/call` still accepts any of the 217 names. For least privilege use `--automation-read-root` and `--automation-write-root` instead of one broad `--root`. Resources: `pdfcraft://document`, `pdfcraft://commands` and the templates `pdfcraft://doc/{doc}/info`, `…/text`, `…/page/{page}/text`, `…/page/{page}/image{?dpi}`; resources/list also enumerates info, text and (for documents of 50 pages or fewer) each page image (`crates/automation/src/mcp.rs`). Request lines over 16 MiB get a JSON-RPC error instead of memory growth.
+<!-- os:macos -->
+Add `{"command":"pdfcraft-cli","args":["mcp","--root","work/pdfs"]}` to the agent's MCP config.
+<!-- os:end -->
+<!-- os:windows -->
+Add `{"command":"C:\\Users\\<you>\\AppData\\Local\\Programs\\ArtCraft\\PdfCraft\\pdfcraft-cli.exe","args":["mcp","--root","C:\\Users\\<you>\\Documents\\pdfs"]}` to the agent's MCP config. Use the folder where your copy sits.
+<!-- os:end -->
+<!-- os:linux -->
+Add `{"command":"/usr/bin/pdfcraft-cli","args":["mcp","--root","/home/<you>/Documents/pdfs"]}` to the agent's MCP config. With a tarball, give its full path. With Flatpak, use `"command":"flatpak"` and `"args":["run","--command=pdfcraft-cli","ai.storyteller.pdfcraft","mcp","--root","/home/<you>/Documents/pdfs"]`.
+<!-- os:end -->
+`--compact` makes `tools/list` return 15 core tools plus `tool_search` and `tool_call` (17 entries); `tools/call` still accepts any of the 217 names. For least privilege use `--automation-read-root` and `--automation-write-root` instead of one broad `--root`. Resources: `pdfcraft://document`, `pdfcraft://commands` and the templates `pdfcraft://doc/{doc}/info`, `…/text`, `…/page/{page}/text`, `…/page/{page}/image{?dpi}`; resources/list also enumerates info, text and (for documents of 50 pages or fewer) each page image (`crates/automation/src/mcp.rs`). Request lines over 16 MiB get a JSON-RPC error instead of memory growth.
 
 ### UI control channel (opt-in)
 Start the app with a port and a token, then drive it with the CLI:
 
+<!-- os:macos -->
 ```sh
 PdfCraft --control 4777 --control-token-file ~/.pdfcraft-control-token
 pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token state
@@ -217,8 +391,37 @@ pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token in
 pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token click label="Organize pages"
 pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token screenshot --out window.png
 ```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+pdfcraft --control 4777 --control-token-file ~/.pdfcraft-control-token
+pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token state
+pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token inspect query="Organize"
+pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token click label="Organize pages"
+pdfcraft-cli ui --control 4777 --control-token-file ~/.pdfcraft-control-token screenshot --out window.png
+```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+$tok = "$HOME\.pdfcraft-control-token"
+& "$env:LOCALAPPDATA\Programs\ArtCraft\PdfCraft\pdfcraft.exe" --control 4777 --control-token-file $tok
+pdfcraft-cli ui --control 4777 --control-token-file $tok state
+pdfcraft-cli ui --control 4777 --control-token-file $tok inspect query="Organize"
+pdfcraft-cli ui --control 4777 --control-token-file $tok click label="Organize pages"
+pdfcraft-cli ui --control 4777 --control-token-file $tok screenshot --out window.png
+```
 
-The app listens on `127.0.0.1:<PORT>` only (`0` picks a free port), refuses to start when it cannot listen, and refuses a port with no token. The token comes from `--control-token`, `--control-token-file`, or `PDFCRAFT_CONTROL_TOKEN`/`PDFCRAFT_CONTROL_TOKEN_FILE` (port from `PDFCRAFT_CONTROL_PORT`); the CLI refuses a token file that its group or others can read. The transport, injected input, screenshot queue and access tree belong to the pinned `craft::automation` framework (`apps/pdfcraft/src/main.rs`, `crates/ui-egui/src/control.rs`).
+The app writes a random token to that file and limits it to you and SYSTEM. Do not create or print it.
+<!-- os:end -->
+
+The app listens on `127.0.0.1:<PORT>` only (`0` picks a free port), refuses to start when it cannot listen, and refuses a port with no token. The token comes from `--control-token`, `--control-token-file`, or `PDFCRAFT_CONTROL_TOKEN`/`PDFCRAFT_CONTROL_TOKEN_FILE` (port from `PDFCRAFT_CONTROL_PORT`).
+<!-- os:macos linux -->
+The CLI refuses a token file that its group or others can read.
+<!-- os:end -->
+<!-- os:windows -->
+The CLI refuses a token file that other users can read, judged by its owner and access list.
+<!-- os:end -->
+The transport, injected input, screenshot queue and access tree belong to the pinned `craft::automation` framework (`apps/pdfcraft/src/main.rs`, `crates/ui-egui/src/control.rs`).
 
 **25 method names/families**: the app's table answers `ui.state`, `ui.commands`, `ui.command`, `ui.set`, `ui.open`, `ui.inspect`, `ui.screenshot`, `ui.panel`, `ui.dock.apply`, `ui.dock.reset`, `ui.resize`, `ui.quit`; the framework adds `ui.click`, `ui.focus`, `ui.move`, `ui.release`, `ui.wheel`, `ui.key`, `ui.type`, `ui.ime`, `ui.drop`, `ui.capsLock`, `ui.dialog.*`, `ui.pick`, `ui.window`. A drag is `ui.click {hold:true}` → `ui.move` → `ui.release`; there is no `ui.drag`. `ui.state.active` reports `page`, `zoom_percent`, `layout`, `page_gaps`, `selected_pages`, viewport and `pages_on_screen` rectangles for aiming clicks, plus window size; `ui.inspect` returns widgets with id, role, label, value, rect and state; `ui.command` runs a registry command and `ui.commands` lists them with enabled state and shortcut. `ui.set` keys are the launch keys (`page`, `zoom`, `layout`, `select`, `rulers`, `theme`, …). `ui.quit` asks the normal Save/Don't save/Cancel prompt and never discards silently.
 
@@ -233,6 +436,9 @@ The app listens on `127.0.0.1:<PORT>` only (`0` picks a free port), refuses to s
 Panels: comments, bookmarks, pages (with its Page tools menu), fields, layers, attachments, signatures, accessibility, tags, search, compare.
 
 `⌘K` command palette · `⌘F` find / `⇧⌘F` advanced search · `⇧⌘H` replace · `⌘G` / `⇧⌘G` next/previous match · `⌘Z` / `⇧⌘Z` undo/redo · `⌘S` / `⇧⌘S` save / save as · `⌘O` open · `⌘W` close · `⌘P` print · `⌘D` document properties · `⌘J` JavaScript console · `⌘B` add bookmark · `⌘,` preferences · `⌘L` full screen · `⌃⌘H` Read mode · `⌘3` fit visible · `⌘\` split view · `F8` show/hide toolbars and panels · `⌘R` rulers · `⌘+` / `⌘−` zoom in/out · `⌘0` page level · `⌘1` actual size · `⌘2` fit width · `⌘→` / `⌘←` next/previous page · `⌘⇧↑` / `⌘⇧↓` first/last page · `⌘⇧+` / `⌘⇧−` rotate view · `⌃Tab` next tab · `⌘[` / `⌘]` previous/next view · `⇧⌘N` go to page · `F11` full screen with menu bar (Windows/Linux; unbound on macOS). On Windows/Linux the command modifier is Ctrl. With a comment selected, arrow keys nudge it one screen pixel.
+<!-- os:windows linux -->
+On Windows and Linux read `⌘` as `Ctrl` and `⇧` as `Shift`. Read mode is `Ctrl+H` and the Comments panel is `Ctrl+M`.
+<!-- os:end -->
 
 ## Working with an AI agent
 
@@ -257,17 +463,48 @@ Panels: comments, bookmarks, pages (with its Page tools menu), fields, layers, a
 - Do not use `form_calculation_order fix=true` to repair a formula `cycle`, or `standards_remove_id` as a compliance fix.
 - Do not treat `doc_convert_colours` as a prepress separation: no ICC profile, no output intent, and spot colours are converted rather than kept.
 - Do not put the control token in a shared folder or world-readable file, do not assume the MCP server/control channel is on (both are opt-in and loopback/stdio only), and do not pass a file where the app expects a port.
+<!-- os:macos -->
 - Do not assume `pdfcraft-cli` exists on a machine with only the macOS app installed.
+<!-- os:end -->
+<!-- os:windows -->
+- Do not assume `pdfcraft-cli` is on `PATH`: on Windows it sits beside `pdfcraft.exe`.
+<!-- os:end -->
+<!-- os:linux -->
+- Do not assume `pdfcraft-cli` can run from an AppImage: the AppImage starts only the app.
+<!-- os:end -->
 
 ## Verification protocol
 
-Alpha-software discipline for every session; run these in order. Steps 2–6 need `pdfcraft-cli` — a launcher-only install has none (see Getting the CLI).
+Alpha-software discipline for every session; run these in order.
+<!-- os:macos -->
+Steps 2–6 need `pdfcraft-cli` — a launcher-only install has none (see Getting the CLI).
+<!-- os:end -->
+<!-- os:windows -->
+Steps 2–6 need `pdfcraft-cli`, which sits beside `pdfcraft.exe` (see Getting the CLI).
+<!-- os:end -->
+<!-- os:linux -->
+Steps 2–6 need `pdfcraft-cli`. With only an AppImage, unpack the CLI tarball first (see Getting the CLI).
+<!-- os:end -->
 
 1. **Pin check — always first.** Print the installed versions and compare with the pin `0.23.2`:
+   <!-- os:macos -->
    ```sh
    "/Applications/PdfCraft.app/Contents/MacOS/PdfCraft" --version   # pdfcraft 0.23.2
    pdfcraft-cli --version                                            # only if the CLI is installed
    ```
+   <!-- os:end -->
+   <!-- os:windows -->
+   ```powershell
+   (Get-Item "<folder>\pdfcraft.exe").VersionInfo.ProductVersion   # 0.23.2
+   pdfcraft-cli --version                                           # pdfcraft-cli 0.23.2
+   ```
+   <!-- os:end -->
+   <!-- os:linux -->
+   ```sh
+   pdfcraft --version       # pdfcraft 0.23.2
+   pdfcraft-cli --version   # pdfcraft-cli 0.23.2
+   ```
+   <!-- os:end -->
    If either differs, the installed app wins: re-check `pdfcraft-cli tools` names, `--help` flags and the `ui.*` method set before acting, and treat this skill's counts as possibly stale.
 2. **Throwaway round-trip.** In a scratch folder: `pdfcraft-cli info in.pdf`, `pdfcraft-cli text in.pdf`, then `pdfcraft-cli edit in.pdf --rotate 1:90 --out out.pdf` to a *new* path, and reopen `pdfcraft-cli info out.pdf`; a damaged save shows as repair warnings in `info`. Keep the original bytes before any full rewrite (redaction, PDF/A conversion, password change, sanitize, Save As with garbage collection).
 3. **Never trust a silent export.** Re-render exported images (`render`, `render_preview`), re-read exported text (`text`, `text_extract`), and open `.docx/.pptx` in Word, PowerPoint or LibreOffice (GUI-only) before calling Office export good — it is known lossy.
@@ -275,4 +512,13 @@ Alpha-software discipline for every session; run these in order. Steps 2–6 nee
 5. **Signatures and print.** After signing, list and validate with `pdfcraft-cli run sign_list doc=1` (plus `pdfsig`/OpenSSL if available); before printing, `pdfcraft-cli run print_readiness doc=1`, and check the document's permissions. Page gaps, layer visibility and reading colours are view state. Printer's marks require one page a sheet and refuse `as_image`.
 6. **Prepress and Office changes get their own check.** After `doc_fix_hairlines` or `doc_convert_colours`, re-render the pages and compare; after `doc_printer_marks`, check the page size in `doc_info` and re-render; after colour conversion, re-run `pdfa_verify` if the file claimed PDF/A. Office import is a conversion, not a fidelity guarantee: compare the page count and re-render the first pages, and remember LibreOffice must be installed and the converter is not network-sandboxed (File ▸ Open is GUI-only).
 
-Hostile or huge files: `pdfcraft-cli check FILE` reports problems, and hitting a documented bound is a refusal, not corruption. Internal errors go to `logs/pdfcraft.log` under the user's Application Support/PdfCraft folder.
+Hostile or huge files: `pdfcraft-cli check FILE` reports problems, and hitting a documented bound is a refusal, not corruption.
+<!-- os:macos -->
+Internal errors go to `logs/pdfcraft.log` under the user's Application Support/PdfCraft folder.
+<!-- os:end -->
+<!-- os:windows -->
+Internal errors go to `%APPDATA%\PdfCraft\data\logs\pdfcraft.log`, or `PdfCraftData\logs` in a portable copy.
+<!-- os:end -->
+<!-- os:linux -->
+Internal errors go to `logs/pdfcraft.log` under `$XDG_DATA_HOME/pdfcraft/`, else `~/.local/share/pdfcraft/`.
+<!-- os:end -->

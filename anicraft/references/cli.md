@@ -5,11 +5,28 @@ Companion to `SKILL.md`. The behaviour below comes from `crates/cli/src/lib.rs`,
 
 ## Where the binary is
 
+<!-- os:macos -->
 `anicraft-cli` ships inside the app bundle next to the GUI binary, and as the release asset
 `anicraft-cli-0.3.0-macos-universal.zip`; `Getting the CLI (the launcher installs the app, not the CLI)`
 in `SKILL.md` covers both — the bundle copy, or the zip checksum-verified against `SHA256SUMS.txt` and
 installed into `~/.local/bin`. The installed app is a universal Mach-O signed with a Developer ID and a
-stapled notarization ticket. `anicraft` is the desktop app;
+stapled notarization ticket. 
+<!-- os:end -->
+<!-- os:windows -->
+`anicraft-cli.exe` sits beside `anicraft.exe`: in `%LOCALAPPDATA%\Programs\ArtCraft\AniCraft` (the
+installer default), in `C:\Program Files\ArtCraft\AniCraft` (install for everyone), and at the root of
+`anicraft-0.3.0-windows-x64-portable.zip`. The installer does not add it to `PATH`.
+`Getting the CLI (the launcher installs the app, not the CLI)` in `SKILL.md` shows how to find it or
+download it with a checksum check. The project README lists the installers and executables as code-signed.
+<!-- os:end -->
+<!-- os:linux -->
+`anicraft-cli` sits beside `anicraft`: in `/usr/bin` for a deb or rpm install, in `bin/` of the
+`anicraft-0.3.0-linux-<arch>.tar.gz` tarball, and inside the Flatpak (`flatpak run
+--command=anicraft-cli ai.storyteller.anicraft`). The AppImage starts the desktop app only.
+`Getting the CLI (the launcher installs the app, not the CLI)` in `SKILL.md` shows how to find it or
+download it with a checksum check.
+<!-- os:end -->
+`anicraft` is the desktop app;
 `anicraft-cli` is the headless front end. The CLI has no daemon and opens no listening port: its
 transports are argv, stdin/stdout and files.
 
@@ -85,6 +102,7 @@ EOF also ends it. Blank lines are ignored, and a leading UTF-8 BOM is stripped.
 
 ## MCP server
 
+<!-- os:macos linux -->
 Both automation roots are required on the installed build; replace the `/work/...` folders with
 real ones (the read root may repeat, the write root is one folder).
 
@@ -98,6 +116,30 @@ real ones (the read root may repeat, the write root is one folder).
   }
 }
 ```
+<!-- os:end -->
+
+<!-- os:windows -->
+Both automation roots are required on the installed build, each folder must already exist, and there
+is no `--headless` flag. Create the folders, and replace `<you>` with the account name:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\AniCraft\read", "$HOME\AniCraft\write" | Out-Null
+```
+
+```json
+{
+  "mcpServers": {
+    "anicraft": {
+      "command": "C:\\Users\\<you>\\AppData\\Local\\Programs\\ArtCraft\\AniCraft\\anicraft-cli.exe",
+      "args": ["mcp", "--automation-read-root", "C:\\Users\\<you>\\AniCraft\\read", "--automation-write-root", "C:\\Users\\<you>\\AniCraft\\write", "--sample"]
+    }
+  }
+}
+```
+
+The read root may repeat; the write root is one folder. Replace `--sample` with the full path of an
+`.anicraft` file to work on it.
+<!-- os:end -->
 
 Use `["mcp", "--automation-read-root", "…", "--automation-write-root", "…", "--sample"]` for the
 sample animation, or omit the file for an empty document. An older or differently built
@@ -111,6 +153,16 @@ To act on the open window instead of a file, start AniCraft with `anicraft --con
 status bar shows "Remote control on"; the app saves a control token for the assistant, and
 `ANICRAFT_CONTROL_TOKEN` supplies it when that save fails. Without `--control` nothing listens.
 This route is documented by both binaries' help text; it was not exercised from this reference.
+<!-- os:windows -->
+On Windows the app writes `control.json` to `%APPDATA%\AniCraft`. A portable copy writes it to its
+`data\` folder: set `ANICRAFT_CONTROL_FILE` in the MCP client's environment to
+`<folder>\data\control.json`.
+<!-- os:end -->
+<!-- os:linux -->
+On Linux the app writes `control.json` to `$XDG_CONFIG_HOME/anicraft`, by default
+`~/.config/anicraft`. A tarball copy writes it to its `data/` folder: set `ANICRAFT_CONTROL_FILE` in
+the MCP client's environment to `<folder>/data/control.json`.
+<!-- os:end -->
 
 ### Tools
 
@@ -137,10 +189,18 @@ Notes:
 
 ## Plug-ins from the CLI
 
+<!-- os:macos linux -->
 ```sh
 anicraft-cli exec --sample plugin.run '{"id":"org.anicraft.star-field","params":{"count":200}}' \
   --plugins <folder> --save stars.anicraft
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+anicraft-cli exec --sample plugin.run '{\"id\":\"org.anicraft.star-field\",\"params\":{\"count\":200}}' `
+  --plugins "<folder>" --save stars.anicraft
+```
+<!-- os:end -->
 
 * `plugin.list {}` reports installed plug-ins, their folder and the ABI version.
 * `plugin.install {path}` validates the `.wasm`; replacing an installed file needs `"confirm": true`.
@@ -155,10 +215,18 @@ anicraft-cli exec --sample plugin.run '{"id":"org.anicraft.star-field","params":
 
 ## Publish from the CLI
 
+<!-- os:macos linux -->
 ```sh
 anicraft-cli exec scene.anicraft publish.settings_set '{"format":"html","enabled":true,"output":"web/{name}.html"}'
 anicraft-cli exec scene.anicraft file.publish '{}' --save scene.anicraft --in-place
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+anicraft-cli exec scene.anicraft publish.settings_set '{\"format\":\"html\",\"enabled\":true,\"output\":\"web/{name}.html\"}'
+anicraft-cli exec scene.anicraft file.publish '{}' --save scene.anicraft --in-place
+```
+<!-- os:end -->
 
 `publish.settings_get {}` returns the profile and the resolved output for each format.
 `file.publish {formats?, confirm?}` writes enabled formats, returns the report, and needs

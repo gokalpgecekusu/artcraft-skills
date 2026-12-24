@@ -2,6 +2,11 @@
 
 Companion to `SKILL.md`: the CLI verbs, the MCP tools and the control-channel methods in detail.
 
+<!-- os:windows -->
+On Windows, `notecraft-cli` below means `C:\Program Files\NoteCraft\notecraft-cli.exe`, and
+`notecraft` means `notecraft.exe` in the same folder. The MSI does not add that folder to `PATH`.
+<!-- os:end -->
+
 ## Counts at a glance
 
 | Surface | Count | Method |
@@ -59,9 +64,16 @@ Start: `notecraft-cli mcp` (headless, sees the notebooks folder) or
 
 Client entry:
 
+<!-- os:macos linux -->
 ```json
 {"mcpServers":{"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}
 ```
+<!-- os:end -->
+<!-- os:windows -->
+```json
+{"mcpServers":{"notecraft":{"command":"C:\\Program Files\\NoteCraft\\notecraft-cli.exe","args":["mcp"]}}}
+```
+<!-- os:end -->
 
 Transport: JSON-RPC 2.0 over stdin/stdout, one object per line; stdout carries only protocol
 replies. Protocol `2025-06-18`; requests for `2025-03-26` or `2024-11-05` are answered in their
@@ -104,9 +116,16 @@ that key file.
 Security and limits (`crates/ui-egui/src/control.rs`, `docs/control-protocol.md`):
 
 * Listener binds `127.0.0.1` only.
+<!-- os:macos linux -->
 * A 256-bit random key (64 hex chars) is written to `control-key.local-PORT` beside the settings
-  file: `NOTECRAFT_SETTINGS` if set, else the platform settings location. Mode 0600 on Unix;
-  Windows relies on the user-folder ACLs. Removed when the window closes.
+  file: `NOTECRAFT_SETTINGS` if set, else `~/.config/notecraft/settings.toml` on macOS and Linux.
+  Mode 0600 on Unix. Removed when the window closes.
+<!-- os:end -->
+<!-- os:windows -->
+* A 256-bit random key (64 hex chars) is written to `control-key.local-PORT` beside the settings
+  file: `NOTECRAFT_SETTINGS` if set, else `%APPDATA%\NoteCraft\settings.toml`. Windows relies on
+  the user-folder ACLs. Removed when the window closes.
+<!-- os:end -->
 * Every connection proves the key on its first request, or with `{"method":"auth"}`; later
   requests on the same connection may omit it. Keys are compared without early exit.
 * One JSON object per line, one reply line per request; max 1 MiB per line; a connection idle for

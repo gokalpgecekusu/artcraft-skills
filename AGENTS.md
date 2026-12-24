@@ -40,35 +40,34 @@ bash install.sh --antigravity  # Google Antigravity → ~/.gemini/config/skills/
 Windows PowerShell: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
 (default `%USERPROFILE%\.agents\skills`, `-Force` overwrites existing installs).
 
-From the release zip — the 21 skill folders (20 app skills plus the `artcraft` router) and this file
-sit at the zip root. Point `ZIP` at the
-archive you downloaded, or at the newest one in the full archive folder's `releases/` directory:
+From a release zip. Each release has three: `artcraft-skills-v<version>-macos.zip`, `-windows.zip` and
+`-linux.zip`. The skills are the same. Each zip gives only its own
+system's paths and commands. The 21 skill folders and this file sit at the zip root.
+
+<!-- os:macos linux -->
+On macOS or Linux, point `ZIP` at the archive you downloaded:
 
 ```sh
-ZIP="$(ls -t "$HOME/Downloads"/artcraft-skills-v*.zip | head -1)"   # or: ZIP="$(ls -t releases/artcraft-skills-v*.zip | head -1)"
-
-# Default: OpenAI Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI (~/.agents/skills)
-unzip -o "$ZIP" -d ~/.agents/skills/
-
-# Claude Code
-unzip -o "$ZIP" -d ~/.claude/skills/
-
-# OpenCode
-unzip -o "$ZIP" -d ~/.config/opencode/skills/
-
-# Gemini CLI
-unzip -o "$ZIP" -d ~/.gemini/skills/
-
-# Google Antigravity
-unzip -o "$ZIP" -d ~/.gemini/config/skills/
+ZIP="$(ls -t "$HOME/Downloads"/artcraft-skills-v*.zip | head -1)"
+DEST="$HOME/.agents/skills"   # Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI
+# Claude Code: ~/.claude/skills · OpenCode: ~/.config/opencode/skills
+# Gemini CLI: ~/.gemini/skills · Google Antigravity: ~/.gemini/config/skills
+mkdir -p "$DEST" && unzip -o "$ZIP" -d "$DEST"
 ```
+<!-- os:end -->
 
-Windows PowerShell:
+<!-- os:windows -->
+On Windows, in PowerShell:
 
 ```powershell
-$zip = Get-ChildItem "$HOME\Downloads\artcraft-skills-v*.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1   # in the full archive folder use releases\
-Expand-Archive $zip -DestinationPath $HOME\.agents\skills   # or .claude\skills / .config\opencode\skills / .gemini\skills / .gemini\config\skills
+$zip = Get-ChildItem "$HOME\Downloads\artcraft-skills-v*-windows.zip" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$dest = "$HOME\.agents\skills"   # Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI
+# Claude Code: $HOME\.claude\skills · OpenCode: $HOME\.config\opencode\skills
+# Gemini CLI: $HOME\.gemini\skills · Google Antigravity: $HOME\.gemini\config\skills
+New-Item -ItemType Directory -Force $dest | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf $zip.FullName -C $dest
 ```
+<!-- os:end -->
 
 ## Verify
 
@@ -80,25 +79,96 @@ All 21 skill directories must exist under the chosen target — `anicraft`,
 `agents/openai.yaml`. Print the target directory you used, then tell the user to restart their agent
 session so the skills are discovered.
 
-## The CLI is a separate download
+## Getting the CLI
+
+<!-- os:macos -->
+### macOS CLI
 
 The ArtCraft Launcher installs `<App>.app` only — never `<app>-cli` on your `PATH`. Every app publishes
-its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. Twelve apps also
+its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. NoteCraft names its
+assets `NoteCraft-cli-<ver>-macos-aarch64.zip` and `NoteCraft-cli-<ver>-macos-x86_64.zip`. Fourteen apps also
 put a copy inside the bundle at `/Applications/<App>.app/Contents/MacOS/` — `photocraft`, `lightcraft`,
 `designcraft`, `figcraft`, `vectorcraft`, `wordcraft`, `cadcraft`, `anicraft`, `craft-anything`, `solidcraft`,
-`texturecraft` and `materialcraft`; the other 8 do not, so *command not found* means
+`texturecraft`, `materialcraft`, `effectcraft` and `notecraft`; the other 6 do not, so *command not found* means
 "not installed yet". Download the zip, verify it against `SHA256SUMS.txt`, `install -m 0755` it into
 `~/.local/bin` and put that directory on `PATH` — never `sudo`, never unzip into `/Applications`:
 
 ```sh
 REL="https://github.com/<owner/repo>/releases/download/v<ver>"; A="<app>-cli-<ver>-macos-universal.zip"; curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
-[ "$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}')" = "$(shasum -a 256 "$A" | awk '{print $1}')" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1); got=$(shasum -a 256 "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
 unzip -oq "$A"
 mkdir -p "$HOME/.local/bin" && install -m 0755 "<app>-cli-<ver>-macos-universal/<app>-cli" "$HOME/.local/bin/<app>-cli"
 ```
 
-PdfCraft also publishes Linux CLI tarballs (`pdfcraft-cli-<ver>-linux-{x86_64,aarch64}.tar.gz`). The exact
+VectorCraft reads its fonts from a `fonts` folder beside the CLI, so keep that folder with the binary and link
+to it instead of copying the binary alone. The exact
 asset name, size, version and bundle status for your app are in that app's skill section.
+
+<!-- os:end -->
+
+<!-- os:windows -->
+### Windows CLI
+
+On Windows, all 20 apps ship `<app>-cli.exe` beside the app, in both the MSI and the portable zip
+(`<app>-<ver>-windows-x64-portable.zip`). Only SolidCraft also publishes a separate Windows CLI zip.
+Look for an installed copy first, because it matches the app:
+
+- Most apps: `%LOCALAPPDATA%\Programs\ArtCraft\<App>` (one account) or `%ProgramFiles%\ArtCraft\<App>` (everyone).
+- Craft Anything, MailCraft, MaterialCraft, NoteCraft, SolidCraft and TextureCraft: the same places
+  without the `ArtCraft` folder, for example `%ProgramFiles%\NoteCraft`.
+
+With no installed copy, use the portable zip. It needs no administrator rights. Set the first two lines
+for your app; the version is in that app's `SKILL.md`:
+
+```powershell
+$app = 'designcraft'; $repo = 'storytold/designcraft'
+$v = '0.23.0'; $a = "$app-$v-windows-x64-portable.zip"
+$rel = "https://github.com/$repo/releases/download/v$v"
+$dir = "$HOME\Downloads\$app-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter "$app-cli.exe" | Select-Object -First 1).FullName
+& $cli --version
+```
+
+Where a skill writes `<app>-cli`, call `& $cli` in PowerShell. Windows PowerShell 5.1 strips the double
+quotes from inline JSON passed to an `.exe`, so put JSON in a script file where the CLI accepts one.
+Settings live under `%APPDATA%\<App>` for most apps; the app's `SKILL.md` names exceptions.
+
+<!-- os:end -->
+
+<!-- os:linux -->
+### Linux CLI
+
+On Linux, all 20 apps ship `<app>-cli` with the app, for `x86_64` and `aarch64`. The `.deb` puts it at
+`/usr/bin/<app>-cli`, so try `command -v <app>-cli` first. PdfCraft and SolidCraft also publish a CLI-only
+tarball, `<app>-cli-<ver>-linux-<arch>.tar.gz`.
+
+With no installed copy, unpack the app's tarball. It needs no root. Set the first line for your app; the
+version is in that app's `SKILL.md`:
+
+```sh
+APP=designcraft; REPO=storytold/designcraft; V=0.23.0; ARCH=$(uname -m)   # x86_64 or aarch64
+A="$APP-$V-linux-$ARCH.tar.gz"; REL="https://github.com/$REPO/releases/download/v$V"
+mkdir -p "$HOME/Downloads/$APP-cli" && cd "$HOME/Downloads/$APP-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name "$APP-cli" -type f -perm -u+x | head -1)
+"$CLI" --version
+```
+
+Keep the unpacked folder together, because some CLIs read files beside `bin/`. To call the CLI by name,
+link it: `mkdir -p ~/.local/bin && ln -s "$CLI" ~/.local/bin/`.
+<!-- os:end -->
 
 ## Unified MCP gateway (ArtCraft Launcher 0.20+)
 
@@ -111,7 +181,7 @@ executable (invoked as `<cli> mcp`), and can register one `ArtCraft` MCP server 
 Desktop, Claude Code, Cursor and LM Studio (restarting Claude Desktop on macOS/Windows without
 starting a script host). Apps without a `-cli` binary beside their app executable are omitted from
 `apps.json`, so installing an app's separate CLI (above) is still required for headless CLI/MCP use
-on the 8 apps that do not bundle it.
+on the 6 macOS apps that do not bundle it.
 
 With the same switch on, a plain `<cli> mcp` (no `--control`, port or token) drives the **open
 window** through the suite's agents channel: the window publishes `agent-connection.json` in its
@@ -123,7 +193,10 @@ app whose server takes `--automation-read-root` / `--automation-write-root` requ
 the app's SKILL.md); `--when-closed launch|headless|error` decides what happens when no window is open, and the old `--connect` /
 `--attach` / `--bridge` routes are deprecated.
 
-## Windows: driving the GUI apps live
+## Driving the GUI apps live
+
+<!-- os:windows -->
+### Starting the app on Windows
 
 Agents on Windows often spawn processes in a non-interactive window station
 (`CREATE_NO_WINDOW`); the ArtCraft GUI apps (egui/DirectX) can exit immediately with code 0
@@ -175,7 +248,9 @@ GPU: close the app, change Preferences › Performance › Graphics Processor (o
 healthy — delete `%APPDATA%\<App>\logs\graphics-start.json` so the next start tries it
 again. Not every app writes that file.
 
-Then connect a TCP socket to `127.0.0.1:<port>` and send one JSON request per line.
+<!-- os:end -->
+
+Start the app with its control channel, then connect a TCP socket to `127.0.0.1:<port>` and send one JSON request per line.
 Authentication differs per app — check the app's SKILL.md before connecting:
 
 - **PhotoCraft**: pass `--control-token <64-hex>` (or `--control-token-file <path>`) at
@@ -206,13 +281,14 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   folders lie inside the roots (no headless fallback). A `--control` window has no agents channel;
   `figcraft-cli mcp --attach PORT` is deprecated.
 - **WordCraft**: the app writes a control key file for the port (`control-key.local-<port>`,
-  mode 0600, deleted on exit) in its settings folder; the MCP bridge reads it, or
-  `WORDCRAFT_CONTROL_KEY`. The channel has **29 methods** (adds `ui.quit`) and accepts one `auth` per
-  connection or the challenge handshake. With the launcher's agents switch on, the window serves an
-  agent link without `--control` (token in `<settings>/agent-control.token`, discovery in
-  `agent-connection.json`, agent-folder confinement), and plain `wordcraft-cli mcp` drives that open
-  window; `--headless` needs both automation roots, `--when-closed` is new, and `--connect` is
-  deprecated and ignored.
+  mode 0600, deleted on exit) in its settings folder; `WORDCRAFT_CONTROL_TOKEN` or
+  `WORDCRAFT_CONTROL_TOKEN_FILE` supplies the token instead. The channel has **29 methods** and accepts
+  one `auth` per connection or the challenge handshake. `wordcraft-cli mcp` uses a separate agent link
+  (token in `<settings>/agent-control.token`, discovery in `agent-connection.json`). It needs both
+  automation roots. It reaches the open window only when the person has turned on File > Options >
+  Agents > Let AI agents use this window and the roots are the window's agent folders; other roots or
+  `--headless` give a windowless session. With the suite's `AI-MCP` flag, the launcher's agents switch
+  decides instead. `--connect` is deprecated and ignored.
 - **PdfCraft**: launch with `--control <PORT>` (or `PDFCRAFT_CONTROL_PORT`) plus
   `--control-token <64-hex>` or `--control-token-file <path>` (or `PDFCRAFT_CONTROL_TOKEN` /
   `PDFCRAFT_CONTROL_TOKEN_FILE`); every connection presents the token first. (Before v0.23.2 it
@@ -253,8 +329,8 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   (post a node activation or a batch to the desktop intent queue), and `control/current.port` is
   written atomically with 0600/0700 permissions. The app ID is `io.tangencylabs.solidcraft` (it was
   `ai.storyteller.solidcraft`), so a Flatpak update offers to replace the old app and keeps settings.
-  `solidcraft-cli mcp` lists **10 core tools** by default (including the TypeScript `run_script`
-  program tool), 36 with `--all-tools`, and `--step-mode` adds a `delta` to
+  `solidcraft-cli mcp` lists **11 core tools** by default (including the TypeScript `run_script`
+  program tool), 42 with `--all-tools`, and `--step-mode` adds a `delta` to
   `execute`/`call_command`/`batch`.
 - **MailCraft** (community app): a control *key* file, `<settings>/control-key.local-<port>` —
   named after the control port in every packaging, Flatpak included (#1199) — in the app's
@@ -288,7 +364,13 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   person-gated: an agent's CLI is pinned to the run's Clean room/Deep mode, `--allow-run` is ignored
   for an agent caller, only the person answers an approval or loosens asset spending, and the
   sign-in credential store is owner-only and dropped in MCP `--restricted` mode.
-- **All other apps** (LightCraft, DesignCraft, DeckCraft, EffectCraft, SoundCraft):
+- **EffectCraft**: a `--control <port>` window creates a random token per launch in
+  `control/<port>.token` in its settings folder, and every connection signs in first (`auth.challenge`
+  then `auth`, 10 s deadline, 16 connections, 4 MiB lines). `effectcraft-cli --bridge <port>` signs in
+  itself, so do not read or copy the token. Plain `effectcraft-cli mcp` reaches the open window through
+  the launcher's agents switch (`AI-MCP` flag). Any other session is headless, and opens or saves files
+  only inside `--automation-read-root` / `--automation-write-root`.
+- **All other apps** (LightCraft, DesignCraft, DeckCraft, SoundCraft):
   loopback-only, unauthenticated — enable only while in use.
 
 Send UTF-8 **without a BOM**: the control servers treat a BOM-prefixed first line as

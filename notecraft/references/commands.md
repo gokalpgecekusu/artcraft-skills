@@ -134,7 +134,7 @@ adds, moves, renames, colours or recycles nodes and therefore changes the notebo
 |---|---|---|
 | `settings.default_format.get` | — | Show the global default format. |
 | `settings.default_format.set` | format | Set the global default format. |
-| `settings.date_time_formats.set` | — | Set how NoteCraft displays and inserts dates and times. |
+| `settings.date_time_formats.set` | date, time | Set how NoteCraft displays and inserts dates and times. Optional `between` goes between date and time (`, ` when empty). `%-` before a number code (`%-d`, `%-H`) drops the leading zero. An empty `date` or `time` restores its default. |
 
 ## `ribbon`
 
@@ -147,7 +147,7 @@ adds, moves, renames, colours or recycles nodes and therefore changes the notebo
 | Command | Required params | What it does |
 |---|---|---|
 | `ink.draw_with_touch` | on | Choose whether a finger draws. |
-| `ink.pencil_case` | — | Keep the pencil case: what is in it, whether it is out, where it stands. All params optional: `items` (contents in order, `pen=<kind:#rrggbb:tenths>\|eraser=<id>\|command=<id>` joined by `\|`; empty for none), `shown` (true/false), `place` (`x,y,vertical\|horizontal,left\|right\|top\|bottom\|none,open\|folded`; empty to place it afresh), `auto_fold` (true to fold after a tool is chosen). |
+| `ink.pencil_case` | — | Keep the pencil case: what is in it, whether it is out, where it stands. All params optional: `items` (contents in order, at most 48, `pen=<kind:#rrggbb:tenths[:dashed\|dotted]>\|shape=<id>\|eraser=<id>\|command=<id>` joined by `\|`; empty for none), `shown` (true/false), `place` (`x,y,vertical\|horizontal,left\|right\|top\|bottom\|none,open\|folded`; empty to place it afresh), `auto_fold` (true to fold after a tool is chosen). |
 
 ## `ocr`
 

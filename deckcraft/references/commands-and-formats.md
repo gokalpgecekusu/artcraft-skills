@@ -306,13 +306,13 @@ connected mode only (`APP_ONLY`).
 | `.thmx` (theme), also `.pptx`/`.potx` | `design.browseTheme {path}` or `{name, data}` (`crates/engine/src/cmd/design.rs`) | Applies the theme; a `.pptx`/`.potx` also brings its master and layouts (`crates/pptx/src/lib.rs::import_theme`) |
 
 Native load budgets: **256 MiB for `presentation.json`**, 2 GiB per entry, 4 GiB total for media +
-chart sidecars, 100 000 items (`crates/format/src/lib.rs`; craft-libs `crates/deckcraft-format/src/lib.rs`), and the notes page size is clamped to the slide-size bounds.
+chart sidecars, 100 000 items (`crates/format/src/lib.rs`; `craft-libs/crates/deckcraft-format/src/lib.rs`), and the notes page size is clamped to the slide-size bounds.
 Every read needs a regular file of at most 2 GiB (`crates/engine/src/io.rs::read_file`).
 
 PPTX import budgets that show up as behaviour: **1 000 000 points per chart**, **4 000 000 points
 and 256 MiB of chart decode per presentation**. A chart past those is kept as its original part
 (`Chart.verbatim`), shown empty, and written back whole (`crates/pptx/src/convert.rs`;
-craft-libs `crates/pptx/src/read/chart.rs`, `crates/pptx/src/write/chart.rs`).
+`craft-libs/crates/pptx/src/read/chart.rs`, `crates/pptx/src/write/chart.rs`).
 
 A chart's category-axis number format and the 1904 date system are not carried into DeckCraft's
 model: `crates/pptx/src/convert.rs` sets `category_format: None` and `date_1904: false`.
@@ -368,10 +368,20 @@ Read-back queries: `file.info`, `file.render {slide?, scale?, edit?, transparent
   a UTF-8 file (blank lines and full-line `#` comments skipped, CRLF and a BOM accepted, 16 MiB a
   line) and may repeat and mix with `--cmd` in order.
 - `app`, `mcp`, `bench [--runs N] [--json]`, `links`, `--version`.
+<!-- os:macos -->
 - The CLI is a **separate signed/notarized zip**, not inside the `.app`
-  (`packaging/macos/package.sh`). `Getting the CLI (the launcher installs the app, not the CLI)` in
+  (`packaging/macos/package.sh`). `Getting the CLI` in
   `SKILL.md` fetches `deckcraft-cli-0.20.0-macos-universal.zip` (91.8 MB; SHA-256 `bf4bbf5e…`), verifies it against
   `SHA256SUMS.txt` and installs it into `~/.local/bin`.
+<!-- os:end -->
+<!-- os:linux -->
+- The Linux `.deb`, `.rpm` and tarball ship `deckcraft-cli` beside the app (`packaging/linux/package.sh`).
+  `Getting the CLI` in `SKILL.md` lists where to find it.
+<!-- os:end -->
+<!-- os:windows -->
+- The Windows MSI and portable zip ship `deckcraft-cli.exe` beside the app (`packaging/windows/package.ps1`).
+  `Getting the CLI` in `SKILL.md` lists where to find it.
+<!-- os:end -->
 
 ## Slide show setup
 
@@ -385,6 +395,7 @@ showMediaControls?, from?, to?, custom?: name}` (`crates/engine/src/cmd/review.r
 - `showMediaControls` round-trips through `p14:showMediaCtrls` (craft-libs `crates/pptx/src/write.rs` and
   craft-libs `crates/pptx/src/read.rs`); the rest of the media playback options (#74) are still not written.
 
+<!-- os:macos -->
 ## Desktop file hand-off (macOS)
 
 - `CFBundleDocumentTypes` declares DeckCraft Presentation (`.deckcraft`, `LSHandlerRank Owner`),
@@ -398,20 +409,55 @@ showMediaControls?, from?, to?, custom?: name}` (`crates/engine/src/cmd/review.r
 - The command line uses `open_from_system`, which starts a show when the last file is `.ppsx`
   (`crates/ui-egui/src/app/files.rs`). The Apple-event path does not — see the limitations in
   `SKILL.md`.
-- Windows installer (`packaging/windows/deckcraft.wxs`) and Linux desktop file
-  (`packaging/linux/ai.storyteller.deckcraft.desktop`) declare the same four extensions.
+<!-- os:end -->
+<!-- os:linux -->
+## Desktop file hand-off (Linux)
+
+- The desktop file declares `.deckcraft`, the PowerPoint presentation, template and show types, and the
+  97-2003 types (`packaging/linux/ai.storyteller.deckcraft.desktop`).
+- The command line uses `open_from_system`, which starts a show when the last file is `.ppsx`
+  (`crates/ui-egui/src/app/files.rs`).
+<!-- os:end -->
+<!-- os:windows -->
+## Desktop file hand-off (Windows)
+
+- The MSI lists DeckCraft for `.deckcraft`, `.pptx`, `.potx`, `.ppsx`, `.ppt`, `.pot` and `.pps`, and
+  registers `deckcraft.exe` under App Paths (`packaging/windows/deckcraft.wxs`).
+- The command line uses `open_from_system`, which starts a show when the last file is `.ppsx`
+  (`crates/ui-egui/src/app/files.rs`).
+<!-- os:end -->
 
 ## Paths
 
 Per-user runtime paths, not repo paths.
 
+<!-- os:macos -->
 | What | Location | Source |
 |---|---|---|
-| Settings (`ui.json`, `prefs.json`, `logs/`) | macOS `~/Library/Application Support/DeckCraft`; Windows `%APPDATA%\DeckCraft`; Linux `$XDG_CONFIG_HOME/deckcraft` or `~/.config/deckcraft` | `apps/deckcraft/src/main.rs::config_dir` |
+| Settings (`ui.json`, `prefs.json`, `logs/`) | `~/Library/Application Support/DeckCraft` | `apps/deckcraft/src/main.rs::config_dir` |
 | Logs | `<settings>/logs/deckcraft.log`, rotated to `deckcraft.1.log`/`deckcraft.2.log`, capped at 16 MiB | `apps/deckcraft/src/logging.rs` |
-| Recovery | macOS `…/DeckCraft/Recovery`; Windows `%APPDATA%\DeckCraft\Recovery`; Linux `$XDG_DATA_HOME/deckcraft/recovery` (or `~/.local/share/deckcraft/recovery`); `<uid>.deckcraft` + `<uid>.json`, `owner-<instance>.lock` | `crates/engine/src/recovery.rs` |
-| Dictionaries | `DECKCRAFT_DICTIONARIES` first; macOS `~/Library/Application Support/DeckCraft/Dictionaries`, `~/Library/Spelling`, `/Library/Spelling`; Linux XDG + hunspell/myspell dirs | `crates/engine/src/spell.rs` |
+| Recovery | `…/DeckCraft/Recovery`; `<uid>.deckcraft` + `<uid>.json`, `owner-<instance>.lock` | `crates/engine/src/recovery.rs` |
+| Dictionaries | `DECKCRAFT_DICTIONARIES` first; `~/Library/Application Support/DeckCraft/Dictionaries`, `~/Library/Spelling`, `/Library/Spelling` | `crates/engine/src/spell.rs` |
 | Save temporary | `.deckcraft.<pid>.<n>.saving` in the target's directory, created exclusively, renamed over the target, removed on failure; must pass the automation write-root check | `crates/engine/src/io.rs` |
+<!-- os:end -->
+<!-- os:linux -->
+| What | Location | Source |
+|---|---|---|
+| Settings (`ui.json`, `prefs.json`, `logs/`) | `$XDG_CONFIG_HOME/deckcraft` or `~/.config/deckcraft` | `apps/deckcraft/src/main.rs::config_dir` |
+| Logs | `<settings>/logs/deckcraft.log`, rotated to `deckcraft.1.log`/`deckcraft.2.log`, capped at 16 MiB | `apps/deckcraft/src/logging.rs` |
+| Recovery | `$XDG_DATA_HOME/deckcraft/recovery` (or `~/.local/share/deckcraft/recovery`); `<uid>.deckcraft` + `<uid>.json`, `owner-<instance>.lock` | `crates/engine/src/recovery.rs` |
+| Dictionaries | `DECKCRAFT_DICTIONARIES` first; then the XDG data and hunspell/myspell folders | `crates/engine/src/spell.rs` |
+| Save temporary | `.deckcraft.<pid>.<n>.saving` in the target's directory, created exclusively, renamed over the target, removed on failure; must pass the automation write-root check | `crates/engine/src/io.rs` |
+<!-- os:end -->
+<!-- os:windows -->
+| What | Location | Source |
+|---|---|---|
+| Settings (`ui.json`, `prefs.json`, `logs/`) | `%APPDATA%\DeckCraft` | `apps/deckcraft/src/main.rs::config_dir` |
+| Logs | `<settings>/logs/deckcraft.log`, rotated to `deckcraft.1.log`/`deckcraft.2.log`, capped at 16 MiB | `apps/deckcraft/src/logging.rs` |
+| Recovery | `%APPDATA%\DeckCraft\Recovery`; `<uid>.deckcraft` + `<uid>.json`, `owner-<instance>.lock` | `crates/engine/src/recovery.rs` |
+| Dictionaries | `DECKCRAFT_DICTIONARIES` first; `%APPDATA%\DeckCraft\Dictionaries` | `crates/engine/src/spell.rs` |
+| Save temporary | `.deckcraft.<pid>.<n>.saving` in the target's directory, created exclusively, renamed over the target, removed on failure; must pass the automation write-root check | `crates/engine/src/io.rs` |
+<!-- os:end -->
 
 Environment variables:
 

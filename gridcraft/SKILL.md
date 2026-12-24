@@ -21,9 +21,21 @@ Matches GridCraft 0.20.0.
 native format is real `.xlsx`: cells, formulas, formatting, tables, charts, PivotTables, print/PDF,
 and exports to CSV/TSV/JSON/HTML. Route ladder: headless `gridcraft-cli` on files → `gridcraft-cli mcp`
 (tools) → the token-authenticated JSON control channel or `mcp --connect` for the running GUI → the GUI
-only for steps that are genuinely UI. Installed-version check: `"/Applications/GridCraft.app/Contents/MacOS/GridCraft" --version`
-must print `GridCraft 0.20.0` (and `gridcraft-cli --version`, when installed, `gridcraft-cli 0.20.0`);
-on any other version the installed app wins, so re-check command ids and counts first. Biggest limits:
+only for steps that are genuinely UI.
+<!-- os:macos -->
+On macOS check the installed version: `"/Applications/GridCraft.app/Contents/MacOS/GridCraft" --version`
+must print `GridCraft 0.20.0` (and `gridcraft-cli --version`, when installed, `gridcraft-cli 0.20.0`).
+<!-- os:end -->
+<!-- os:windows -->
+On Windows check the installed version: `(Get-Item "<folder>\gridcraft.exe").VersionInfo.ProductVersion`
+must read `0.20.0`, and `gridcraft-cli.exe --version` must print `gridcraft-cli 0.20.0`. *Getting the CLI*
+lists the folders.
+<!-- os:end -->
+<!-- os:linux -->
+On Linux check the installed version: `gridcraft --version` must print `GridCraft 0.20.0`, and
+`gridcraft-cli --version` must print `gridcraft-cli 0.20.0`.
+<!-- os:end -->
+On any other version the installed app wins, so re-check command ids and counts first. Biggest limits:
 alpha (~75% breadth, ~50% "ready for real work"), Excel-repair-free output unproven, and neither macros
 nor Python cells execute — do not promise Excel parity.
 
@@ -99,8 +111,24 @@ GridCraft is an open-source reimplementation of Microsoft Excel's workflow in pu
 ### Automation surface (the reason to read this skill)
 **391 engine commands**; **282/296 catalog ids**; **22 MCP tools**; **12 CLI subcommands**; **35 control method names in 30 dispatch arms** plus command-id passthrough; **23 advertised UI-only command ids**; **72 shortcut bindings on command specs** plus 5 macOS-only overrides; **413 key-tip sequences**; **19 interface languages**; **28 chart kinds**; **11 shape kinds**; **514/523 worksheet functions**; **3 MCP resources**; **14 `check` round-trip categories**.
 
-- **The control channel requires a token:** the first line of a connection must authenticate with the app's token, and a connection that does not — or later sends a malformed line — is answered once and closed (`apps/gridcraft/src/control_server.rs`; `gridcraft_mcp::control_auth`). The token is `--control-token <token>` or `GRIDCRAFT_CONTROL_TOKEN` (at least 16 characters), else 256 random bits written to a file only the user can read whose path is printed to stderr (`$XDG_RUNTIME_DIR/gridcraft/control-<port>.token`, else `~/.cache/gridcraft/…`; Windows `%USERPROFILE%\.gridcraft\…`). `gridcraft-cli send` and `mcp --connect` read it automatically. A nightly profile gets its own token folder (`set_token_root`), so channels can never authenticate each other.
-- **CLI `gridcraft-cli`** (headless; the app bundle ships no CLI): `info`, `convert`, `eval`, `cat`, `run`, `check`, `sandbox-check`, `commands`, `functions`, `mcp`, `send`, `version` — **12 subcommands** (`apps/gridcraft-cli/src/main.rs`). `--help`/`-h`/`help` prints usage (not a subcommand); `--launch-profile`/`--profile-root` belong to the desktop app and are refused with exit 2.
+- **The control channel requires a token:** the first line of a connection must authenticate with the app's token, and a connection that does not — or later sends a malformed line — is answered once and closed (`apps/gridcraft/src/control_server.rs`; `gridcraft_mcp::control_auth`). The token is `--control-token <token>` or `GRIDCRAFT_CONTROL_TOKEN` (at least 16 characters), else 256 random bits written to a file only the user can read whose path is printed to stderr.
+  <!-- os:macos linux -->
+  On macOS and Linux that file is `$XDG_RUNTIME_DIR/gridcraft/control-<port>.token`, else `~/.cache/gridcraft/control-<port>.token`.
+  <!-- os:end -->
+  <!-- os:windows -->
+  On Windows that file is `%USERPROFILE%\.gridcraft\control-<port>.token`.
+  <!-- os:end -->
+  `gridcraft-cli send` and `mcp --connect` read it automatically. A nightly profile gets its own token folder (`set_token_root`), so channels can never authenticate each other.
+- **CLI `gridcraft-cli`** (headless): `info`, `convert`, `eval`, `cat`, `run`, `check`, `sandbox-check`, `commands`, `functions`, `mcp`, `send`, `version` — **12 subcommands** (`apps/gridcraft-cli/src/main.rs`). `--help`/`-h`/`help` prints usage (not a subcommand); `--launch-profile`/`--profile-root` belong to the desktop app and are refused with exit 2.
+  <!-- os:macos -->
+  The macOS app bundle ships no CLI.
+  <!-- os:end -->
+  <!-- os:windows -->
+  On Windows the MSI and the portable zip ship it beside `gridcraft.exe`.
+  <!-- os:end -->
+  <!-- os:linux -->
+  On Linux the `.deb`, `.rpm`, tarball and Flatpak ship it with the app.
+  <!-- os:end -->
 - **`check`** recalculates every formula against the file's Excel-cached values (skipping volatile formulas and files flagged `fullCalcOnLoad`), then writes and re-reads the workbook through GridCraft's own writer and compares **14 categories** — package, sheets, values, formulas, numFmts, merges, names, tables, condFormats, validations, charts, comments, hyperlinks, pivots — and validates the package. Flags `--tolerance 1e-9`, `--max-report N`, `--json` (schema `gridcraft-check/1`); exit 1 on any difference. Directory inputs recurse to depth 32, collect at most 100,000 files, key visited directories by (dev, inode) and read only regular files (`apps/gridcraft-cli/src/check.rs`).
 - **`sandbox-check`:** with no program it runs a confined copy of itself that tries each action the sandbox must deny (read outside the policy, write, truncate, TCP/UDP, start/signal a process, list the home directory) plus two that must still work (a thread, reading an allowed file); with `-- PROGRAM ARGS…` it runs that program confined (`--read PATH`/`--exec PATH` add policy paths). Exit 0 = everything as required, 1 = not, 2 = no sandbox for this system (`apps/gridcraft-cli/src/sandbox_check.rs`, `docs/sandbox.md`). macOS needs `/usr/bin/sandbox-exec`; Linux needs Landlock ABI 3 (kernel 6.2); Windows, BSD and the web have none.
 - **MCP server** over stdio, protocol `2025-06-18` (older clients answered in their own version); headless (`--in FILE | --sample NAME`) or remote (`--connect PORT`). **22 tools**: `execute_command`, `list_commands`, `inspect_workbook`, `read_range`, `write_range`, `set_cell`, `get_cell`, `evaluate_formula`, `select`, `format_range`, `insert_chart`, `create_table`, `sort_range`, `filter`, `open_workbook`, `save_workbook`, `new_workbook`, `undo`, `redo`, `screenshot`, `list_functions`, `list_windows`. A message over **16 MB** is answered with `-32600` and dropped. Resources: `gridcraft://workbook`, `gridcraft://commands`, `gridcraft://functions`; `prompts/list` is empty (`crates/mcp/src/{server,tools}.rs`). **`--connect` dials only a loopback address**, so the token is never sent over a network (`crates/mcp/src/backend.rs`).
@@ -137,13 +165,29 @@ GridCraft is an open-source reimplementation of Microsoft Excel's workflow in pu
 
 ## How to operate
 
+<!-- os:macos -->
 ### macOS launch, flags, environment
 - `open -a GridCraft`; `open -a GridCraft book.xlsx` — Finder double-clicks and `open` arrive as Apple events, and dropped files open too.
-- The bundle's binary is `Contents/MacOS/GridCraft`. It takes only `[--control PORT [--control-token TOKEN]] [--sample budget|sales|grades] [--] [files…]`, plus `--version`/`-V`, which prints `GridCraft 0.20.0` and exits. **`--` ends the options**: everything after it is a file. There is **no `--help`**: any unrecognised flag becomes a file path and starts the GUI, so do not pass one. **Never pass the internal `--sandbox-launch`, `--sandbox-confined`, `--sandbox-probe-child` or `--sandbox-report` flags**, or the Launcher's `--launch-profile`/`--profile-root` (a stable build refuses the nightly profile with exit 2).
+- The bundle's binary is `Contents/MacOS/GridCraft`.
+- Settings/logs: `Library/Application Support/GridCraft/` in the user's home — `ui.json`, `prefs.json`, `logs/gridcraft.log` rotated to `gridcraft.1.log`/`gridcraft.2.log`, 16 MiB cap.
+<!-- os:end -->
+<!-- os:windows -->
+### Windows launch, flags, environment
+- Start `gridcraft.exe` from the install folder: `& "$env:LOCALAPPDATA\Programs\ArtCraft\GridCraft\gridcraft.exe" book.xlsx`. An install for everyone is in `C:\Program Files\ArtCraft\GridCraft`. Double-clicked and dropped files open too.
+- `gridcraft.exe` is a windowed program. Read the version from `ProductVersion`, not from `--version` output.
+- Settings/logs: `%APPDATA%\GridCraft\`, for the portable zip too. It holds `ui.json`, `prefs.json` and `logs\gridcraft.log` rotated to `gridcraft.1.log`/`gridcraft.2.log`, 16 MiB cap.
+<!-- os:end -->
+<!-- os:linux -->
+### Linux launch, flags, environment
+- `gridcraft` or `gridcraft book.xlsx` after a `.deb` or `.rpm` install. A tarball copy starts as `bin/gridcraft`, a Flatpak as `flatpak run ai.storyteller.gridcraft`, and an AppImage by running the file.
+- Settings/logs: `$XDG_CONFIG_HOME/gridcraft/`, else `~/.config/gridcraft/`. It holds `ui.json`, `prefs.json` and `logs/gridcraft.log` rotated to `gridcraft.1.log`/`gridcraft.2.log`, 16 MiB cap.
+<!-- os:end -->
+
+- The app takes only `[--control PORT [--control-token TOKEN]] [--sample budget|sales|grades] [--] [files…]`, plus `--version`/`-V`, which prints `GridCraft 0.20.0` and exits. **`--` ends the options**: everything after it is a file. There is **no `--help`**: any unrecognised flag becomes a file path and starts the GUI, so do not pass one. **Never pass the internal `--sandbox-launch`, `--sandbox-confined`, `--sandbox-probe-child` or `--sandbox-report` flags**, or the Launcher's `--launch-profile`/`--profile-root` (a stable build refuses the nightly profile with exit 2).
 - **Nightly builds are a different app** (`GridCraft Nightly`, own profile/icons): they refuse `--control`/`--control-token`, own a separate preference/token folder, and are launched only by the ArtCraft Launcher. Do not expect a nightly to serve a control channel.
 - Environment: `GRIDCRAFT_CONTROL_PORT=<port>`, **`GRIDCRAFT_CONTROL_TOKEN=<token>`** (the control channel requires it), `GRIDCRAFT_NO_PREFS=1` (agent test runs: no preferences or log file), `GRIDCRAFT_NO_NATIVE_MENU`, `GRIDCRAFT_SYSTEM_TITLEBAR=1`, `RUST_LOG` (default `warn,gridcraft*=info`).
-- Settings/logs: `Library/Application Support/GridCraft/` in the user's home — `ui.json`, `prefs.json`, `logs/gridcraft.log` rotated to `gridcraft.1.log`/`gridcraft.2.log`, 16 MiB cap.
 
+<!-- os:macos -->
 ### Getting the CLI (the launcher installs the app, not the CLI)
 
 The ArtCraft Launcher installs `GridCraft.app`; it does not put `gridcraft-cli` on your `PATH`.
@@ -170,7 +214,7 @@ mkdir -p "$HOME/.local/bin" "$HOME/Downloads/gridcraft-cli" && cd "$HOME/Downloa
 curl -fLO "$REL/$ASSET" && curl -fLO "$REL/SHA256SUMS.txt"
 expected=$(grep -F "$ASSET" SHA256SUMS.txt | awk '{print $1}')
 actual=$(shasum -a 256 "$ASSET" | awk '{print $1}')
-[ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
+[ -n "$expected" ] && [ "$expected" = "$actual" ] && echo "checksum OK" || { echo "checksum MISMATCH — stop"; exit 1; }
 unzip -oq "$ASSET"
 install -m 0755 "gridcraft-cli-$APP_VER-macos-universal/gridcraft-cli" "$HOME/.local/bin/gridcraft-cli"
 "$HOME/.local/bin/gridcraft-cli" --version
@@ -184,9 +228,89 @@ Rules: never `sudo` into `/usr/local`, never unzip into `/Applications`, and nev
 existing `gridcraft-cli` of a different version without telling the user. Building from source
 (`cargo install --path apps/gridcraft-cli --locked`) is a developer path only — full Rust toolchain,
 minutes of compiling; prefer the release binary above.
+<!-- os:end -->
+<!-- os:windows -->
+### Getting the CLI (it ships with the Windows app)
+
+The MSI and the portable zip both put `gridcraft-cli.exe` beside `gridcraft.exe`. Neither adds it to
+`PATH`, so *command not found* means "look in the app folder", not "not supported".
+
+Find it, in this order:
+
+1. **Installed copy.** The default folders are `%LOCALAPPDATA%\Programs\ArtCraft\GridCraft` (current user,
+   the MSI default) and `%ProgramFiles%\ArtCraft\GridCraft` (everyone). The registry names the folder:
+
+```powershell
+$dir = (Get-ItemProperty HKCU:\Software\GridCraft, HKLM:\Software\GridCraft -ErrorAction SilentlyContinue).InstallDir | Select-Object -First 1
+if ($dir) { $cli = Join-Path $dir 'gridcraft-cli.exe'; & $cli --version }
+```
+
+2. **On `PATH`**: `Get-Command gridcraft-cli -ErrorAction SilentlyContinue`.
+3. **Unpack the portable zip** from the release:
+
+```powershell
+$v = '0.20.0'; $a = "gridcraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/gridcraft/releases/download/v$v"
+$dir = "$HOME\Downloads\gridcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter gridcraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+`gridcraft-cli --version` must report the version this skill matches (0.20.0). A different version means
+the CLI and this skill have drifted: re-check `gridcraft-cli commands` before trusting ids.
+
+The rest of this skill writes `gridcraft-cli`. In the same PowerShell session, run
+`Set-Alias gridcraft-cli $cli` first.
+
+Rules: never unzip into `Program Files`, and never replace an existing `gridcraft-cli.exe` of a different
+version without telling the user. Building from source (`cargo install --path apps/gridcraft-cli --locked`)
+is a developer path only, with a full Rust toolchain and minutes of compiling; prefer the release binary above.
+<!-- os:end -->
+<!-- os:linux -->
+### Getting the CLI (it ships with the Linux app)
+
+The `.deb`, `.rpm`, tarball and Flatpak all carry `gridcraft-cli`.
+
+Find it, in this order:
+
+1. **Installed package or `PATH`**: `command -v gridcraft-cli`. The `.deb` and `.rpm` install
+   `/usr/bin/gridcraft-cli`. `gridcraft-cli --version` must report the version this skill matches (0.20.0).
+   A different version means the CLI and this skill have drifted: re-check `gridcraft-cli commands`.
+2. **Flatpak**: `flatpak run --command=gridcraft-cli ai.storyteller.gridcraft --version`. The Flatpak
+   sandbox reaches your Documents and Downloads folders, so keep workbooks there. The AppImage starts only
+   the app, so use the tarball with it.
+3. **Unpack the release tarball**, user-local, no `sudo`. The binaries need glibc 2.35 or newer:
+
+```sh
+V=0.20.0; ARCH=$(uname -m)   # x86_64 or aarch64
+A="gridcraft-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/gridcraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/gridcraft-cli" && cd "$HOME/Downloads/gridcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name gridcraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+export PATH="$(dirname "$CLI"):$PATH"   # for this shell, so `gridcraft-cli` works below
+```
+
+Rules: never unpack into `/usr`, and never replace an existing `gridcraft-cli` of a different version
+without telling the user. Building from source (`cargo install --path apps/gridcraft-cli --locked`) is a
+developer path only, with a full Rust toolchain and minutes of compiling; prefer the release binary above.
+<!-- os:end -->
 
 ### CLI usage
 
+<!-- os:macos linux -->
 ```sh
 gridcraft-cli info book.xlsx [--json]
 gridcraft-cli convert in.xls out.xlsx [--sheet Sales]     # input may be .xls/.xlsb/.ods/.slk/CSV/TSV/HTML;
@@ -202,6 +326,31 @@ gridcraft-cli commands --search chart                     # every command and it
 gridcraft-cli functions --category statistical            # function list with signatures
 gridcraft-cli send 7979 engine.execute '{"command":"home.bold","params":{"range":"A1:C1"}}'
 ```
+<!-- os:end -->
+<!-- os:windows -->
+Windows PowerShell 5.1 drops the double quotes inside an argument, so write them as `\"`. Put steps in a
+script file, saved as UTF-8 without a byte order mark.
+
+```powershell
+gridcraft-cli info book.xlsx                              # add --json for JSON
+gridcraft-cli convert in.xls out.xlsx --sheet Sales       # input may be .xls/.xlsb/.ods/.slk/CSV/TSV/HTML;
+                                                          # output .xlsx/.csv/.tsv/.json/.html/.pdf by extension
+gridcraft-cli eval '=XLOOKUP(\"b\",{\"a\",\"b\"},{1,2})'  # → 2
+gridcraft-cli --% eval "=GETPIVOTDATA(\"Sum of Sales\",Sheet2!A3,\"Region\",\"East\")" --in book.xlsx
+gridcraft-cli cat book.xlsx --range A1:F20                # add --formulas or --csv
+$steps = @'
+cell.set={"cell":"D2","input":"=B2*C2"}
+analysis.addTotal={"range":"D2:D20"}
+'@
+[IO.File]::WriteAllText((Join-Path $PWD 'steps.jsonl'), $steps)
+gridcraft-cli run --in book.xlsx --script steps.jsonl --out book.xlsx --print A1:D5
+gridcraft-cli check corpus/ --json --tolerance 1e-9       # calc oracle + XLSX round-trip fidelity
+gridcraft-cli sandbox-check                               # exits 2: Windows has no sandbox
+gridcraft-cli commands --search chart                     # every command and its params doc
+gridcraft-cli functions --category statistical            # function list with signatures
+gridcraft-cli send 7979 engine.execute '{\"command\":\"home.bold\",\"params\":{\"range\":\"A1:C1\"}}'
+```
+<!-- os:end -->
 
 - `run` flags: `--in FILE | --sample NAME`, repeated `--cmd`, `--script FILE`, `--out FILE`, repeated `--print RANGE|used`, `--sheet`, `--quiet`, `--csv`, `--formulas`. A `--cmd` is `id`, `id={json}` or `id {json}`; a script has one step per line as `id={json}` or `{"command":"id","params":{…}}`; blank lines and `#`/`//` comments are skipped; **unknown JSON keys are an error** (a typo once ran a command with no params, #2256). The first failing step stops the run non-zero.
 - `convert` refuses an unknown output extension; `.pdf` goes through `file.exportPdf` and reports bytes/pages.
@@ -210,18 +359,51 @@ gridcraft-cli send 7979 engine.execute '{"command":"home.bold","params":{"range"
 - `gridcraft-cli --version` → `gridcraft-cli 0.20.0`; `--help` prints usage; `--launch-profile`/`--profile-root` exit 2.
 
 ### MCP
+<!-- os:macos linux -->
 ```sh
 claude mcp add gridcraft -- gridcraft-cli mcp                     # headless in-process session
 claude mcp add gridcraft-app -- gridcraft-cli mcp --connect 7979 # drive the visible app (loopback only)
 claude mcp remove gridcraft      # undo a registration — gridcraft-app likewise; the app and its files stay
 ```
+<!-- os:end -->
+<!-- os:windows -->
+Register the CLI by its full path. `$cli` holds it (see *Getting the CLI*).
+
+```powershell
+claude mcp add gridcraft '--' $cli mcp                        # headless in-process session
+claude mcp add gridcraft-app '--' $cli mcp --connect 7979     # drive the visible app (loopback only)
+claude mcp remove gridcraft      # undo a registration (gridcraft-app likewise); the app and its files stay
+```
+<!-- os:end -->
+<!-- os:linux -->
+With a Flatpak, register `flatpak run --command=gridcraft-cli ai.storyteller.gridcraft mcp` as the command.
+<!-- os:end -->
 Results are one text block holding pretty JSON; failures set `isError: true`. Unknown tools and missing/wrong arguments are JSON-RPC `-32602`; malformed JSON `-32700`; unknown methods `-32601`; a message over 16 MB is `-32600` and dropped. `--connect` refuses a non-loopback address (`PermissionDenied`) because the token travels in plain TCP. The remote backend uses a 30 s socket timeout: after a timeout, re-read the state instead of retrying blind. `list_windows` enumerates open workbook windows.
 
 ### Control channel (drive the running app)
+<!-- os:macos -->
 ```sh
 GridCraft --sample sales --control 7979
-# stderr prints the token file path (or use --control-token / GRIDCRAFT_CONTROL_TOKEN), then
-# newline-delimited JSON to 127.0.0.1:7979 — the FIRST line must authenticate with the token:
+# stderr prints the token file path (or use --control-token / GRIDCRAFT_CONTROL_TOKEN)
+```
+<!-- os:end -->
+<!-- os:linux -->
+```sh
+gridcraft --sample sales --control 7979
+# stderr prints the token file path (or use --control-token / GRIDCRAFT_CONTROL_TOKEN)
+```
+<!-- os:end -->
+<!-- os:windows -->
+```powershell
+& "$env:LOCALAPPDATA\Programs\ArtCraft\GridCraft\gridcraft.exe" --sample sales --control 7979
+# The app writes the token to %USERPROFILE%\.gridcraft\control-7979.token. Do not print it.
+gridcraft-cli send 7979 ui.screenshot '{\"path\":\"shot.png\"}'   # send signs in by itself
+```
+<!-- os:end -->
+
+A raw client sends newline-delimited JSON to 127.0.0.1:7979. The **first line must authenticate** with the token:
+
+```json
 {"id":0,"method":"auth","params":{"token":"<token>"}}
 {"id":1,"method":"engine.execute","params":{"command":"cell.set","params":{"cell":"B2","input":"=SUM(A1:A9)"}}}
 {"id":2,"method":"engine.execute","params":{"command":"insert.wordArt","params":{"text":"Q4","at":"D2"}}}
@@ -239,6 +421,9 @@ GridCraft --sample sales --control 7979
 - Opening a `.xls`/`.xlsb`/`.ods` produces `<name> (imported).xlsx` with no save path; a `.slk` keeps its name and path, so a later Save is refused — **Save As `.xlsx` first**. Opening an already-open path switches to it; a password-decrypted workbook also has no save path.
 
 ### Keyboard essentials
+<!-- os:windows linux -->
+On Windows and Linux read `⌘` and `⌃` as `Ctrl`, `⌥` as `Alt` and `⇧` as `Shift`.
+<!-- os:end -->
 - **72 shortcut bindings on command specs** (F3 Paste Names, Ctrl+8 Show Outline Symbols, Ctrl+Shift+U formula bar, Ctrl+. next corner), plus **5 macOS-only overrides**, plus a wider keymap table for number formats, borders, F-keys and Alt/Option combinations (`crates/ui-egui/src/keymap.rs`). The keymap is layout-aware: digits go by position (Ctrl+Shift+4 = currency) and punctuation by the character typed.
 - Essentials: ⌘S save, ⇧⌘S Save As, ⌘O open, ⌘N new, ⌘W close, ⌘Z undo, ⌘Y redo; ⌘B/⌘I/⌘U; ⌘1 Format Cells; ⌘D fill down, ⌘R fill right; ⌃E Flash Fill; ⌘T table; ⌘K link; Ctrl+Shift+L filter; F2 edit; F3 Paste Name; Ctrl+Shift+4 currency; Ctrl+Shift+7 outline border; Ctrl+` show formulas; F9 calculate; Ctrl+[ / Ctrl+] precedents/dependents; Ctrl+6 hide/show objects; Ctrl+8 outline symbols; Ctrl+. next corner; Ctrl+Shift+U formula bar.
 - **Quick Analysis and selection modes:** Ctrl+Q (Control+Q on macOS) opens Quick Analysis; **F8** extends the selection, **Shift+F8** adds to it.
@@ -272,11 +457,23 @@ Must NOT attempt:
 
 ## Verification protocol
 
-1. **Print the installed version first.** `"/Applications/GridCraft.app/Contents/MacOS/GridCraft" --version`
+1. **Print the installed version first.**
+   <!-- os:macos -->
+   `"/Applications/GridCraft.app/Contents/MacOS/GridCraft" --version`
    must print `GridCraft 0.20.0` (or read `CFBundleShortVersionString` from its `Info.plist`); if
-   `gridcraft-cli` exists, `gridcraft-cli --version` must print `gridcraft-cli 0.20.0`. A different
-   version means the installed app wins: re-check `gridcraft-cli commands --json` ids and the tool/count claims
-   before acting. With no CLI installed, run the app-version check only and say so.
+   `gridcraft-cli` exists, `gridcraft-cli --version` must print `gridcraft-cli 0.20.0`. With no CLI installed,
+   run the app-version check only and say so.
+   <!-- os:end -->
+   <!-- os:windows -->
+   `(Get-Item "<folder>\gridcraft.exe").VersionInfo.ProductVersion` must read `0.20.0`, and
+   `gridcraft-cli --version` must print `gridcraft-cli 0.20.0`.
+   <!-- os:end -->
+   <!-- os:linux -->
+   `gridcraft --version` must print `GridCraft 0.20.0`, and `gridcraft-cli --version` must print
+   `gridcraft-cli 0.20.0`. With only an AppImage, run the app check and say so.
+   <!-- os:end -->
+   A different version means the installed app wins: re-check `gridcraft-cli commands --json` ids and the
+   tool/count claims before acting.
 2. **Throwaway round-trip before real work**: new workbook → the exact edit → save `.xlsx` → reopen
    (`gridcraft-cli info`/`cat`) → `gridcraft-cli check file.xlsx`. Add the source file itself to
    `check` when testing formula fidelity, and include a legacy (pre-dynamic-array) formula file if

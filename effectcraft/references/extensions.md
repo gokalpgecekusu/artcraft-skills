@@ -52,12 +52,22 @@ plug-in effect (properties, keyframes, expressions, Effect Controls). It exists 
 code — an OpenFX host, for example — outside EffectCraft's process, so a crash is an error on the
 effect rather than a crash.
 
-- **Install:** put `effectcraft-helper-<name>` (`.exe` on Windows) in `helpers/` next to the app, in
+- **Install:** put `effectcraft-helper-<name>` in `helpers/` next to the app, in
   `helpers/` in the settings folder, or in a folder named by `EFFECTCRAFT_HELPER_PATH` (a path list;
   entries may be programs or folders, one level of subfolder is searched).
+  <!-- os:macos -->
+  On macOS the settings folder is `~/Library/Application Support/EffectCraft`.
+  <!-- os:end -->
+  <!-- os:windows -->
+  On Windows the program name ends in `.exe`, and the settings folder is `%APPDATA%\EffectCraft`.
+  <!-- os:end -->
+  <!-- os:linux -->
+  On Linux the settings folder is `$XDG_CONFIG_HOME/effectcraft`, or `~/.config/effectcraft`.
+  <!-- os:end -->
 - **Start:** nothing starts a helper unless asked. `effect.helpers.scan` starts them; setting
-  `EFFECTCRAFT_HELPERS=1` starts them at launch (an environment variable, not a setting, so writing
-  the settings folder cannot turn it on). `effect.helpers.load {path}` hands a file or folder (for
+  `EFFECTCRAFT_HELPERS=1` starts them at app launch and in every headless `effectcraft-cli` session,
+  except `bench` (an environment variable, not a setting, so writing the settings folder cannot turn
+  it on). `effect.helpers.load {path}` hands a file or folder (for
   example a folder of `.ofx` plug-ins) to the helpers that accept it.
 - **Protocol v1** (`crates/helper-host/src/protocol.rs`, `PROTOCOL_VERSION = 1`): one JSON object
   per line on stdin; replies on stdout prefixed with `@ec-helper `; every object has an `op`; lines
@@ -71,8 +81,9 @@ effect rather than a crash.
 - **Timeouts:** `EFFECTCRAFT_HELPER_TIMEOUT` (seconds per render step, default 120) and
   `EFFECTCRAFT_HELPER_LOAD_TIMEOUT` (start-up, describe, load; default 600); an idle helper is
   pinged after 30 s.
-- **Desktop only.** The web build has no helpers. An agent confined with `--automation-read-root` /
-  `--automation-write-root` cannot run `effect.helpers.scan` or `effect.helpers.load`, and scripts
+- **Desktop only.** The web build has no helpers. A confined agent session (every headless `mcp`
+  session, or `--automation-read-root` / `--automation-write-root`) cannot run
+  `effect.helpers.scan` or `effect.helpers.load`, and scripts
   can run them only with Settings ▸ Scripting & Expressions set to allow file writes and network.
 
 ## Video helper (proposed — no real helper, export does not use it)
@@ -108,7 +119,9 @@ implements and tests the host side against a stand-in helper, there is no shippe
 One reviewed catalog (`index.json` in a Git repository) lists community packages with version,
 plug-in ABI, the oldest EffectCraft they need, and the release asset URL plus its **SHA-256**. The
 default catalog is the community one (`storytold/effectcraft-plugins`); `library.refresh` accepts an
-`https://` catalog or a local catalog file of your own.
+`https://` catalog or a local catalog file of your own. If the default catalog answers 404,
+EffectCraft says it is unavailable; install a downloaded `.wasm` with Effect ▸ Install Effect
+Plug-in… only when the user asked for it.
 
 | Command | Does |
 |---|---|

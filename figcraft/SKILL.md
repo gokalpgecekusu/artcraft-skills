@@ -21,8 +21,20 @@ Matches FigCraft 0.21.0.
 `.figcraft` zips. Alpha: verify every artefact (see Verification protocol).
 - **Route:** headless `figcraft-cli` (`info`, `diff`, `export`, `convert`, `render`, `run`) → MCP
   (`figcraft-cli mcp`, 27 tools) → `--control`/agents channel on an open window → GUI.
+<!-- os:macos -->
 - **Version check:** `"/Applications/FigCraft.app/Contents/MacOS/figcraft-cli" --version` prints
   `figcraft-cli 0.21.0`; on a mismatch the installed build wins — re-read ids and counts below.
+<!-- os:end -->
+<!-- os:linux -->
+- **Version check:** `figcraft-cli --version` (Linux; the `.deb` and `.rpm` put it in `/usr/bin`)
+  prints `figcraft-cli 0.21.0`; on a mismatch the installed build wins: re-read ids and counts below.
+  With the AppImage, run `FigCraft.AppImage cli --version`.
+<!-- os:end -->
+<!-- os:windows -->
+- **Version check:** `& "$env:LOCALAPPDATA\Programs\ArtCraft\FigCraft\figcraft-cli.exe" --version`
+  (Windows PowerShell; for an all-users install the folder is `$env:ProgramFiles\ArtCraft\FigCraft`)
+  prints `figcraft-cli 0.21.0`; on a mismatch the installed build wins: re-read ids and counts below.
+<!-- os:end -->
 - **Never promise:** real-Figma fidelity (`.fig`/`.jam` best-effort, unproven on real documents),
   Figma plugins, or generative image/video media (`vector.generate` draws a model-written icon, not
   media).
@@ -137,8 +149,13 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   REST-imported library instances) (`crates/format/src/{lib,rest}.rs`).
 - `.fig` and FigJam `.jam` — best-effort (`craft-fig`); `.jam` opens as a board reading stickies,
   all 30 shapes with text, connectors, code blocks, stamps, tables and sections as native board
-  items; an import report lists changes (`crates/format/src/fig.rs`). Offered under macOS Open With
-  (`packaging/macos/Info.plist.in`).
+  items; an import report lists changes (`crates/format/src/fig.rs`).
+<!-- os:macos -->
+  Offered under macOS Open With (`packaging/macos/Info.plist.in`).
+<!-- os:end -->
+<!-- os:windows -->
+  Offered under Windows Open with (`packaging/windows/figcraft.wxs`).
+<!-- os:end -->
 - **`.sketch`** (48+) and **`.penpot`** (2.x ZIP), best effort; **`.xd`** best effort (artboards,
   groups, shapes, paths, paints, shadows, blurs, clip paths, images, styled text; no components or
   prototype links) (`crates/format/src/{sketch,penpot,xd}.rs`, `docs/file-format-parity.md`).
@@ -187,7 +204,16 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
 **Automation surfaces**
 - **`figcraft-cli`** — headless engine with **11 subcommands**: `info`, `diff`, `export`,
   `convert`, `render`, `run`, `commands`, `mcp`, `plugin publish`, `connect publish`, `perf`
-  (`apps/figcraft-cli/src/{args,diff}.rs`, `docs/cli.md`); ships **inside the app bundle**.
+  (`apps/figcraft-cli/src/{args,diff}.rs`, `docs/cli.md`).
+<!-- os:macos -->
+  It ships **inside the app bundle**.
+<!-- os:end -->
+<!-- os:linux -->
+  The `.deb`, `.rpm` and tarball ship `figcraft-cli` beside `figcraft`.
+<!-- os:end -->
+<!-- os:windows -->
+  `figcraft-cli.exe` ships beside `figcraft.exe`.
+<!-- os:end -->
   `export --layout flat|flutter|ios|android`, `--format` adds `jam`/`mp4`/`webm`,
   `--output-intent`, `convert --library <path>`, `mcp --when-closed launch|headless|error`;
   `mcp --attach` is **deprecated**. `figcraft-cli commands --json` is the live catalog (809 entries).
@@ -244,8 +270,10 @@ by the UI, CLI, control channel, agents channel, MCP server, in-app agent and pl
   HEIC/AVIF/video decode, no camera-raw development, no MP4/WebM motion export and silent or absent
   timeline audio (`crates/format/src/{penpot_web,sketch_web,video_web}.rs`, `docs/harness.md`).
 - Releases: macOS universal, Windows x64/arm64 (32-bit x86 from source), Linux (AppImage, deb, rpm,
-  Flatpak, tarball), FreeBSD 15.1+, web; macOS also `brew install --cask figcraft`
-  (`packaging/`, `README.md`).
+  Flatpak, tarball), FreeBSD 15.1+, web (`packaging/`, `README.md`).
+<!-- os:macos -->
+  macOS also installs with `brew install --cask figcraft`.
+<!-- os:end -->
 - **Session restore and tabs**: reopens windows, tabs and **tab groups** (`tabGroup.*`,
   named/coloured/folded; `file.moveTab`); `--fresh` or holding Shift at start (Windows/macOS/X11)
   skips the saved session; unreachable online files reopen retryable (`session.retry`); file watcher
@@ -337,6 +365,7 @@ only**. Treat these as hard constraints.
 
 ## How to operate
 
+<!-- os:macos -->
 **Launch.** Installed app: `/Applications/FigCraft.app` (bundle `ai.storyteller.figcraft`);
 `open -a FigCraft [file.figcraft]` opens a file. The bundle declares the `figcraft` document type,
 SVG, Sketch, `.fig`/`.jam` and image types, and the `figcraft://` URL scheme
@@ -348,6 +377,40 @@ SVG, Sketch, `.fig`/`.jam` and image types, and the `figcraft://` URL scheme
     --automation-read-root WORK/project --automation-write-root WORK/project/out
 "/Applications/FigCraft.app/Contents/MacOS/FigCraft" --fresh
 ```
+<!-- os:end -->
+<!-- os:linux -->
+**Launch.** Installed app (Linux): `figcraft` (`/usr/bin/figcraft` from the `.deb` or `.rpm`;
+`bin/figcraft` in the tarball). `figcraft file.figcraft` opens a file. The AppImage and the Flatpak
+(`flatpak run ai.storyteller.figcraft`) start the same app. To pass flags:
+
+```sh
+figcraft --control 7979 WORK/project/app.figcraft &
+figcraft --control 7979 --automation-read-root WORK/project --automation-write-root WORK/project/out &
+figcraft --fresh &
+```
+
+The settings folder (`<settings folder>` below) is `~/.config/FigCraft`, or
+`$XDG_CONFIG_HOME/FigCraft`; `FIGCRAFT_CONFIG_DIR` names another. The control token file is
+`<settings folder>/control/<port>.token` (`apps/figcraft/src/services.rs`).
+<!-- os:end -->
+<!-- os:windows -->
+**Launch.** Installed app (Windows): `%LOCALAPPDATA%\Programs\ArtCraft\FigCraft\figcraft.exe`
+(installed for one account, the default) or `C:\Program Files\ArtCraft\FigCraft\figcraft.exe` (for
+everyone). `Start-Process figcraft` opens an installed copy (the MSI registers `figcraft.exe` under
+App Paths), and `Start-Process figcraft -ArgumentList '"C:\path to\file.figcraft"'` opens a file.
+The MSI registers the `.figcraft` document type and adds FigCraft to Open with for SVG, Sketch,
+`.fig`/`.jam`, PNG and JPEG (`packaging/windows/figcraft.wxs`). To pass flags:
+
+```powershell
+Start-Process figcraft -ArgumentList '--control 7979 WORK\project\app.figcraft'
+Start-Process figcraft -ArgumentList '--control 7979 --automation-read-root WORK\project --automation-write-root WORK\project\out'
+Start-Process figcraft -ArgumentList '--fresh'
+```
+
+The settings folder (`<settings folder>` below) is `%APPDATA%\FigCraft`; `FIGCRAFT_CONFIG_DIR` names
+another. The control token file is `%APPDATA%\FigCraft\control\<port>.token`
+(`apps/figcraft/src/services.rs`).
+<!-- os:end -->
 
 `--control <port>` starts the loopback JSON-lines control server (or `FIGCRAFT_CONTROL_PORT`);
 its per-launch token is written to the settings folder, and every connection must send it on its
@@ -358,8 +421,9 @@ option — including a mistyped root flag — stops the app at startup (`apps/fi
 `--fresh` (or holding Shift at start on Windows/macOS/X11) skips the last session. A local path or
 an invite link (`figcraft://join?…`) opens or joins it.
 
-### Getting the CLI (the app bundle ships it)
+### Getting the CLI
 
+<!-- os:macos -->
 The launcher installs `FigCraft.app`, and the bundle **also ships the CLI** in its `MacOS` folder
 (276 MB; `packaging/macos/package.sh`); a pre-0.20 bundle does not, and then the release zip below
 is the route. Use it directly:
@@ -382,12 +446,83 @@ Find it, in this order:
    Verify the checksum, then install to `~/.local/bin` (never `sudo` into `/usr/local`, never
    unzip into `/Applications`).
 
-On Linux the AppImage bundles it: `FigCraft.AppImage cli <args>`. Building from source
-(`cargo install --path apps/figcraft-cli --locked`) is a developer path only.
+<!-- os:end -->
+<!-- os:linux -->
+**Linux.** The `.deb`, `.rpm` and tarball ship `figcraft-cli` beside `figcraft`, and the AppImage
+bundles it (`packaging/linux/package.sh`, `docs/mcp.md`). Find it, in this order:
+
+1. **Installed package**: `command -v figcraft-cli` (`/usr/bin/figcraft-cli` from the `.deb` or
+   `.rpm`). A different version from the pin means the build has drifted; re-read the pin first.
+2. **AppImage**: `/path/to/FigCraft.AppImage cli <args>` runs the bundled `figcraft-cli`.
+3. **Flatpak**: `flatpak run --command=figcraft-cli ai.storyteller.figcraft --version`
+   (`packaging/linux/flatpak-bundle.sh`).
+4. **From the release**: the tarball for your CPU, user-local, no `sudo`:
+
+```sh
+V=0.21.0; ARCH=$(uname -m)   # x86_64 or aarch64
+A="figcraft-$V-linux-$ARCH.tar.gz"
+REL="https://github.com/storytold/figcraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/figcraft-cli" && cd "$HOME/Downloads/figcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(sha256sum "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && tar -xzf "$A" -C "$V"
+CLI=$(find "$PWD/$V" -name figcraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+```
+
+The recipes below write `figcraft-cli`. From the tarball, run
+`export PATH="$(dirname "$CLI"):$PATH"` first.
+
+For an MCP client, give the full path of `figcraft-cli` as the command and the agent folder as both
+roots. The default folder is `~/Documents/ArtCraft/Agents/FigCraft`. With the AppImage, the command
+is the AppImage, and `cli` and `mcp` are the first two arguments.
+<!-- os:end -->
+<!-- os:windows -->
+The MSI and the portable zip both put `figcraft-cli.exe` beside `figcraft.exe`
+(`packaging/windows/figcraft.wxs`, `packaging/windows/package.ps1`). The MSI does not add it to
+`PATH`. Find it, in this order:
+
+1. **Installed for one account** (the default): `$env:LOCALAPPDATA\Programs\ArtCraft\FigCraft\figcraft-cli.exe`
+2. **Installed for everyone**: `$env:ProgramFiles\ArtCraft\FigCraft\figcraft-cli.exe`
+3. **On `PATH`**: `Get-Command figcraft-cli -ErrorAction SilentlyContinue`. A different version means
+   the CLI and app have drifted; re-read the version pin at the top of this skill before trusting ids.
+4. **From the release**: the x64 portable zip (Windows PowerShell 5.1, no administrator rights):
+
+```powershell
+$v = '0.21.0'; $a = "figcraft-$v-windows-x64-portable.zip"
+$rel = "https://github.com/storytold/figcraft/releases/download/v$v"
+$dir = "$HOME\Downloads\figcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
+$ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
+Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
+Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
+$want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
+if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
+$cli = (Get-ChildItem "$dir\$v" -Recurse -Filter figcraft-cli.exe | Select-Object -First 1).FullName
+& $cli --version
+```
+
+The portable zip carries a `portable` file, so this copy keeps its settings in `config\` beside the
+exes (`apps/figcraft-cli/src/live.rs`). Its `mcp` reads the agents switch from there, not from the
+installed app. To drive an installed app's window, use the installed `figcraft-cli.exe`.
+
+The recipes below write `figcraft-cli`. Set `$cli` to the path you found and call `& $cli`, or run
+`Set-Alias figcraft-cli $cli` once so they work as written. Save script files as UTF-8 without a BOM
+(`[IO.File]::WriteAllText`); `-Encoding utf8` in 5.1 adds a BOM and `run` rejects it.
+
+For an MCP client, give the full path of `figcraft-cli.exe` as the command and the agent folder as
+both roots. The default folder is `Documents\ArtCraft\Agents\FigCraft`; this prints its path:
+`Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'ArtCraft\Agents\FigCraft'`.
+<!-- os:end -->
+
+Building from source (`cargo install --path apps/figcraft-cli --locked`) is a developer path only.
 
 **CLI surface** (`apps/figcraft-cli/src/args.rs`, `docs/cli.md`):
 
-```sh
+```
 figcraft-cli info app.figcraft [--json]                 # + missingFonts per file
 figcraft-cli diff a.figcraft b.figcraft [--json]        # round-trip check; exit 1 on a count change
 figcraft-cli export app.figcraft -o exports/ --scale 2  # one file per top-level frame
@@ -439,6 +574,14 @@ default. `docs/ui-parity.md` tracks the documented rows and drift. Board binding
 (in design files Q selects matching variants), B shapes, X connector, M marker, U highlighter,
 E eraser, W washi tape, `` ` `` code block, hold Y for the stamp/emote wheel, Cmd/Ctrl+Enter
 mind-map child, Shift+Cmd/Ctrl+Enter sibling/next sticky.
+<!-- os:windows -->
+On Windows, read `Cmd` as `Ctrl` and `Option` as `Alt`. Some commands have their own Windows keys
+(`crates/engine/src/keymap.rs`), so the catalog read on this machine is the list to trust.
+<!-- os:end -->
+<!-- os:linux -->
+On Linux, read `Cmd` as `Ctrl` and `Option` as `Alt`. Some commands have their own keys there
+(`crates/engine/src/keymap.rs`), so the catalog read on this machine is the list to trust.
+<!-- os:end -->
 
 ## Working with an AI agent
 
@@ -505,8 +648,14 @@ What an agent can legitimately do:
   names include `Position`, `Scale`, `Rotation`, `Width`, `Height`, `Opacity`, `Corner radius`,
   `Font size`, `Line height`, `Letter spacing`, `Fill`, `Gradient start/end/width`,
   `Stop N position/color`, `Stroke`, `Stroke weight`, `Shadow X/Y/blur/color`, `Layer blur`.
-- **Inspect and repair native files** (cautiously). A `.figcraft` is a zip: `unzip -p f.figcraft
-  document.json` reads the model, `images/<sha256>` holds raw image/video/audio bytes,
+- **Inspect and repair native files** (cautiously).
+<!-- os:macos linux -->
+  Read the model with `unzip -p f.figcraft document.json`.
+<!-- os:end -->
+<!-- os:windows -->
+  Extract the model into the current folder with `tar -xf f.figcraft document.json`.
+<!-- os:end -->
+  A `.figcraft` is a zip: `document.json` is the model, `images/<sha256>` holds raw image/video/audio bytes,
   `versions/index.json` / `branches/index.json` hold history. Reading is lenient but a newer version
   is refused, and the compact encoding may use `mirror`/`vectorRef` records. Prefer repairing
   through commands.
@@ -557,6 +706,7 @@ What an agent must **not** do:
 
 FigCraft is alpha; treat every automated run as untrusted until checked.
 
+<!-- os:macos -->
 1. **Match the build to this skill.** Run
    `"/Applications/FigCraft.app/Contents/MacOS/figcraft-cli" --version`; it must print
    `figcraft-cli 0.21.0` (the app binary's `--version` adds its commit id). A `PATH` install may
@@ -564,6 +714,24 @@ FigCraft is alpha; treat every automated run as untrusted until checked.
    catalog (`figcraft-cli commands --json | jq length`), the `figcraft-cli mcp` tool list and the
    control-method set before trusting the counts here (809 commands, 27 tools, 19 methods), and take
    ids from the catalog instead of this page.
+<!-- os:end -->
+<!-- os:linux -->
+1. **Match the build to this skill.** Run
+   `figcraft-cli --version`; it must print `figcraft-cli 0.21.0` (the app binary's `--version` adds
+   its commit id). A `PATH` install may differ (`command -v figcraft-cli`). On a mismatch the installed
+   build wins: re-read the live catalog (`figcraft-cli commands --json | jq length`), the
+   `figcraft-cli mcp` tool list and the control-method set before trusting the counts here (809
+   commands, 27 tools, 19 methods), and take ids from the catalog instead of this page.
+<!-- os:end -->
+<!-- os:windows -->
+1. **Match the build to this skill.** Run
+   `& "$env:LOCALAPPDATA\Programs\ArtCraft\FigCraft\figcraft-cli.exe" --version` (or the path from
+   Getting the CLI); it must print `figcraft-cli 0.21.0` (the app binary's `--version` adds its commit
+   id). A `PATH` install may differ (`Get-Command figcraft-cli`). On a mismatch the installed build
+   wins: re-read the live catalog (`(figcraft-cli commands --json | ConvertFrom-Json).Count`), the
+   `figcraft-cli mcp` tool list and the control-method set before trusting the counts here (809
+   commands, 27 tools, 19 methods), and take ids from the catalog instead of this page.
+<!-- os:end -->
 2. **Throwaway round trip per session.** From a template or a copy: create → edit → `save_file`/
    `--out` to `.figcraft` → reopen → export PNG/PDF. Run `figcraft-cli diff before.figcraft
    after.figcraft`; equal counts do not prove identical content, but a changed count names what a

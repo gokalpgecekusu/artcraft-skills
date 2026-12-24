@@ -65,8 +65,14 @@ Counts are the registry for the build in front of you; a later release may add i
 
 ## Default shortcuts (65 registry commands)
 
+<!-- os:macos -->
 macOS displays these with ⌘ and the Apple modifier order; the registry spelling is `Ctrl+…`
-(`src/platform.rs`). Every one is rebindable in the in-app shortcut editor (`F1`).
+(`src/platform.rs`).
+<!-- os:end -->
+<!-- os:windows linux -->
+Windows and Linux show these as written; the registry spelling is `Ctrl+…` (`src/platform.rs`).
+<!-- os:end -->
+Every one is rebindable in the in-app shortcut editor (`F1`).
 
 | Keys | Command | Keys | Command |
 |---|---|---|---|
