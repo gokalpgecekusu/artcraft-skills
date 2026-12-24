@@ -1,0 +1,17 @@
+{
+  "name": "artcraft-skills",
+  "version": "4.0.1",
+  "private": true,
+  "description": "20 app skills plus the artcraft router for the open-source ArtCraft creative suite.",
+  "license": "MIT",
+  "author": "gokalpgecekusu",
+  "homepage": "https://github.com/gokalpgecekusu/artcraft-skills#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gokalpgecekusu/artcraft-skills.git"
+  },
+  "keywords": ["pi-package", "agent-skills", "artcraft"],
+  "pi": {
+    "skills": ["./*/SKILL.md"]
+  }
+}

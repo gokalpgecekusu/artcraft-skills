@@ -23,6 +23,7 @@ ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 20
 - OpenCode: `bash install.sh --opencode` → `~/.config/opencode/skills/`
 - Codex, ChatGPT desktop, ZCode, Devin, CommandCode, Gemini CLI: `bash install.sh` → `~/.agents/skills/`
 - Gemini CLI only: `bash install.sh --gemini` → `~/.gemini/skills/`
+- Pi: `pi install git:github.com/gokalpgecekusu/artcraft-skills` (Pi also reads `~/.agents/skills/`)
 - Google Antigravity: `bash install.sh --antigravity` → `~/.gemini/config/skills/`
 - Release packages: `artcraft-skills-v4.0.1-macos.zip`, `artcraft-skills-v4.0.1-windows.zip` and `artcraft-skills-v4.0.1-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 21 skills; each package has only its own system's steps.
 - Windows: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`

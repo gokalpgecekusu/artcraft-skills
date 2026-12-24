@@ -37,6 +37,9 @@ bash install.sh --gemini     # Gemini CLI → ~/.gemini/skills/
 bash install.sh --antigravity  # Google Antigravity → ~/.gemini/config/skills/
 ```
 
+Pi: run `pi install git:github.com/gokalpgecekusu/artcraft-skills`. Skip it if the skills are
+already in `~/.agents/skills/`, because Pi reads that folder too.
+
 Windows PowerShell: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
 (default `%USERPROFILE%\.agents\skills`, `-Force` overwrites existing installs).
 

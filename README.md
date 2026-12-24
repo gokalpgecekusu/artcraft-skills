@@ -12,7 +12,7 @@
   <img src="assets/app-logos-marquee.svg" alt="The twenty apps scrolling past: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, Craft Anything, AniCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, MaterialCraft, NoteCraft, SolidCraft, TextureCraft and MailCraft" width="100%">
 </p>
 
-Each app skill teaches an AI coding agent — Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, ChatGPT desktop, Devin, CommandCode, ZCode or Google Antigravity — how to drive one app through its **headless CLI, MCP server or local control channel**, what that app can really do, and what it still cannot. The `artcraft` router picks the right app skill when the app isn't named. No blind GUI automation, no guessed flags, no invented commands.
+Each app skill teaches an AI coding agent — Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, ChatGPT desktop, Devin, CommandCode, ZCode, Pi or Google Antigravity — how to drive one app through its **headless CLI, MCP server or local control channel**, what that app can really do, and what it still cannot. The `artcraft` router picks the right app skill when the app isn't named. No blind GUI automation, no guessed flags, no invented commands.
 
 ArtCraft is the open-source, clean-room creative suite from the [`storytold`](https://github.com/storytold) organization — thirteen pure-Rust apps covering image editing, photo raw development, vector illustration, interface design, page layout, word processing, presentations, spreadsheets, PDF work, motion graphics, video editing, audio and 2D CAD, AniCraft (2D vector animation studio) and Craft Anything (ArtCraft's own "see how software works, rebuild it with AI" workbench) — all installable via the [ArtCraft Launcher](https://github.com/storytold/craft-launcher). Five more ship in the same launcher: TextureCraft (3D texture painting) and MaterialCraft (node-based procedural materials and PBR map export) from storytold, SolidCraft (Tangency Labs' parametric 3D CAD), and the community apps MailCraft (UCS Care Group's mail, calendar and contacts app) and NoteCraft (AlienTech's notes and canvas pages).
 
@@ -30,7 +30,7 @@ Current release: **v4.0.1** (2026-12-24). Each app skill is pinned to the app re
 Read https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md and follow it to install the ArtCraft skills for the agent you are running as.
 ```
 
-It installs all 21 skills in the right folder and checks them. [`AGENTS.md`](AGENTS.md) also shows your agent how to get the app CLIs and connect over MCP. It works with Codex, Claude Code, Cursor, Gemini CLI, OpenCode and any agent that reads `SKILL.md`. To install by hand, see [Install](#install).
+It installs all 21 skills in the right folder and checks them. [`AGENTS.md`](AGENTS.md) also shows your agent how to get the app CLIs and connect over MCP. It works with Codex, Claude Code, Cursor, Gemini CLI, OpenCode, Pi and any agent that reads `SKILL.md`. To install by hand, see [Install](#install).
 
 ## Quickstart
 
@@ -124,7 +124,7 @@ Each skill also documents how to find or install that app's CLI — every app pu
 
 > **Setting up with your coding agent?** Use the [AGENTS.md handoff](#let-your-agent-set-it-up) — it is the single source of truth for agent setup, including the CLI download and MCP gateway. The instructions below are the manual route for humans.
 
-**Works with:** any agent that implements the [agentskills.io](https://agentskills.io) `SKILL.md` standard — Claude Code, OpenAI Codex & ChatGPT desktop, OpenCode, Devin, CommandCode, ZCode, Gemini CLI, Google Antigravity, Cursor and more.
+**Works with:** any agent that implements the [agentskills.io](https://agentskills.io) `SKILL.md` standard — Claude Code, OpenAI Codex & ChatGPT desktop, OpenCode, Devin, CommandCode, ZCode, Pi, Gemini CLI, Google Antigravity, Cursor and more.
 
 | Agent | Install | Skill directory it scans |
 |---|---|---|
@@ -132,6 +132,7 @@ Each skill also documents how to find or install that app's CLI — every app pu
 | ZCode | `bash install.sh` | `~/.agents/skills/` (also `~/.zcode/skills/`) |
 | Devin | `bash install.sh` | `~/.agents/skills/` |
 | CommandCode | `bash install.sh` | `~/.agents/skills/` (also `~/.commandcode/skills/`) |
+| Pi | `pi install git:github.com/gokalpgecekusu/artcraft-skills` | Pi keeps its own copy (also scans `~/.agents/skills/`) |
 | Claude Code | `bash install.sh --claude` | `~/.claude/skills/` |
 | OpenCode | `bash install.sh --opencode` | `~/.config/opencode/skills/` |
 | Gemini CLI | `bash install.sh --gemini` | `~/.gemini/skills/` (also `~/.agents/skills/`) |
@@ -145,7 +146,7 @@ Download the package for your system from the [latest release](https://github.co
 
 | Agent | Folder |
 |---|---|
-| Codex, ChatGPT desktop, Devin, CommandCode, ZCode | `~/.agents/skills` |
+| Codex, ChatGPT desktop, Devin, CommandCode, ZCode, Pi | `~/.agents/skills` |
 | Claude Code | `~/.claude/skills` |
 | OpenCode | `~/.config/opencode/skills` |
 | Gemini CLI | `~/.gemini/skills` or `~/.agents/skills` |
@@ -205,6 +206,16 @@ bash install.sh            # default target: ~/.agents/skills/
 `~/.agents/skills/` is the shared directory that OpenAI Codex, ChatGPT desktop, ZCode, Devin, CommandCode and Gemini CLI all scan natively (ZCode also reads `~/.zcode/skills/`; CommandCode also reads `~/.commandcode/skills/`; Gemini CLI treats `~/.agents/skills/` as an alias for `~/.gemini/skills/` and prefers the alias within that tier). Every skill ships an `agents/openai.yaml` sidecar so the Codex/ChatGPT UI shows the proper display name and description. CommandCode users can alternatively install natively with `cmd skills add gokalpgecekusu/artcraft-skills --global`.
 
 Invoke a skill explicitly with `$photocraft` (or `$wordcraft`, …), or let implicit triggering fire when you mention an app or an extension like `.psd`, `.pptx`, `.xlsx`, `.docx` or `.dxf`. If a freshly installed skill doesn't show up, restart your agent.
+
+### Pi
+
+```sh
+pi install git:github.com/gokalpgecekusu/artcraft-skills
+```
+
+This installs all 21 skills as one [Pi package](https://pi.dev/docs/latest/packages). Run `pi update --extensions` to get newer versions. Restart Pi, then mention an app or force a skill with `/skill:photocraft`.
+
+Pi also reads `~/.agents/skills/`. If you already ran `bash install.sh`, Pi has the skills and you can skip this step.
 
 ### Claude Code
 
@@ -333,7 +344,7 @@ Gemini CLI already reads `~/.agents/skills/`, so the default install works; `bas
 
 ### Which agents do these skills work with?
 
-Any agent that reads skill folders, because the format is the portable `SKILL.md` standard: Codex, ChatGPT desktop, Claude Code, Gemini CLI, Antigravity, OpenCode, Cursor, Devin, CommandCode, ZCode and others. The skill bodies are Markdown and shell; only the install paths differ per agent.
+Any agent that reads skill folders, because the format is the portable `SKILL.md` standard: Codex, ChatGPT desktop, Claude Code, Gemini CLI, Antigravity, OpenCode, Cursor, Devin, CommandCode, ZCode, Pi and others. The skill bodies are Markdown and shell; only the install paths differ per agent.
 
 ### What happens if a skill and my installed app version disagree?
 
