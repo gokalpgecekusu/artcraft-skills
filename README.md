@@ -60,15 +60,13 @@ These skills exist because every ArtCraft app exposes a real automation surface.
 - **Unified gateway** — ArtCraft Launcher 0.20+ ships `craft-ai-mcp --stdio`, one stdio MCP gateway exposing every installed app that has a `-cli` binary (with the launcher's `AI-MCP` flag and **Settings → AI agents** enabled). It can register a single `ArtCraft` MCP server entry in Claude Desktop, Claude Code, Cursor and LM Studio.
 - **Live control channel** — when the app is open, a loopback JSON-lines channel (with per-app token or key auth) drives the visible window when you need UI state, dialogs or a screenshot. [AGENTS.md](AGENTS.md) lists the auth rules and Windows notes for every app.
 
-Register one app's MCP server directly — GridCraft and NoteCraft shown:
-
-```sh
-claude mcp add gridcraft -- gridcraft-cli mcp
-```
+You can also register one app at a time in your agent's MCP settings. Many agents take this JSON, shown for GridCraft and NoteCraft:
 
 ```json
-{"mcpServers":{"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}
+{"mcpServers":{"gridcraft":{"command":"gridcraft-cli","args":["mcp"]},"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}
 ```
+
+Some agents use their own command or file format. The server command is `<app>-cli mcp`, plus any options the skill lists.
 
 Or use the CLI from a shell:
 
@@ -139,28 +137,39 @@ Each skill also documents how to find or install that app's CLI — every app pu
 
 ### Install from a release package
 
-Download the package for your system from the [latest release](https://github.com/gokalpgecekusu/artcraft-skills/releases/latest), then unpack it into your agent's skill directory from the table above. This example installs for Claude Code.
+Download the package for your system from the [latest release](https://github.com/gokalpgecekusu/artcraft-skills/releases/latest), then unpack it into the folder your agent reads:
+
+| Agent | Folder |
+|---|---|
+| Codex, ChatGPT desktop, Devin, CommandCode, ZCode | `~/.agents/skills` |
+| Claude Code | `~/.claude/skills` |
+| OpenCode | `~/.config/opencode/skills` |
+| Gemini CLI | `~/.gemini/skills` or `~/.agents/skills` |
+| Google Antigravity | `~/.gemini/config/skills` |
 
 macOS:
 
 ```sh
-mkdir -p ~/.claude/skills && unzip -o ~/Downloads/artcraft-skills-v4.0.1-macos.zip -d ~/.claude/skills
+DEST=~/.agents/skills   # change this to your agent's folder
+mkdir -p "$DEST" && unzip -o ~/Downloads/artcraft-skills-v4.0.1-macos.zip -d "$DEST"
 ```
 
 Linux:
 
 ```sh
-mkdir -p ~/.claude/skills && unzip -o ~/Downloads/artcraft-skills-v4.0.1-linux.zip -d ~/.claude/skills
+DEST=~/.agents/skills   # change this to your agent's folder
+mkdir -p "$DEST" && unzip -o ~/Downloads/artcraft-skills-v4.0.1-linux.zip -d "$DEST"
 ```
 
 Windows (PowerShell):
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-& "$env:SystemRoot\System32\tar.exe" -xf "$HOME\Downloads\artcraft-skills-v4.0.1-windows.zip" -C "$HOME\.claude\skills"
+$dest = "$HOME\.agents\skills"   # change this to your agent's folder
+New-Item -ItemType Directory -Force $dest | Out-Null
+& "$env:SystemRoot\System32\tar.exe" -xf "$HOME\Downloads\artcraft-skills-v4.0.1-windows.zip" -C $dest
 ```
 
-Unpacking overwrites skills with the same names.
+Each package also includes [`AGENTS.md`](AGENTS.md), so your agent can finish the setup. Unpacking overwrites skills with the same names.
 
 ### Install with the skills CLI
 
@@ -172,7 +181,7 @@ npx skills add gokalpgecekusu/artcraft-skills --skill photocraft           # one
 npx skills add gokalpgecekusu/artcraft-skills --all                        # all skills, every detected agent
 ```
 
-`npx skills add` is the [skills.sh](https://skills.sh) CLI; it detects your agent or prompts for one (add `-a claude-code -g` to target Claude Code globally). The installers and per-agent commands below copy the same 21 skill folders (20 app skills plus the `artcraft` router) into the directory each agent reads.
+`npx skills add` is the [skills.sh](https://skills.sh) CLI; it detects your agent or prompts for one (add `-a <agent> -g` to install for one agent globally). The installers and per-agent commands below copy the same 21 skill folders (20 app skills plus the `artcraft` router) into the directory each agent reads.
 
 ### Manual install
 
@@ -217,7 +226,7 @@ bash install.sh --opencode   # copies all 21 skills into ~/.config/opencode/skil
 ln -s "$PWD/photocraft" .opencode/skills/photocraft   # repeat for each skill
 ```
 
-As with Claude Code, symlinks mean `git pull` keeps the installed skills current.
+Symlinks mean `git pull` keeps the installed skills current.
 
 ### Gemini CLI
 
@@ -287,7 +296,7 @@ Twenty — every app in the ArtCraft Launcher: PhotoCraft (image editing, PSD), 
 
 1. Install the skills: `npx skills add gokalpgecekusu/artcraft-skills` (or let your agent follow [`AGENTS.md`](AGENTS.md)). The `artcraft` router comes with them and picks the right app skill from a request.
 2. Install the ArtCraft app(s) you need and their headless CLI binaries — the launcher installs the GUI app only; each skill has a "Getting the CLI" section with the exact asset and checksum.
-3. Register the app's MCP server, for example `claude mcp add gridcraft -- gridcraft-cli mcp`, or call the CLI directly. Check the app's `SKILL.md` for required roots or flags.
+3. Register the app's MCP server in your agent's MCP settings, for example with the command `gridcraft-cli mcp`, or call the CLI directly. Check the app's `SKILL.md` for required roots or flags.
 4. Ask your agent in natural language, mentioning the app or file format: "clean up this DXF", "fix the styles in this DOCX", "export this PSD as PNG".
 
 ### Does ArtCraft have MCP servers?
@@ -318,9 +327,9 @@ Run `bash install.sh` with no flags. The default target is `~/.agents/skills/`, 
 
 Gemini CLI already reads `~/.agents/skills/`, so the default install works; `bash install.sh --gemini` scopes them to `~/.gemini/skills/` instead. Antigravity uses `bash install.sh --antigravity`, which targets `~/.gemini/config/skills/`.
 
-### Do these skills work with agents other than Claude Code?
+### Which agents do these skills work with?
 
-Yes. The format is the portable `SKILL.md` standard, so anything that reads skill folders works — Codex, ChatGPT desktop, Gemini CLI, Antigravity, OpenCode, Cursor, Devin, CommandCode, ZCode and others. The skill bodies are Markdown and shell; only the install paths differ per agent.
+Any agent that reads skill folders, because the format is the portable `SKILL.md` standard: Codex, ChatGPT desktop, Claude Code, Gemini CLI, Antigravity, OpenCode, Cursor, Devin, CommandCode, ZCode and others. The skill bodies are Markdown and shell; only the install paths differ per agent.
 
 ### What happens if a skill and my installed app version disagree?
 

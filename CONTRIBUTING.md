@@ -67,7 +67,7 @@ Windows, in PowerShell:
 .\install.ps1 -Force
 ```
 
-Both commands install to `.agents/skills` in your home folder and replace the copies already there. Add `--claude` or `-Claude` for Claude Code. [AGENTS.md](AGENTS.md#install-pick-your-target) lists the other agents.
+Both commands install to `.agents/skills` in your home folder and replace the copies already there. [AGENTS.md](AGENTS.md#install-pick-your-target) lists the option for each agent.
 
 ## License
 

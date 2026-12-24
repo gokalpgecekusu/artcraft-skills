@@ -36,7 +36,7 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - Unified MCP gateway: ArtCraft Launcher 0.20+ ships `craft-ai-mcp --stdio`, which exposes every installed app with a `-cli` binary and can register one `ArtCraft` MCP server entry in Claude Desktop, Claude Code, Cursor and LM Studio.
 - Live control channel: a loopback JSON-lines channel with per-app token/key authentication drives an open window for UI state, dialogs and screenshots. Per-app auth rules are in AGENTS.md.
 - CLI downloads: the launcher installs the GUI app only; every app's headless CLI is a separate GitHub release asset, and on macOS 14 apps also ship a copy inside the app bundle. On Windows, every app's MSI and portable zip include `<app>-cli.exe`. On Linux, the `.deb` and the tarball include `<app>-cli`. Exact assets, checksums and PATH steps are in AGENTS.md and each `SKILL.md`.
-- Example registration: `claude mcp add gridcraft -- gridcraft-cli mcp`; example MCP client config: `{"mcpServers":{"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}`.
+- Example MCP client config: `{"mcpServers":{"gridcraft":{"command":"gridcraft-cli","args":["mcp"]},"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}`. The server command is `<app>-cli mcp`, plus any options the skill lists.
 
 ## Skills
 
