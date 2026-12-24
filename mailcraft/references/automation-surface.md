@@ -21,7 +21,8 @@ Resources: `mailcraft://mailbox` (accounts, folder counts, contacts, events, tas
 resource templates.
 
 Start it with `mailcraft-cli mcp --file <mailbox>`, `--sample`, or `--connect <host:port>` to bridge
-to a running window. **`--file` takes the mailbox lock the window takes (`<mailbox>.lock`)**: a file
+to a running window. An encrypted `--file` mailbox also needs `--recovery-key-file FILE` (never `-`
+here), which the owner handles (see `SKILL.md`). **`--file` takes the mailbox lock the window takes (`<mailbox>.lock`)**: a file
 already open in MailCraft or another MCP server is refused; several clients share one window through
 `--control` + `mcp --connect` (`crates/engine/src/mailbox_lock.rs`, `docs/mcp.md`). `--files DIR` is
 the only way an agent may name files; `--allow send,delete,accounts,mailbox,settings,input` grants a
@@ -51,12 +52,12 @@ nothing of what it opens to.
 | `list_events` | `from?`, `to?`, `calendars?` | yes | Calendar between two days (inclusive), recurring events expanded; `calendars` names ids (shown or hidden), default the shown calendars. Each event reports its calendar, `uid` (untrusted text), private/cancelled marks and the owner's answer. |
 | `list_contacts` | `query?`, `account?` | yes | People of every account, or one, filtered by name/company/address. No folder argument. |
 | `list_tasks` | `filter?`, `account?` | yes | To-dos: `active`, `today`, `overdue`, `completed`, `all`. |
-| `status` | — | yes | Whether the mailbox is open; while it opens, every other tool answers "the mailbox is still opening". |
-| `parity` | — | yes | Command coverage of the feature catalogue (267/323 in scope). |
-| `screenshot` | — | yes | The whole window as PNG, **returned as base64 `data`**, nothing written (desktop only). Refused while something an Encrypted message opened to is on screen (reading pane, list row or quoted reply). |
+| `status` | — | yes | Whether the mailbox is open; while it opens, every other tool answers "the mailbox is still opening". `stage` `problem` means the window waits for its owner, for example for a recovery key. |
+| `parity` | — | yes | Command coverage of the feature catalogue (268/324 in scope). |
+| `screenshot` | — | yes | The whole window as PNG, **returned as base64 `data`**, nothing written (desktop only). Refused while something an Encrypted message opened to is on screen (reading pane, list row or quoted reply); a shown recovery key is captured as dots. |
 | `click` | `x`/`y` or `kind`+`id`, `count?`, `shift?`, `cmd?` | no | Real pointer input; `kind` is `message\|folder\|event\|contact\|task` from `ui_inspect`. Needs `--allow input`. |
 | `key` | `key`, `shift?`, `alt?`, `cmd?` | no | A key press (desktop only). Needs `--allow input`. |
-| `ui_inspect` | — | yes | Module, tab, dialog, selection, visible items with their rectangles, windows, `beingWritten`, and whether an Encrypted message is on screen. |
+| `ui_inspect` | — | yes | Module, tab, dialog, selection, visible items with their rectangles, windows, `beingWritten`, whether an Encrypted message is on screen, and `mailboxEncryption` (the page open, never what is on it). |
 
 ## CLI (`mailcraft-cli`)
 
@@ -65,9 +66,9 @@ nothing of what it opens to.
 `info` · `folders` · `list` · `show` · `import` · `import-pst` · `export` · `convert` · `run` ·
 `sync` · `detect` · `commands` · `parity` · `mcp`
 
-**18 long flags**: `--folder`, `--query`, `--limit`, `--id`, `--under`, `--dry-run`,
+**19 long flags**: `--folder`, `--query`, `--limit`, `--id`, `--under`, `--dry-run`,
 `--file`, `--sample`, `--cmd`, `--save`, `--print`, `--account`, `--connect`, `--files`, `--allow`,
-`--json`, `--markdown`, `--offline` — plus `--help` and `--version`.
+`--json`, `--markdown`, `--offline`, `--recovery-key-file` — plus `--help` and `--version`.
 
 Notable behaviour:
 
@@ -92,6 +93,8 @@ Notable behaviour:
   domain it doesn't know it walks MX → SRV → autoconfig document → Mozilla's ISP list, sending only
   the domain (`crates/net/src/discover.rs`).
 - `run` stops at the first failing command, then saves with `--save`; `--print` echoes results.
+- `--recovery-key-file FILE|-` opens an encrypted mailbox with any command that opens one; `mcp`
+  refuses `-`. Failures exit 1. `export`, `convert` and `--save` to another file write plaintext.
 - `commands --json` gives each id's `label`, `location`, `shortcut`, `params`, `agent`
   (`safe`/`owner`/`never`) and `needs` — the live authority on what an agent may run.
 - `mcp` starts the server on stdio; `--file` holds the mailbox lock; `--connect` bridges to
@@ -121,12 +124,12 @@ and `apps/mailcraft/src/control_server.rs`.
 | Method | Params | Notes |
 |---|---|---|
 | `engine.execute` (alias `command`) | `command`, `params?` | Any command id, engine or `ui.*`. **A command that would turn Encrypt off is refused here** (`refused_from_outside`, `crates/ui-egui/src/encryption.rs`). |
-| `engine.commands` | — | Every command with `agent` class and `needs`: the 436 engine ids plus the 115 `ui.*` ids. |
+| `engine.commands` | — | Every command with `agent` class and `needs`: the 442 engine ids plus the 124 `ui.*` ids. |
 | `mailbox.inspect` | — | `file.info` answer. |
 | `ui.inspect` | — | View, selection, dialog, windows, items with rects, `beingWritten`, `saving`, `perf`. |
 | `ui.fonts` | — | The font families installed on this computer; read-only. |
 | `app.status` | — | `{"mailbox":"open"\|"opening", …}`; the only method answered while a mailbox opens. |
-| `ui.parity` | — | Feature-catalogue parity (267/323). |
+| `ui.parity` | — | Feature-catalogue parity (268/324). |
 | `ui.alerts` | `limit?` | The desktop alerts the window asked the system to show (read-only). |
 | `ui.click` | `x`,`y` or `kind`+`id`; `button?`, `count?`, `shift?`, `cmd?`, `alt?` | Real pointer input. |
 | `ui.move` | `x`, `y` | Pointer move. |
@@ -150,10 +153,10 @@ owner's own script unless the app was started with `--control-agents-only` /
 (`touch_control`, `crates/ui-egui/src/decrypting.rs`), so no choice it caused — opening an encrypted
 message, choosing a key, sending unencrypted — is taken for the owner's.
 
-## Window commands (`ui.*`, 115 ids)
+## Window commands (`ui.*`, 124 ids)
 
 Grouped by the location each declares in `UI_COMMANDS` (`crates/ui-egui/src/lib.rs`); the labels and
-params are in the same array, and the groups add up to 115.
+params are in the same array, and the groups add up to 124.
 
 - **File › Signatures (2):** `ui.signatureFile`, `ui.chooseSignatureFile`.
 - **Ribbon (3):** `ui.tab`, `ui.backstage`, `ui.collapseRibbon`.
@@ -161,20 +164,21 @@ params are in the same array, and the groups add up to 115.
 - **Format Text › Paragraph (1):** `ui.showFormattingMarks`.
 - **Window (7):** `ui.dialog`, `ui.closeDialog`, `ui.openWindow`, `ui.closeWindow`,
   `ui.moveWindowMessage`, `ui.saveWindowMessage`, `ui.eventWindow`.
-- **File › Options (27):** `ui.spelling`, `ui.dictionary.add`, `ui.dictionary.remove`,
+- **File › Options (29):** `ui.lightCompose`, `ui.privateTitles`, `ui.spelling`, `ui.dictionary.add`, `ui.dictionary.remove`,
   `ui.dictionary.list`, `ui.theme`, `ui.highContrast`, `ui.animations`, `ui.accent`,
   `ui.darkStyle`, `ui.startView`, `ui.lightMessages`, `ui.repliesInWindow`, `ui.swipeAction`,
   `ui.language`, `ui.interfaceSize`, `ui.connectFavorites`, `ui.copyAdminConsentLink`,
   `ui.microsoftClientId`, `ui.googleClientId`, `ui.rememberSignIn`, `ui.desktopAlerts`,
   `ui.alwaysDownloadPictures`, `ui.downloadPicturesAutomatically`, `ui.downloadPicturesFromContacts`,
   `ui.keepPictures`, `ui.senderImages`, `ui.clearPictureCache`.
-- **Message (11):** `ui.dictionary.ignore`, `ui.showBcc`, `ui.showCc`, `ui.attachmentPictures`,
+- **Message (12):** `ui.downloadPicturesUnencrypted`, `ui.dictionary.ignore`, `ui.showBcc`, `ui.showCc`, `ui.attachmentPictures`,
   `ui.unsubscribeMany`, `ui.unsubscribe`, `ui.downloadPictures`, `ui.retryPictures`,
   `ui.copySelection`, `ui.selectAllInMessage`, `ui.copyLinkAddress`.
   **Message › Attachments (1):** `ui.previewAttachment`. **Attachments › Message (1):**
   `ui.showAttachmentMessage`. **Message › Include (2):** `ui.attach`, `ui.openDraftAttachment`.
 - **Search (3):** `ui.focusSearch`, `ui.advancedSearch`, `ui.moreResultsOnServer`.
-- **File › Info (19):** `ui.removeAllData`, `ui.openDataFolder`, `ui.confirmServers`,
+- **File › Info (23):** `ui.encryptMailbox`, `ui.decryptMailbox`, `ui.encryptionLeftovers`,
+  `ui.showRecoveryKey`, `ui.removeAllData`, `ui.openDataFolder`, `ui.confirmServers`,
   `ui.replaceStoredMailbox`, `ui.downloadStoredMailbox`, `ui.graphSwitch`, `ui.switchToGraph`,
   `ui.allowSync`, `ui.allowTasks`, `ui.allowRules`, `ui.keepOffline`, `ui.connectMicrosoft`,
   `ui.automaticRepliesSignIn`, `ui.allowAutomaticReplies`, `ui.checkCalendar`, `ui.approvalHelp`,
@@ -184,7 +188,8 @@ params are in the same array, and the groups add up to 115.
 - **File › Info and File › Open & Export (1):** `ui.allowSharedCalendars`.
 - **Folder › Favorites (1):** `ui.favorites`. **Folder (1):** `ui.toggleFolder`.
 - **Reminders (2):** `ui.dismissReminder`, `ui.snoozeReminders`.
-- **File › Options › General (1):** `ui.closeToTray`.
+- **File › Options › General (2):** `ui.closeToTray`, `ui.dockBadge`.
+- **The line after a Microsoft work or school account is removed (1):** `ui.endMicrosoftSessions`.
 - **File › Options › Security (6):** `ui.importPrivateKey`, `ui.removePrivateKey`,
   `ui.refreshOwnKeys`, `ui.importPublicKey`, `ui.verifyKey`, `ui.markKeyVerified`.
 - **File › Open & Export (2):** `ui.open`, `ui.import`.
@@ -201,9 +206,9 @@ params are in the same array, and the groups add up to 115.
 
 Six grantable classes — `send`, `delete`, `accounts`, `mailbox`, `settings`, `input` — and three
 outcomes: `safe`, `owner` (a class the owner grants; window-only `leave` questions also report as
-`owner` and are never granted by `--allow`), `never`. The arrays name 337 `safe`, 15 `send`, 14
-`delete`, 41 `accounts`, 4 `mailbox`, 53 `settings` and 88 `never` entries (some are window ids);
-live `commands --json` folds them into **294 safe / 84 owner / 58 never** engine commands.
+`owner` and are never granted by `--allow`), `never`. The arrays name 344 `safe`, 15 `send`, 14
+`delete`, 41 `accounts`, 4 `mailbox`, 55 `settings` and 94 `never` entries (some are window ids);
+live `commands --json` folds them into **300 safe / 84 owner / 58 never** engine commands.
 
 Classes of the ids in *Engine commands in detail*:
 
@@ -211,13 +216,16 @@ Classes of the ids in *Engine commands in detail*:
   `compose.sign`, `compose.encrypt`, `compose.removeRecipients`, `compose.picture.replace`,
   `compose.removeForwardHeaders`, `compose.editQuote`, `compose.removeQuote`, `search.favorite`,
   `search.unfavorite`, `account.setDefault`, `view.columns`, `view.todoList`, `view.olderByMonth`,
-  `view.collapseGroup`, `view.expandGroup`, `view.collapseAllGroups`, `view.expandAllGroups`.
-- `settings`: `rules.edit`, `signature.*` (including `signature.html`, `signature.picture.*`),
+  `view.collapseGroup`, `view.expandGroup`, `view.collapseAllGroups`, `view.expandAllGroups`,
+  `file.encryption`, `compose.setTableCell`, `compose.addTableRow`, `compose.addTableColumn`,
+  `view.folders`, `view.highlightUnread`, `ui.lightCompose`.
+- `settings`: `rules.edit`, `ui.privateTitles`, `ui.dockBadge`, `signature.*` (including `signature.html`, `signature.picture.*`),
   and `ui.keepPictures`; `ui.signatureFile`/`ui.chooseSignatureFile` are `never`.
 - `accounts`: `account.edit` (`askToKeepInStep`), `account.davSet`/`account.davOff`,
   `ui.allowSync` (accepts `"decline": true`), `account.add`/`remove`, account permissions and the
   shared-mailbox/calendar account commands.
-- `never`: `mail.decryptAgain`, `account.setSigning`, `account.setEncryption`, and the host-only
+- `never`: `ui.encryptMailbox`, `ui.decryptMailbox`, `ui.encryptionLeftovers`,
+  `ui.showRecoveryKey`, `ui.endMicrosoftSessions`, `ui.downloadPicturesUnencrypted`, `mail.decryptAgain`, `account.setSigning`, `account.setEncryption`, and the host-only
   `sync.ewsDirectoryRequest`/`sync.applyEwsDirectory`, `sync.imapFetchRequest`/`sync.applyImapFetch`,
   `sync.davRequest`/`sync.applyDav`/`sync.davChanges`/`sync.applyDavUploaded`,
   `sync.zimbraRequest`/`sync.applyZimbra`/`sync.zimbraFetchRequest`.
@@ -238,6 +246,23 @@ Runtime rules that override the list:
   for an agent they must name `id`/`ids`, never the window's selection.
 
 ## Engine commands in detail
+
+Signature check (`crates/engine/src/cmd/mail.rs`): `mail.digitalSignature {"id"?}` (safe) answers
+`digitalSignature` or `null`, with `format`, `result`, `coverage` (`whole`/`part`), `why`,
+`whyText`, `signer`, `signerName`, `fingerprint`, `issuer`, `notBefore`, `notAfter`, `signedAt`,
+`revocationChecked` and `signaturePart`. `SKILL.md` says how to report it.
+
+Mailbox encryption (`crates/engine/src/cmd/file.rs`): `file.encryption {}` (safe) says whether the
+mailbox is encrypted and lists unencrypted files and copies beside it. No command turns encryption
+on or off or returns a recovery key.
+
+Tables while writing (`crates/engine/src/cmd/format.rs`, class `safe`):
+`compose.setTableCell {"at", "row", "cell", "text", "more"?}`, `compose.addTableRow {"at"}` and
+`compose.addTableColumn {"at"}`; `at` is the table's position in the message being written.
+
+Views (`crates/engine/src/cmd/view.rs`): `view.folders {}`; `view.highlightUnread {"value"?}`;
+`view.sort {"by", "descending"?, "then"?: [{"by", "descending"?}]}` (`by` includes `read`; at most 3
+`then` keys, never `categories`).
 
 Signing and encryption (`crates/engine/src/cmd/{signing,encrypting}.rs`):
 
@@ -261,9 +286,9 @@ under safe, numbered names or returns them together as base64.
 
 Reading (`crates/engine/src/cmd/mail.rs`): `mail.markShownRead {}` marks the message the reading
 pane shows read once `file.options` `readDelay` (0–999 seconds) has passed, and only while the pane
-still shows it; answers `{"marked": bool}`. `file.options` also takes `afterRemoval` (`below` or
-`above`: which message is selected after the selected one is archived, deleted or moved) and
-`markReadOnOpen`.
+still shows it; answers `{"marked": bool}`. `file.options` also takes `afterRemoval` (`heading`,
+`below` or `above`: which message is selected after the selected one is archived, deleted or moved)
+and `markReadOnOpen`.
 
 Clean Up (`crates/engine/src/cmd/unsubscribe.rs`): `mail.senders {"folder"?}` lists the folder's
 senders, most messages first, up to 500: address, name, message and unread counts, the newest
@@ -272,8 +297,9 @@ a sender warning; `more` counts senders past the 500.
 
 Accounts (`crates/engine/src/cmd/senders.rs`, `crates/engine/src/cmd/account.rs`):
 `account.senderAddresses {"id"}` lists an IMAP account's own address and the other addresses it may
-send from (each with a signature name); `account.setSenderAddresses {"id", "addresses": [{"email",
-"displayName"?, "signature"?}]}` replaces them, at most 50 and never the account's own address.
+send from (each with a signature name and a `kind`); `account.setSenderAddresses {"id", "addresses":
+[{"email", "displayName"?, "signature"?, "kind"?: "alias"|"sendAs"}]}` replaces them, at most 50 and
+never the account's own address. `alias` is the default and counts as the owner's own address.
 `account.edit` also takes `askToKeepInStep` (bool; re-enables the question to keep tasks, rules,
 automatic replies and categories in step with Outlook; shared mailboxes refuse and follow their
 owner), and `ui.allowSync {"account", "confirmed": true, "decline": true}` records the owner's no
@@ -325,9 +351,10 @@ password is never a setting: the window holds it per origin, and an Exchange, OA
 mail secret never goes to a DAV server (`crates/engine/src/cmd/dav_account.rs`,
 `crates/model/src/dav_server.rs`, `crates/ui-egui/src/dav_settings.rs`).
 
-The preview is on in the desktop app unless it is started with `MAILCRAFT_DAV=0`, and off in
+The preview reads down by default. It is on in the desktop app unless it is started with `MAILCRAFT_DAV=0`, and off in
 `mailcraft-cli`/headless MCP where `account.davSet` is disabled (`mcp --connect` uses the window's
-session). `MAILCRAFT_DAV=1` sets `Session::dav_writes_on()` but writing is not built; every host
+session). `MAILCRAFT_DAV=1` turns on the unfinished sending of calendar and contact changes through
+`sync.davRequest`/`sync.applyDav`; it is not proven on real servers, so leave it off. Every host
 command is `never` for agents (`crates/engine/src/session.rs` `switch_dav`).
 
 - `sync.davRequest {"account"?, "skip"?, "relist"?, "contacts"?: bool}` — asks what a host should

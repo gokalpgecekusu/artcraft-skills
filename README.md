@@ -16,9 +16,9 @@ Each app skill teaches an AI coding agent — Claude Code, OpenAI Codex, Cursor,
 
 ArtCraft is the open-source, clean-room creative suite from the [`storytold`](https://github.com/storytold) organization — thirteen pure-Rust apps covering image editing, photo raw development, vector illustration, interface design, page layout, word processing, presentations, spreadsheets, PDF work, motion graphics, video editing, audio and 2D CAD, AniCraft (2D vector animation studio) and Craft Anything (ArtCraft's own "see how software works, rebuild it with AI" workbench) — all installable via the [ArtCraft Launcher](https://github.com/storytold/craft-launcher). Five more ship in the same launcher: TextureCraft (3D texture painting) and MaterialCraft (node-based procedural materials and PBR map export) from storytold, SolidCraft (Tangency Labs' parametric 3D CAD), and the community apps MailCraft (UCS Care Group's mail, calendar and contacts app) and NoteCraft (AlienTech's notes and canvas pages).
 
-Current release: **v4.0.0** (2026-12-24). Each app skill is pinned to the app release and commit it describes; the apps are early alpha and move fast.
+Current release: **v4.0.1** (2026-12-24). Each app skill is pinned to the app release and commit it describes; the apps are early alpha and move fast.
 
-**Contents:** [Quickstart](#quickstart) · [CLI and MCP](#use-the-cli-and-mcp-servers) · [The skills](#the-skills) · [Install](#install) · [FAQ](#faq) · [What makes this collection different](#what-makes-this-collection-different) · [For AI assistants](#for-ai-assistants) · [Related](#related) · [License](#license)
+**Contents:** [Quickstart](#quickstart) · [CLI and MCP](#use-the-cli-and-mcp-servers) · [The skills](#the-skills) · [Install](#install) · [FAQ](#faq) · [What makes this collection different](#what-makes-this-collection-different) · [For AI assistants](#for-ai-assistants) · [Related](#related) · [Contributing](#contributing) · [License](#license)
 
 ## Quickstart
 
@@ -37,9 +37,9 @@ Prefer a download? Every release has one package per system:
 
 | System | Package |
 |---|---|
-| macOS | [`artcraft-skills-v4.0.0-macos.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.0/artcraft-skills-v4.0.0-macos.zip) |
-| Windows | [`artcraft-skills-v4.0.0-windows.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.0/artcraft-skills-v4.0.0-windows.zip) |
-| Linux | [`artcraft-skills-v4.0.0-linux.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.0/artcraft-skills-v4.0.0-linux.zip) |
+| macOS | [`artcraft-skills-v4.0.1-macos.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.1/artcraft-skills-v4.0.1-macos.zip) |
+| Windows | [`artcraft-skills-v4.0.1-windows.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.1/artcraft-skills-v4.0.1-windows.zip) |
+| Linux | [`artcraft-skills-v4.0.1-linux.zip`](https://github.com/gokalpgecekusu/artcraft-skills/releases/download/v4.0.1/artcraft-skills-v4.0.1-linux.zip) |
 
 All three hold the same 21 skills. Each one gives only its own system's paths, commands and install steps. [Install from a release package](#install-from-a-release-package) has the unpack commands.
 
@@ -102,13 +102,13 @@ One skill per app across the whole Craft App Suite — the same tools the [ArtCr
 | <img src="assets/icons/soundcraft.png" width="32" alt="SoundCraft icon — audio recording and mixing; the soundcraft agent skill" align="absmiddle">&nbsp;**[SoundCraft](https://getartcraft.com/apps/soundcraft)** | Audio recording and editing | [`soundcraft`](soundcraft) | 0.21.0&nbsp;@&nbsp;`8e70093` | [GitHub](https://github.com/storytold/soundcraft) |
 | <img src="assets/icons/cadcraft.png" width="32" alt="CADCraft icon — 2D CAD and DXF/DWG drawings; the cadcraft agent skill" align="absmiddle">&nbsp;**[CADCraft](https://getartcraft.com/apps/cadcraft)** | Computer-aided design | [`cadcraft`](cadcraft) | 0.22.1&nbsp;@&nbsp;`298515c` | [GitHub](https://github.com/storytold/cadcraft) |
 | <img src="assets/icons/craft-anything.png" width="32" alt="Craft Anything icon — studying and rebuilding software with an agent; the craft-anything agent skill" align="absmiddle">&nbsp;**[Craft Anything](https://getartcraft.com/apps/craft-anything)** | Study how software works, rebuild it with AI | [`craft-anything`](craft-anything) | 0.7.0&nbsp;@&nbsp;`147ae6f` | [GitHub](https://github.com/storytold/craft-anything) |
-| <img src="assets/icons/solidcraft.png" width="32" alt="SolidCraft icon — parametric 3D CAD; the solidcraft agent skill" align="absmiddle">&nbsp;**[SolidCraft](https://github.com/tangency-labs/solidcraft)** | Parametric 3D CAD | [`solidcraft`](solidcraft) | 0.70.0&nbsp;@&nbsp;`95b0baf` | [GitHub](https://github.com/tangency-labs/solidcraft) |
+| <img src="assets/icons/solidcraft.png" width="32" alt="SolidCraft icon — parametric 3D CAD; the solidcraft agent skill" align="absmiddle">&nbsp;**[SolidCraft](https://github.com/tangency-labs/solidcraft)** | Parametric 3D CAD | [`solidcraft`](solidcraft) | 0.71.0&nbsp;@&nbsp;`7b56a82` | [GitHub](https://github.com/tangency-labs/solidcraft) |
 | <img src="assets/icons/texturecraft.png" width="32" alt="TextureCraft icon — 3D texture painting; the texturecraft agent skill" align="absmiddle">&nbsp;**[TextureCraft](https://getartcraft.com/apps/texturecraft)** | 3D texture painting | [`texturecraft`](texturecraft) | 0.7.4&nbsp;@&nbsp;`a9bcffc` | [GitHub](https://github.com/storytold/texturecraft) |
 | <img src="assets/icons/materialcraft.png" width="32" alt="MaterialCraft icon — procedural PBR materials; the materialcraft agent skill" align="absmiddle">&nbsp;**[MaterialCraft](https://getartcraft.com/apps/materialcraft)** | Node-based procedural materials and PBR map export | [`materialcraft`](materialcraft) | 0.5.0&nbsp;@&nbsp;`c913d46` | [GitHub](https://github.com/storytold/materialcraft) |
-| <img src="assets/icons/mailcraft.png" width="32" alt="MailCraft icon — mail, calendar and contacts; the mailcraft agent skill" align="absmiddle">&nbsp;**[MailCraft](https://mailcraft.work)** | Mail, calendar, contacts and tasks | [`mailcraft`](mailcraft) | 0.18.0&nbsp;@&nbsp;`b7136c8` | [GitHub](https://github.com/UCSLabs/mailcraft) |
+| <img src="assets/icons/mailcraft.png" width="32" alt="MailCraft icon — mail, calendar and contacts; the mailcraft agent skill" align="absmiddle">&nbsp;**[MailCraft](https://mailcraft.work)** | Mail, calendar, contacts and tasks | [`mailcraft`](mailcraft) | 0.19.0&nbsp;@&nbsp;`04be4d3` | [GitHub](https://github.com/UCSLabs/mailcraft) |
 | <img src="assets/icons/notecraft.png" width="32" alt="NoteCraft icon — notes and canvas pages; the notecraft agent skill" align="absmiddle">&nbsp;**[NoteCraft](https://github.com/AlienTechSoftware/notecraft)** | Notes, notebooks and canvas pages | [`notecraft`](notecraft) | 0.0.42&nbsp;@&nbsp;`54e9c1f` | [GitHub](https://github.com/AlienTechSoftware/notecraft) |
 
-*Skill based on* names the app release and commit each app skill describes; the apps are early-alpha and move fast, so each app `SKILL.md` opens with a `Matches <AppName> <version>.` line to compare with your installed build. The `artcraft` router tracks the collection release (currently v4.0.0).
+*Skill based on* names the app release and commit each app skill describes; the apps are early-alpha and move fast, so each app `SKILL.md` opens with a `Matches <AppName> <version>.` line to compare with your installed build. The `artcraft` router tracks the collection release (currently v4.0.1).
 
 Each skill directory contains:
 
@@ -144,20 +144,20 @@ Download the package for your system from the [latest release](https://github.co
 macOS:
 
 ```sh
-mkdir -p ~/.claude/skills && unzip -o ~/Downloads/artcraft-skills-v4.0.0-macos.zip -d ~/.claude/skills
+mkdir -p ~/.claude/skills && unzip -o ~/Downloads/artcraft-skills-v4.0.1-macos.zip -d ~/.claude/skills
 ```
 
 Linux:
 
 ```sh
-mkdir -p ~/.claude/skills && unzip -o ~/Downloads/artcraft-skills-v4.0.0-linux.zip -d ~/.claude/skills
+mkdir -p ~/.claude/skills && unzip -o ~/Downloads/artcraft-skills-v4.0.1-linux.zip -d ~/.claude/skills
 ```
 
 Windows (PowerShell):
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-& "$env:SystemRoot\System32\tar.exe" -xf "$HOME\Downloads\artcraft-skills-v4.0.0-windows.zip" -C "$HOME\.claude\skills"
+& "$env:SystemRoot\System32\tar.exe" -xf "$HOME\Downloads\artcraft-skills-v4.0.1-windows.zip" -C "$HOME\.claude\skills"
 ```
 
 Unpacking overwrites skills with the same names.
@@ -337,7 +337,7 @@ The repo is maintained by [@gokalpgecekusu](https://github.com/gokalpgecekusu), 
 ## What makes this collection different
 
 - **Complete suite coverage.** One skill for every app in the ArtCraft Launcher — 20 app skills, including the three apps from outside storytold (SolidCraft, MailCraft, NoteCraft), plus the `artcraft` router that picks between them — not a subset of the most popular ones.
-- **Pinned to real releases.** Every skill names the app version and commit it was written against (see [The skills](#the-skills)), and the collection is refreshed as the apps ship (current release v4.0.0, 2026-12-24).
+- **Pinned to real releases.** Every skill names the app version and commit it was written against (see [The skills](#the-skills)), and the collection is refreshed as the apps ship (current release v4.0.1, 2026-12-24).
 - **Honest about alpha software.** Each `SKILL.md` separates implemented, partial and not-implemented capabilities and lists known limitations up front, so the agent stops retrying what the app cannot do yet.
 - **CLI and MCP first.** The skills document the actual automation route per app — headless CLI, `<app>-cli mcp` MCP server, unified `craft-ai-mcp --stdio` gateway, or live control channel — with real command IDs and tool names, not generic prompting advice.
 - **Portable and free.** Plain `agentskills.io` `SKILL.md` files with `agents/openai.yaml` sidecars, installable for 10+ agent runtimes and one command via `npx skills add`; MIT licensed and clean-room documentation.
@@ -360,6 +360,10 @@ This README is the human overview. Canonical repository: <https://github.com/gok
 - SolidCraft: <https://github.com/tangency-labs/solidcraft> (Tangency Labs; skills authored from its public source under the same clean-room documentation rules — MIT OR Apache-2.0)
 - MailCraft: <https://github.com/UCSLabs/mailcraft> · <https://mailcraft.work> (UCS Care Group's community app in the same launcher catalog; skill authored from its public source under the same clean-room rules — MIT OR Apache-2.0)
 - NoteCraft: <https://github.com/AlienTechSoftware/notecraft> (AlienTech's community app in the same launcher catalog, a separate organization from storytold; the `notecraft` skill here is v0.0.42, authored from its public source under the same clean-room rules — MIT OR Apache-2.0)
+
+## Contributing
+
+Found a mistake or an outdated command? See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report it or send a fix.
 
 ## License
 

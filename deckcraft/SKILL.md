@@ -254,7 +254,9 @@ $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 download
 Invoke-WebRequest "$rel/$a" -OutFile "$dir\$a" -UseBasicParsing
 Invoke-WebRequest "$rel/SHA256SUMS.txt" -OutFile "$dir\SHA256SUMS.txt" -UseBasicParsing
 $want = ((Select-String -Path "$dir\SHA256SUMS.txt" -SimpleMatch $a | Select-Object -First 1).Line -split '\s+')[0]
-if ((Get-FileHash "$dir\$a" -Algorithm SHA256).Hash -ne $want) { throw 'checksum MISMATCH, stop' }
+$got = $null; $f = [IO.File]::OpenRead("$dir\$a")   # Get-FileHash can be missing when PowerShell 7 starts 5.1
+$got = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($f)) -replace '-'; $f.Close()
+if (-not $want -or $got -ne $want) { throw 'checksum MISMATCH, stop' }
 New-Item -ItemType Directory -Force "$dir\$v" | Out-Null
 & "$env:SystemRoot\System32\tar.exe" -xf "$dir\$a" -C "$dir\$v"
 $cli = (Get-ChildItem "$dir\$v" -Recurse -Filter deckcraft-cli.exe | Select-Object -First 1).FullName
