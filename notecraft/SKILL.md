@@ -14,7 +14,7 @@ description: >-
   Word-style documents — that is wordcraft. Alpha, unstable format. Do not assume OneNote parity.
 ---
 
-Matches NoteCraft 0.0.43 (skill authored from its public source).
+Matches NoteCraft 0.0.44 (skill authored from its public source).
 
 # NoteCraft
 
@@ -24,12 +24,12 @@ plus `assets/`, in a plain folder tree with no database. Route: `notecraft-cli` 
 
 <!-- os:macos linux -->
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.43
+command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.44
 ```
 <!-- os:end -->
 <!-- os:windows -->
 ```powershell
-& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.43
+& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.44
 ```
 <!-- os:end -->
 
@@ -89,7 +89,11 @@ section is not implemented (see the next section).
   `ui.copy` and `ui.cut`): `auth`, `engine.commands`, `engine.execute`, `app.quit`, and a `ui.*`
   set for inspect, open, dialog close, window reload/keep-copy, expand/collapse, back/forward,
   undo/redo, theme, pointer click/move/press/release, key, copy/cut, text, paste, scroll, resize
-  and screenshot.
+  and screenshot. A window that is not drawn (for example minimized) still answers
+  `engine.commands`, `engine.execute` (except `window.new` and `window.quick-note`), `ui.inspect`,
+  `ui.open` and `ui.dialog.close`; other methods wait until it is shown, and a request that
+  changes something keeps its order. `ui.inspect` reports the window size in `window` (`width`,
+  `height`, `pixelsPerPoint`, `secondary`, `conflict`) (`docs/control-protocol.md`; `docs/gaps.md`).
 * **MCP server, stdio only** — `notecraft-cli mcp` (headless over the notebooks folder) or
   `notecraft-cli mcp --connect PORT` (a running window). **13 tools are defined in source**, of which
   **10 are listed headless** (the built binary's `tools/list` count without a window) and `inspect`,
@@ -100,7 +104,11 @@ section is not implemented (see the next section).
   `2024-11-05` (`crates/mcp/src/server.rs`). Resources: `notecraft://tree`,
   `notecraft://commands`, and the template `notecraft://page/{path}`. No HTTP transport, OAuth,
   prompts or sampling. `screenshot` with `path` saves only a new `.png` inside the notebooks
-  folder and never overwrites; without `path` it returns base64.
+  folder and never overwrites; without `path` it returns base64. With `--connect`, the next call
+  after a 30-second idle drop or a restarted window opens a new connection and reads the key file
+  again; a reply lost after sending is reported and the request is never sent again
+  (`crates/mcp/src/backend.rs`; `docs/mcp.md`). With `NOTECRAFT_CONTROL_KEY` set, a restarted
+  window has a new key and refuses the old one.
 * **Dialogs close over the channel** — `ui.dialog.close` (MCP `close_dialog` against a window)
   closes the open dialog as its own button would and names it; `ui.inspect` reports it in
   `dialog`. The **first-use wizard** covers the window and takes its clicks and keys until
@@ -118,16 +126,18 @@ section is not implemented (see the next section).
 * Pages are **HTML (`index.html`, the default)** or **CommonMark+GFM (`index.md`, format id
   `cmgfm`)**; the format is chosen per page, section, notebook or globally and an existing page is
   never converted (`docs/folder-format.md` §3, §6; `crates/formats/src/html.rs`,
-  `markdown.rs`).
+  `markdown.rs`). In HTML text a `<` starts a tag only before a letter, `/`, `!` or `?`, otherwise
+  it stays text; math and Mermaid `class` matches are whole class words (`crates/formats/src/html.rs`
+  `starts_tag`, `has_class`).
 * Page metadata lives in `<meta name="notecraft:...">` or YAML front matter: `id` (20 hex chars),
   `title`, `order`, `created`, `updated`, `tags`, plus optional `anchors`, `sources`, `linked`
   and `read-only`; unknown keys survive a save (`docs/folder-format.md` §3.3; `read-only` is in
   `crates/store/src/page.rs`).
 * **A page locked read only** says so in its own head (`read-only: true`, or
   `<meta name="notecraft:read-only">`), so every program that reads the file sees the lock. The
-  store then refuses its writes — body saves, title changes, version restores — until it is
-  unlocked with `page.read_only locked=false`; a page whose head cannot hold the line refuses to lock
-  (`page.read_only`; `crates/store/src/page.rs`).
+  store then refuses its writes — body saves, title changes, version restores, pasting a picture —
+  until it is unlocked with `page.read_only locked=false`; a page whose head cannot hold the line
+  refuses to lock (`page.read_only`; `crates/store/src/page.rs`).
 * Free-form layouts are **boxes** (`<div class="nc-box" data-x data-y data-width>`), stored in the
   page's own text so other programs can see the structure (`docs/folder-format.md` §3.4,
   `crates/formats/src/boxes.rs`).
@@ -174,9 +184,14 @@ section is not implemented (see the next section).
   overrides in the notebook's `_node.toml` — there is no engine command for it
   (`crates/model/src/styles.rs`, `crates/ui-egui/src/editstyles.rs`,
   `crates/store/src/settings.rs`, `crates/store/src/ops.rs`).
-* Ink with five nibs, pressure on Windows, solid, dashed or dotted lines, shapes, lasso, replay,
+* Ink with five nibs, pressure from a pen on Windows (a finger or mouse writes at full pressure),
+  solid, dashed or dotted lines, shapes, lasso, replay,
   Ink to Text/Math on this computer; ink is stored as `ink.svg` with `nc:dabs` readings, and a
-  dashed or dotted stroke adds `nc:line`. A **pencil case** (Draw > Pencil Case) holds at most 48
+  dashed or dotted stroke adds `nc:line`. On a touch screen a second finger within half a second
+  of a lone finger that draws, erases, drags a shape or loops a lasso takes that just-started work
+  back and both fingers scroll; held ink that was moved and Draw > Select are left alone
+  (`crates/ui-egui/src/touch.rs`; `docs/gaps.md`; checked with recorded event sequences, not yet
+  on a pen tablet or a Windows touch device). A **pencil case** (Draw > Pencil Case) holds at most 48
   pens, shapes, erasers and commands over the page. `ink.pencil_case` sets its contents, whether
   it is out, where it stands and whether it folds after a tool is chosen (all parameters
   optional). Contents are `pen=<kind:#rrggbb:tenths[:dashed|dotted]>`, `shape=<id>`,
@@ -223,7 +238,8 @@ section is not implemented (see the next section).
 
 * **Imports OneNote** (**implemented with gaps**): `.one` section files, `.onetoc2` colour
   metadata and `.onepkg` packages (LZX/MSZIP cabinets), preserving sections, pages, sub-pages,
-  pictures, attachments, some tags and ink; from the window or `notecraft-cli import onenote`
+  pictures, attachments, some tags and ink; a picture or file the store refuses is counted as
+  missing data rather than reported as carried; from the window or `notecraft-cli import onenote`
   (`crates/onenote/`, `crates/import/`; `docs/gaps.md`). Heading, quote and code styles come
   over, as do bold, italic, underline, strikethrough, font, size, colour and highlight
   (`crates/import/tests/styles_import.rs`).
@@ -273,7 +289,8 @@ section is not implemented (see the next section).
   `docs/gaps.md`), not an in-tree wasm target; the demo keeps files only in the tab.
 * **Interface languages**: 22 translated locales (ar, de, es, fa, fi, fr, he, hi, hu, it, ja, ka, ko,
   nl, pl, pt-BR, ru, sv, tr, uk, ur, zh) plus English and two pseudo-locales (`en-XA`, `ar-XB`),
-  so `i18n/` holds 25 `.tsv` catalogs (`crates/ui-egui/src/i18n.rs` `EMBEDDED`, `OFFERED`).
+  so `i18n/` holds 25 `.tsv` catalogs (`crates/ui-egui/src/i18n.rs` `EMBEDDED`, `OFFERED`); the
+  Automatic choice shows the system language it stands for (`crates/ui-egui/src/language_flag.rs`).
   Georgian has its own face, `NotoSansGeorgian.ttf` (`crates/text/src/lib.rs`).
 
 ## Known limitations and not-implemented
@@ -330,6 +347,10 @@ section is not implemented (see the next section).
   nightly in place (`docs/gaps.md` "Android"; `.github/workflows/packaging.yml`).
 * **Browser demo storage is session-only**; reloading or closing the tab discards files
   (`docs/gaps.md` "Browser demo storage").
+* **Control on an undrawn window is partial**: a minimized or undrawn window answers
+  `engine.commands`, `engine.execute`, `ui.inspect`, `ui.open` and `ui.dialog.close`; clicks, keys,
+  screenshots, `app.quit` and the two commands that open a window wait until it is shown (checked
+  on KWin 5.27 Wayland; X11, Windows and macOS not tested; `docs/gaps.md`).
 * **No online accounts**: File > Account keeps only a local author name for change attribution;
   no sync service, share sheet or automatic mail attachment (`docs/gaps.md`, `README.md`).
 * **Section passwords**: locking covers the native app; the browser build and old disk blocks are
@@ -391,7 +412,7 @@ is `aarch64` on Apple silicon (`uname -m` prints `arm64`) and `x86_64` on Intel.
 into a folder of the same name that holds `notecraft-cli` (`packaging/OSX/package.sh`).
 
 ```sh
-V=0.0.43
+V=0.0.44
 [ "$(uname -m)" = "arm64" ] && ARCH=aarch64 || ARCH=x86_64
 A="NoteCraft-cli-$V-macos-$ARCH.zip"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
@@ -407,13 +428,13 @@ mkdir -p "$HOME/.local/bin" && ln -s "$CLI" "$HOME/.local/bin/notecraft-cli"   #
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-`notecraft-cli --version` prints `notecraft-cli 0.0.43`.
+`notecraft-cli --version` prints `notecraft-cli 0.0.44`.
 <!-- os:end -->
 <!-- os:linux -->
 **Get the CLI.** Use the installed copy first. The deb and rpm put it at `/usr/bin/notecraft-cli`:
 
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.43
+command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.44
 ```
 
 The Flatpak ships only the window, not the CLI
@@ -422,7 +443,7 @@ window (`packaging/linux/AppRun`). With those, or without an install, use the ta
 both programs in `bin/`:
 
 ```sh
-V=0.0.43; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.0.44; ARCH=$(uname -m)   # x86_64 or aarch64
 A="notecraft-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/notecraft-cli" && cd "$HOME/Downloads/notecraft-cli"
@@ -447,14 +468,14 @@ does not add the folder to `PATH` (`packaging/windows/notecraft.wxs`):
 
 ```powershell
 $cli = "$env:ProgramFiles\NoteCraft\notecraft-cli.exe"
-& $cli --version                                  # notecraft-cli 0.0.43
+& $cli --version                                  # notecraft-cli 0.0.44
 ```
 
 Without installing, use the portable zip, which holds the app and the CLI
 (`packaging/windows/package.ps1`):
 
 ```powershell
-$v = '0.0.43'; $a = "notecraft-$v-windows-x64-portable.zip"
+$v = '0.0.44'; $a = "notecraft-$v-windows-x64-portable.zip"
 $rel = "https://github.com/AlienTechSoftware/notecraft/releases/download/v$v"
 $dir = "$HOME\Downloads\notecraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
@@ -572,6 +593,9 @@ With the portable zip, use the full path in `$cli`, with each `\` doubled in the
 
 `mcp --connect PORT` attaches to a window and adds `inspect`, `close_dialog` and
 `screenshot` (`docs/mcp.md`). The environment variable `NOTECRAFT_NOTEBOOKS` chooses the folder.
+After the window drops an idle connection (30 s) or restarts, the next call opens a new
+connection and reads the key file again; a reply lost after sending is reported and never
+resent, because the request may have run (`crates/mcp/src/backend.rs`).
 
 **Document model and core flows.** A new notebook is not empty: it gets section "New Section 1"
 with page "Untitled page" (`empty=true` skips both). A page path is its folder path relative to
@@ -634,9 +658,9 @@ metadata and box markup, before editing page files by hand.
   instead of clicking coordinates (`docs/control-protocol.md`).
 * **Never edit `.notecraft/`** (versions, recycle bin, templates) or `_protected.ncsafe` by hand.
   They are app-managed; a hand edit can lose versions or corrupt a protected section.
-* **A locked page is read only**: `page.read_only` reports it, and a save, title change or version
-  restore is refused until `locked=false`, which is the user's decision, not a script's
-  (`crates/store/src/page.rs`).
+* **A locked page is read only**: `page.read_only` reports it, and a save, title change, version
+  restore or pasted picture is refused until `locked=false`, which is the user's decision, not a
+  script's (`crates/store/src/page.rs`).
 * **Repair by validation, not guesswork.** Run `notecraft-cli check NOTEBOOK` after any direct
   file edit; it reports missing/duplicate ids, broken names, conflict copies and paths that are
   too long (`docs/folder-format.md` §11).
@@ -652,13 +676,13 @@ metadata and box markup, before editing page files by hand.
 ## Verification protocol
 
 <!-- os:macos linux -->
-1. **Version first.** `notecraft --version` prints `notecraft 0.0.43` and
-   `notecraft-cli --version` prints `notecraft-cli 0.0.43`. `--version` prints and exits, no
+1. **Version first.** `notecraft --version` prints `notecraft 0.0.44` and
+   `notecraft-cli --version` prints `notecraft-cli 0.0.44`. `--version` prints and exits, no
    window. If a version differs from the pin, the installed build wins: re-read
    `notecraft-cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->
 <!-- os:windows -->
-1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.43`. The GUI is a windowed
+1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.44`. The GUI is a windowed
    program and may show no output. If the version differs from the pin, the installed build wins:
    re-read `& $cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->

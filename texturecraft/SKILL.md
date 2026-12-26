@@ -293,6 +293,20 @@ texturecraft-cli --version    # texturecraft-cli 0.7.4 (<sha> <date>)
 
 The release also publishes a standalone `texturecraft-cli-0.7.4-macos-universal.zip` with
 `SHA256SUMS.txt`; if `texturecraft-cli` is *command not found*, check the bundle path first.
+
+If the app is not installed, or you want the release CLI, download it, verify its checksum and install it:
+
+```sh
+APP_VER=0.7.4; A="texturecraft-cli-$APP_VER-macos-universal.zip"
+REL="https://github.com/storytold/texturecraft/releases/download/v$APP_VER"
+mkdir -p "$HOME/Downloads/texturecraft-cli" "$HOME/.local/bin" && cd "$HOME/Downloads/texturecraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1); got=$(shasum -a 256 "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+unzip -oq "$A"
+mkdir -p "$HOME/.local/bin" && install -m 0755 "texturecraft-cli-$APP_VER-macos-universal/texturecraft-cli" "$HOME/.local/bin/texturecraft-cli"
+"$HOME/.local/bin/texturecraft-cli" --version
+```
 <!-- os:end -->
 <!-- os:windows -->
 The Windows MSI installs for all users into `C:\Program Files\TextureCraft\`

@@ -446,6 +446,20 @@ Find it, in this order:
    Verify the checksum, then install to `~/.local/bin` (never `sudo` into `/usr/local`, never
    unzip into `/Applications`).
 
+The same release step, run as a script when the app is not installed or the release CLI is wanted:
+
+```sh
+APP_VER=0.21.0; A="figcraft-cli-$APP_VER-macos-universal.zip"
+REL="https://github.com/storytold/figcraft/releases/download/v$APP_VER"
+mkdir -p "$HOME/Downloads/figcraft-cli" "$HOME/.local/bin" && cd "$HOME/Downloads/figcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1); got=$(shasum -a 256 "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+unzip -oq "$A"
+mkdir -p "$HOME/.local/bin" && install -m 0755 "figcraft-cli-$APP_VER-macos-universal/figcraft-cli" "$HOME/.local/bin/figcraft-cli"
+"$HOME/.local/bin/figcraft-cli" --version
+```
+
 <!-- os:end -->
 <!-- os:linux -->
 **Linux.** The `.deb`, `.rpm` and tarball ship `figcraft-cli` beside `figcraft`, and the AppImage

@@ -7,7 +7,7 @@ Agent setup guide (single source of truth for installing with an agent): https:/
 Raw AGENTS.md: https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md
 Human README: https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md
 skills.sh listing: https://skills.sh/gokalpgecekusu/artcraft-skills
-Latest release: v4.1.0 (2026-12-26)
+Latest release: v4.1.1 (2026-12-26)
 
 ## What it is
 
@@ -25,7 +25,7 @@ ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 21
 - Gemini CLI only: `bash install.sh --gemini` → `~/.gemini/skills/`
 - Pi: `pi install git:github.com/gokalpgecekusu/artcraft-skills` (Pi also reads `~/.agents/skills/`)
 - Google Antigravity: `bash install.sh --antigravity` → `~/.gemini/config/skills/`
-- Release packages: `artcraft-skills-v4.1.0-macos.zip`, `artcraft-skills-v4.1.0-windows.zip` and `artcraft-skills-v4.1.0-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 22 skills; each package has only its own system's steps.
+- Release packages: `artcraft-skills-v4.1.1-macos.zip`, `artcraft-skills-v4.1.1-windows.zip` and `artcraft-skills-v4.1.1-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 22 skills; each package has only its own system's steps.
 - Windows: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
 
 ## Use the CLI and MCP servers

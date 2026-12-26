@@ -199,6 +199,20 @@ export PATH="$HOME/.local/bin:$PATH"   # add to your shell profile to keep it
 ```
 
 3. **Install from the release** — only when the app is missing: download the zip and `SHA256SUMS.txt`, verify `shasum -a 256`, unzip, `install -m 0755` the `cadcraft-cli` into `~/.local/bin`. Never `sudo` into `/usr/local`, never unzip into `/Applications`, never replace a different-version `cadcraft-cli` without telling the user. Linux/Windows packages ship the CLI inside the app package.
+
+This is the "app not installed, or you want the release CLI" route:
+
+```sh
+APP_VER=0.22.1; A="cadcraft-cli-$APP_VER-macos-universal.zip"
+REL="https://github.com/storytold/cadcraft/releases/download/v$APP_VER"
+mkdir -p "$HOME/Downloads/cadcraft-cli" "$HOME/.local/bin" && cd "$HOME/Downloads/cadcraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1); got=$(shasum -a 256 "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+unzip -oq "$A"
+mkdir -p "$HOME/.local/bin" && install -m 0755 "cadcraft-cli-$APP_VER-macos-universal/cadcraft-cli" "$HOME/.local/bin/cadcraft-cli"
+"$HOME/.local/bin/cadcraft-cli" --version
+```
 <!-- os:end -->
 <!-- os:windows -->
 #### Windows

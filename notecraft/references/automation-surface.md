@@ -82,6 +82,14 @@ own revision. Capabilities: `tools` and `resources` only (no prompts, sampling o
 notifications). Implemented methods: `initialize`, `ping`, tools/list, tools/call,
 `resources/list`, `resources/templates/list`, `resources/read`.
 
+With `--connect PORT`, the server signs in with `auth` on each connection. The window drops a
+connection idle for 30 seconds, so the next call opens a new connection and reads the key file
+again (`NOTECRAFT_CONTROL_KEY` if set, else `control-key.local-PORT`); this also reaches a window
+started again on the same port. A request whose reply is lost after sending is reported and never
+sent again, because it may have run (`crates/mcp/src/backend.rs`; `docs/mcp.md`). If
+`NOTECRAFT_CONTROL_KEY` is set and the window restarts, the old key is refused; restart the server
+with the new key or without the variable.
+
 | Tool | Runs | Headless | Writes |
 |---|---|---|---|
 | `list_commands` | command registry (`engine.commands`) | yes | no |
@@ -139,8 +147,18 @@ Security and limits (`crates/ui-egui/src/control.rs`, `docs/control-protocol.md`
   requests on the same connection may omit it. Keys are compared without early exit.
 * One JSON object per line, one reply line per request; max 1 MiB per line; a connection idle for
   30 s is dropped; the window answers within 30 s; junk, wrong keys and over-long lines get one
-  error and the connection closes.
+  error and the connection closes. A client that waits longer between requests connects again, as
+  `notecraft-cli mcp --connect` does.
 * Clients may supply the key through `NOTECRAFT_CONTROL_KEY` (the MCP `--connect` client does).
+* A window that is not drawn (for example minimized) answers `engine.commands`, `engine.execute`
+  (except `window.new` and `window.quick-note`), `ui.inspect`, `ui.open` and `ui.dialog.close`.
+  Every other method waits until the window is shown again, and so do `window.new` and
+  `window.quick-note`. Requests that change something keep their order: behind one that waits,
+  only `engine.commands` and `ui.inspect` are still answered. A waiting `ui.screenshot` changes
+  nothing and holds up no other request; it shows the window as it is when it is drawn again. A
+  click, key or paste the window has not acted on yet holds up every request. After 30 s the
+  caller gets an error, but the request is not cancelled and still runs once the window is shown
+  (`docs/control-protocol.md`; `docs/gaps.md`).
 
 Wire format:
 
@@ -157,7 +175,7 @@ Methods:
 | `auth` | none | `{}` |
 | `engine.commands` | none | every command: id, label, params, changesTree |
 | `engine.execute` | `command`, `params` | the command's output; saves the open page first (except `export.*`); automation origin refuses host-path commands |
-| `ui.inspect` | none | visible rows, open page, caret, selection, nav, history, theme, panes, tags summary, proofing, locks, captions, recording, pen, the open `dialog` and more |
+| `ui.inspect` | none | visible rows, open page, caret, selection, nav, history, theme, panes, tags summary, proofing, locks, captions, recording, pen, the open `dialog`, `window` (size as `width`, `height`, `pixelsPerPoint`, plus `secondary` and `conflict`) and more |
 | `ui.window.reload` | none | discard local changes and reload the page |
 | `ui.window.keep-copy` | none | keep local text/ink as a new sibling page |
 | `ui.dialog.close` | none | `{closed: name or null}`: close the open dialog as its own button or Cancel would; the first-use wizard counts as one, and closing it skips setup and marks it seen |
