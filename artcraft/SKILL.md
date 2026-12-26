@@ -6,19 +6,19 @@ description: >-
   "ArtCraft skills", or describes a creative job without naming the app (edit a photo, open a PSD,
   cull raws, draw vectors, design a screen, lay out a page, write a DOCX, build a PPTX or XLSX,
   edit a PDF, make motion graphics, cut video, mix audio, draft CAD/DXF/DWG, animate 2D, paint
-  textures, build PBR materials, model 3D CAD, take notes, manage mail/calendar). Routes to the
-  20 ArtCraft app skills — photocraft, lightcraft, vectorcraft, figcraft, designcraft, wordcraft,
+  textures, build PBR materials, model 3D CAD, take notes, manage mail/calendar, prep vinyl/stencil/laser cuts). Routes to the
+  21 ArtCraft app skills — photocraft, lightcraft, vectorcraft, figcraft, designcraft, wordcraft,
   deckcraft, gridcraft, pdfcraft, effectcraft, filmcraft, soundcraft, cadcraft, anicraft,
-  craft-anything, texturecraft, materialcraft, solidcraft, notecraft, mailcraft. Not a substitute
+  craft-anything, texturecraft, materialcraft, solidcraft, notecraft, mailcraft, stencilcraft. Not a substitute
   for the app skill itself: load the matching SKILL.md before acting.
 ---
 
-Matches ArtCraft Skills 4.0.1 (router, 2026-12-24).
+Matches ArtCraft Skills 4.1.0 (router, 2026-12-26).
 
 # ArtCraft Skills
 
 **Start here.** This is the router for the [ArtCraft Skills](https://github.com/gokalpgecekusu/artcraft-skills)
-collection: 20 app skills plus this router for the open-source ArtCraft creative suite. This file
+collection: 21 app skills plus this router for the open-source ArtCraft creative suite. This file
 only picks the right skill — the app's `SKILL.md` carries the commands, capabilities, limits and
 verification protocol. Load it before answering.
 
@@ -72,6 +72,7 @@ formats; do not describe an app from another app's skill.
 | SolidCraft | [`solidcraft`](../solidcraft/SKILL.md) | Parametric 3D CAD, sketches, features, assemblies, drawings, STEP export | STEP, IGES, STL, 3MF, OBJ, `.scprt` |
 | NoteCraft | [`notecraft`](../notecraft/SKILL.md) | Notes, notebooks, canvas pages, OneNote/Joplin import | `.one`, `.onepkg`, `.jex` |
 | MailCraft | [`mailcraft`](../mailcraft/SKILL.md) | Mail, calendar, contacts and tasks, account setup | `.eml`, `.mbox`, `.pst`, `.ics`, `.vcf` |
+| StencilCraft | [`stencilcraft`](../stencilcraft/SKILL.md) | Vinyl, stencil and laser cut prep: kerf, tiling, tracing, cutter output | `.stencilcraft`, SVG, DXF, PDF, G-code |
 
 ## Disambiguate
 
@@ -99,11 +100,11 @@ formats; do not describe an app from another app's skill.
 
 ## Install and update
 
-The full collection — this router plus 20 app skills — is MIT licensed and lives at
+The full collection — this router plus 21 app skills — is MIT licensed and lives at
 <https://github.com/gokalpgecekusu/artcraft-skills>.
 
 ```sh
-npx skills add gokalpgecekusu/artcraft-skills              # all 21 skills
+npx skills add gokalpgecekusu/artcraft-skills              # all 22 skills
 npx skills add gokalpgecekusu/artcraft-skills --skill artcraft   # just this router (then add app skills)
 ```
 

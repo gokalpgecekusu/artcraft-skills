@@ -3,13 +3,13 @@
 Canonical repository: https://github.com/gokalpgecekusu/artcraft-skills
 Machine-readable summary for AI assistants: https://github.com/gokalpgecekusu/artcraft-skills/blob/main/llms.txt
 
-You are a coding agent. This repository holds **20 app skills plus the `artcraft` router** for the
-ArtCraft desktop apps: the 17 apps from the [`storytold`](https://github.com/storytold) organization — the
+You are a coding agent. This repository holds **21 app skills plus the `artcraft` router** for the
+ArtCraft desktop apps: the 18 apps from the [`storytold`](https://github.com/storytold) organization — the
 thirteen pure-Rust craft apps (PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft,
 WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft) plus
 AniCraft's 2D vector animation studio, Craft Anything's "see how software works, rebuild it"
-workbench, TextureCraft's 3D texture painting and MaterialCraft's node-based procedural
-materials — and three outside it: Tangency Labs' SolidCraft parametric CAD, UCS Care Group's
+workbench, TextureCraft's 3D texture painting, MaterialCraft's node-based procedural
+materials and StencilCraft's vinyl, stencil and laser cut prep — and three outside it: Tangency Labs' SolidCraft parametric CAD, UCS Care Group's
 MailCraft mail, calendar and contacts app, and AlienTech's NoteCraft notes, notebooks and canvas
 pages app. MailCraft and NoteCraft are *community* apps in the ArtCraft Launcher catalog.
 The `artcraft` router skill picks the right app skill when a request does not name an app.
@@ -17,7 +17,7 @@ If the user asks you to install, update, or verify these skills, do it for the a
 running as.
 
 **If the user pointed you here to set up this repo with an agent:** clone the repository, run the
-installer that matches the agent you are running as, [verify](#verify) all 21 skills, and tell the
+installer that matches the agent you are running as, [verify](#verify) all 22 skills, and tell the
 user to restart their session. The rest of this file is the reference for driving the ArtCraft apps
 once the skills are installed — per-app CLI downloads, the unified MCP gateway and control-channel
 authentication.
@@ -45,7 +45,7 @@ Windows PowerShell: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-
 
 From a release zip. Each release has three: `artcraft-skills-v<version>-macos.zip`, `-windows.zip` and
 `-linux.zip`. The skills are the same. Each zip gives only its own
-system's paths and commands. The 21 skill folders and this file sit at the zip root.
+system's paths and commands. The 22 skill folders and this file sit at the zip root.
 
 <!-- os:macos linux -->
 On macOS or Linux, point `ZIP` at the archive you downloaded:
@@ -74,11 +74,11 @@ New-Item -ItemType Directory -Force $dest | Out-Null
 
 ## Verify
 
-All 21 skill directories must exist under the chosen target — `anicraft`,
+All 22 skill directories must exist under the chosen target — `anicraft`,
 `artcraft`, `cadcraft`, `craft-anything`, `deckcraft`, `designcraft`, `effectcraft`,
 `figcraft`, `filmcraft`, `gridcraft`, `lightcraft`, `mailcraft`,
 `materialcraft`, `notecraft`, `pdfcraft`, `photocraft`, `solidcraft`, `soundcraft`,
-`texturecraft`, `vectorcraft`, `wordcraft` — each containing `SKILL.md` and
+`stencilcraft`, `texturecraft`, `vectorcraft`, `wordcraft` — each containing `SKILL.md` and
 `agents/openai.yaml`. Print the target directory you used, then tell the user to restart their agent
 session so the skills are discovered.
 
@@ -89,10 +89,11 @@ session so the skills are discovered.
 
 The ArtCraft Launcher installs `<App>.app` only — never `<app>-cli` on your `PATH`. Every app publishes
 its headless CLI as a separate GitHub release asset, `<app>-cli-<ver>-macos-universal.zip`. NoteCraft names its
-assets `NoteCraft-cli-<ver>-macos-aarch64.zip` and `NoteCraft-cli-<ver>-macos-x86_64.zip`. Fourteen apps also
+assets `NoteCraft-cli-<ver>-macos-aarch64.zip` and `NoteCraft-cli-<ver>-macos-x86_64.zip`. StencilCraft publishes
+`stencilcraft-cli-<ver>-macos-{aarch64,universal,x86_64}.zip` and none in the bundle. Fifteen apps also
 put a copy inside the bundle at `/Applications/<App>.app/Contents/MacOS/` — `photocraft`, `lightcraft`,
 `designcraft`, `figcraft`, `vectorcraft`, `wordcraft`, `cadcraft`, `anicraft`, `craft-anything`, `solidcraft`,
-`texturecraft`, `materialcraft`, `effectcraft` and `notecraft`; the other 6 do not, so *command not found* means
+`texturecraft`, `materialcraft`, `effectcraft`, `notecraft` and `deckcraft`; the other 6 do not, so *command not found* means
 "not installed yet". Download the zip, verify it against `SHA256SUMS.txt`, `install -m 0755` it into
 `~/.local/bin` and put that directory on `PATH` — never `sudo`, never unzip into `/Applications`:
 
@@ -113,13 +114,13 @@ asset name, size, version and bundle status for your app are in that app's skill
 <!-- os:windows -->
 ### Windows CLI
 
-On Windows, all 20 apps ship `<app>-cli.exe` beside the app, in both the MSI and the portable zip
+On Windows, all 21 apps ship `<app>-cli.exe` beside the app, in both the MSI and the portable zip
 (`<app>-<ver>-windows-x64-portable.zip`). Only SolidCraft also publishes a separate Windows CLI zip.
 Look for an installed copy first, because it matches the app:
 
 - Most apps: `%LOCALAPPDATA%\Programs\ArtCraft\<App>` (one account) or `%ProgramFiles%\ArtCraft\<App>` (everyone).
-- Craft Anything, MailCraft, MaterialCraft, NoteCraft, SolidCraft and TextureCraft: the same places
-  without the `ArtCraft` folder, for example `%ProgramFiles%\NoteCraft`.
+- Craft Anything, MailCraft, MaterialCraft, NoteCraft, SolidCraft, StencilCraft and TextureCraft: the same places
+  without the `ArtCraft` folder, for example `%ProgramFiles%\NoteCraft` (StencilCraft: `C:\Program Files\StencilCraft`).
 
 With no installed copy, use the portable zip. It needs no administrator rights. Set the first two lines
 for your app; the version is in that app's `SKILL.md`:
@@ -144,16 +145,21 @@ $cli = (Get-ChildItem "$dir\$v" -Recurse -Filter "$app-cli.exe" | Select-Object 
 
 Where a skill writes `<app>-cli`, call `& $cli` in PowerShell. Windows PowerShell 5.1 strips the double
 quotes from inline JSON passed to an `.exe`, so put JSON in a script file where the CLI accepts one.
-Settings live under `%APPDATA%\<App>` for most apps; the app's `SKILL.md` names exceptions.
+Settings live under `%APPDATA%\<App>` for most apps; the app's `SKILL.md` names exceptions. StencilCraft's portable
+zip marks `portable.txt` and keeps data in `StencilCraftData` beside the exe.
 
 <!-- os:end -->
 
 <!-- os:linux -->
 ### Linux CLI
 
-On Linux, all 20 apps ship `<app>-cli` with the app, for `x86_64` and `aarch64`. The `.deb` puts it at
-`/usr/bin/<app>-cli`, so try `command -v <app>-cli` first. PdfCraft and SolidCraft also publish a CLI-only
-tarball, `<app>-cli-<ver>-linux-<arch>.tar.gz`.
+On Linux, all 21 apps ship `<app>-cli` with the app (`x86_64` and `aarch64`; StencilCraft at this release publishes
+`x86_64` Linux packages only). The `.deb` puts it at `/usr/bin/<app>-cli`, so try `command -v <app>-cli`
+first. PdfCraft and SolidCraft also publish a CLI-only tarball, `<app>-cli-<ver>-linux-<arch>.tar.gz`.
+StencilCraft's deb and rpm install `/usr/bin/stencilcraft` and `/usr/bin/stencilcraft-cli`; its
+`stencilcraft-<ver>-linux-x86_64.tar.gz` wraps `bin/stencilcraft` and
+`bin/stencilcraft-cli` in one `stencilcraft-<ver>-linux-x86_64/` folder, and the Flatpak provides
+`/app/bin/stencilcraft-cli` (`flatpak run --command=stencilcraft-cli ai.storyteller.stencilcraft`).
 
 With no installed copy, unpack the app's tarball. It needs no root. Set the first line for your app; the
 version is in that app's `SKILL.md`:
@@ -329,7 +335,7 @@ Authentication differs per app — check the app's SKILL.md before connecting:
 - **SolidCraft**: `SOLIDCRAFT_CONTROL_TOKEN` or the app's token file for that port (the token
   is scoped to the port the app opened; 32 random bytes, 64 hex, `SOLIDCRAFT_CONTROL_DIR`, loopback
   only, 16 connections, 16 MiB lines, **off on a new install**, port 27878). The control channel
-  documents **106 method/command ids** (unique ids across the tables in `docs/control-protocol.md`);
+  documents **107 method/command ids** (unique ids across the tables in `docs/control-protocol.md`);
   among them `ui.describe` (settled UI tree, stable node ids, host capabilities) and `ui.intent`
   (post a node activation or a batch to the desktop intent queue), and `control/current.port` is
   written atomically with 0600/0700 permissions. The app ID is `io.tangencylabs.solidcraft` (it was
@@ -375,8 +381,39 @@ Authentication differs per app — check the app's SKILL.md before connecting:
   itself, so do not read or copy the token. Plain `effectcraft-cli mcp` reaches the open window through
   the launcher's agents switch (`AI-MCP` flag). Any other session is headless, and opens or saves files
   only inside `--automation-read-root` / `--automation-write-root`.
-- **All other apps** (LightCraft, DesignCraft, DeckCraft, SoundCraft):
+- **DeckCraft**: token-authenticated on the explicit `--control` channel — pass
+  `--control-token <64-hex>` (or `--control-token-file <path>`) at launch, else
+  `DECKCRAFT_CONTROL_TOKEN` / `DECKCRAFT_CONTROL_TOKEN_FILE`; every connection sends `auth`
+  (or the `auth.challenge` handshake) first. Plain `deckcraft-cli mcp` drives the open window
+  through the launcher's agents switch (`agent-connection.json`, owner-only
+  `agent-control.token`, agent-folder confinement) and otherwise runs headless; `--headless`,
+  `--when-closed launch|headless|error` and deprecated `--connect` behave as documented in the
+  app skill.
+- **StencilCraft**: the desktop `--control PORT` socket is a loopback JSON-lines channel on
+  `127.0.0.1`, **unauthenticated** (legacy and JSON-RPC requests, 10 s no-frame timeout) with
+  four window-only legacy methods: `app.screenshot`, `app.select`, `app.view`, `ui.find`;
+  Nightly refuses `--control`. `stencilcraft-cli` has 12 verbs (`run`, `tile-preview`,
+  `import-svg`, `import`, `trace`, `trace-image`, `print-cut`, `mcp`, `machines`, `devices`,
+  `cut`, `make-starter`) and no `commands` verb; `cut` dry-runs unless `--device` is given;
+  `stencilcraft-cli mcp` lists **134 tools** (17 base + 117 command wrappers; the other 78
+  commands run through `command_execute`), plain `mcp` is headless and `mcp --control PORT`
+  forwards to the window.
+- **All other apps** (LightCraft, DesignCraft, SoundCraft):
   loopback-only, unauthenticated — enable only while in use.
+
+<!-- os:macos -->
+**StencilCraft CLI:** the app bundle has no CLI; install the separate
+`stencilcraft-cli-0.1.1-macos-<arch>.zip` (`aarch64`, `x86_64` or `universal`) into `~/.local/bin`.
+<!-- os:end -->
+<!-- os:windows -->
+**StencilCraft CLI:** the MSI and portable zip ship `stencilcraft-cli.exe` beside
+`stencilcraft.exe` (`C:\Program Files\StencilCraft`; portable data in `StencilCraftData`).
+<!-- os:end -->
+<!-- os:linux -->
+**StencilCraft CLI:** the deb/rpm install both binaries in `/usr/bin`; the tarball wraps
+`bin/stencilcraft` and `bin/stencilcraft-cli` in one `stencilcraft-<ver>-linux-x86_64/` folder; the Flatpak provides
+`/app/bin/stencilcraft-cli` (`flatpak run --command=stencilcraft-cli ai.storyteller.stencilcraft`).
+<!-- os:end -->
 
 Send UTF-8 **without a BOM**: the control servers treat a BOM-prefixed first line as
 malformed JSON and close the connection. Windows PowerShell 5.1 pipes add a BOM — use raw

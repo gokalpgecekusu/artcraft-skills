@@ -8,6 +8,8 @@ and the MCP `execute` tool — dispatches these ids. Parameters are `key=value` 
 a JSON object elsewhere. Required parameters are listed; optional ones are in `docs/commands.md`
 and in the live `commands` output. A description ending "changes the tree" means the command
 adds, moves, renames, colours or recycles nodes and therefore changes the notebook tree.
+Automation over MCP or the control channel's `execute` refuses the host-path commands listed in
+`automation-surface.md`; run those through the local `notecraft-cli run` or the window.
 
 ## `tree`
 
@@ -63,7 +65,7 @@ adds, moves, renames, colours or recycles nodes and therefore changes the notebo
 | `page.version.restore` | path, id | Restore a saved page version. |
 | `page.direction` | path | Which way a page reads. |
 | `page.containers` | path | How a page's blocks are arranged in boxes. |
-| `page.paper` | path | The paper a page is drawn on, the colour behind it and the colour of its lines. |
+| `page.paper` | path | The paper a page is drawn on, the colour behind it and the colour of its lines; `paper=none` writes `none` into the page, and an empty `paper` clears it. |
 | `page.paper_size` | path | The sheet a page is written for: its size, which way it is turned and its margins. |
 | `page.columns` | path | How wide the columns of a page's tables are, which tables have their borders hidden, how their cells are aligned and shaded, and which are merged. |
 | `page.read_only` | path | Lock a page read only, or unlock it. |

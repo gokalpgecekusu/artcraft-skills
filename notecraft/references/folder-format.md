@@ -72,6 +72,11 @@ paragraph links and Linked Notes, and `read-only`. Unknown keys are preserved.
 version restore — and locking fails on a page whose head cannot hold the line; unlock with
 `page.read_only locked=false` (`crates/store/src/page.rs`).
 
+Page appearance keys are also page-owned: `paper`/`notecraft:paper`, `page-color`/`notecraft:page-color`,
+`rule-color`/`notecraft:rule-color`, `paper_size`/`notecraft:paper-size` and
+`background`/`notecraft:background`. `paper: none` is a stored value (a page with no paper of its
+own is plain); prefer `page.paper` and `page.paper_size` over hand edits.
+
 ## Text-style keys
 
 A notebook may carry its own text-style configuration in its `_node.toml`: `style_preset` (a
@@ -87,7 +92,9 @@ Write neither by hand; the Edit Styles dialog owns them (`crates/model/src/style
   `<div class="mermaid">` are also read, and NoteCraft writes `class="diagram"`.
 * To-do lines: a paragraph starting with `&#9744;` (open) or `&#9745;` (done).
 * Attachments: relative links such as `<img src="assets/diagram.png">`. Every file in `assets/`
-  is an attachment, linked or not.
+  is an attachment, linked or not. Picture alt text quotes `[` and `]`; a description ending in
+  backslashes carries the suffix `[[nc-alt-v2:terminal-backslash-run]]` so it round-trips. Prefer
+  `alt.set` over hand-editing that quoting (`docs/folder-format.md`).
 * Tables use `<br>` for a cell line break; `<br data-nc-break="crlf">` and `…="cr"` preserve
   the original break bytes.
 * Markdown subset: headings, paragraphs, bullet/numbered/task lists, block quotes, fenced code,

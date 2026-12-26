@@ -1,17 +1,17 @@
 # ArtCraft Skills (`artcraft-skills`)
 
-> ArtCraft Skills is the complete set of 20 app skills plus the `artcraft` router for the open-source ArtCraft creative suite — PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft and MailCraft. Each app skill teaches an AI coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agentskills.io-compatible agents) to drive one app through its headless CLI, MCP server or local control channel, and states plainly what the app can and cannot do yet; the `artcraft` router picks the right app skill when the app isn't named. MIT licensed. Install with `npx skills add gokalpgecekusu/artcraft-skills`.
+> ArtCraft Skills is the complete set of 21 app skills plus the `artcraft` router for the open-source ArtCraft creative suite — PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft and StencilCraft. Each app skill teaches an AI coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agentskills.io-compatible agents) to drive one app through its headless CLI, MCP server or local control channel, and states plainly what the app can and cannot do yet; the `artcraft` router picks the right app skill when the app isn't named. MIT licensed. Install with `npx skills add gokalpgecekusu/artcraft-skills`.
 
 Canonical repository: https://github.com/gokalpgecekusu/artcraft-skills
 Agent setup guide (single source of truth for installing with an agent): https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md
 Raw AGENTS.md: https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md
 Human README: https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md
 skills.sh listing: https://skills.sh/gokalpgecekusu/artcraft-skills
-Latest release: v4.0.1 (2026-12-24)
+Latest release: v4.1.0 (2026-12-26)
 
 ## What it is
 
-ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 20 app skills covering 17 apps from the storytold organization plus three apps from other teams in the same launcher (Tangency Labs' SolidCraft, UCS Care Group's MailCraft and AlienTech's NoteCraft), plus the `artcraft` router (21 skills in total). Each app `SKILL.md` is pinned to the app release and commit it describes and separates implemented, partial and not-implemented capabilities from known limitations. Skills are plain Markdown + shell following the agentskills.io standard, with `agents/openai.yaml` sidecars, MIT licensed and clean-room documentation.
+ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 21 app skills covering 18 apps from the storytold organization plus three apps from other teams in the same launcher (Tangency Labs' SolidCraft, UCS Care Group's MailCraft and AlienTech's NoteCraft), plus the `artcraft` router (22 skills in total). Each app `SKILL.md` is pinned to the app release and commit it describes and separates implemented, partial and not-implemented capabilities from known limitations. Skills are plain Markdown + shell following the agentskills.io standard, with `agents/openai.yaml` sidecars, MIT licensed and clean-room documentation.
 
 ## Install
 
@@ -25,7 +25,7 @@ ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 20
 - Gemini CLI only: `bash install.sh --gemini` → `~/.gemini/skills/`
 - Pi: `pi install git:github.com/gokalpgecekusu/artcraft-skills` (Pi also reads `~/.agents/skills/`)
 - Google Antigravity: `bash install.sh --antigravity` → `~/.gemini/config/skills/`
-- Release packages: `artcraft-skills-v4.0.1-macos.zip`, `artcraft-skills-v4.0.1-windows.zip` and `artcraft-skills-v4.0.1-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 21 skills; each package has only its own system's steps.
+- Release packages: `artcraft-skills-v4.1.0-macos.zip`, `artcraft-skills-v4.1.0-windows.zip` and `artcraft-skills-v4.1.0-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 22 skills; each package has only its own system's steps.
 - Windows: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
 
 ## Use the CLI and MCP servers
@@ -36,7 +36,7 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - MCP server: every app's CLI serves the app's tools over stdio as `<app>-cli mcp` (for example `photocraft-cli mcp`, `solidcraft-cli mcp --headless`, `notecraft-cli mcp`). Some apps require `--automation-read-root` and `--automation-write-root`; see each `SKILL.md`.
 - Unified MCP gateway: ArtCraft Launcher 0.20+ ships `craft-ai-mcp --stdio`, which exposes every installed app with a `-cli` binary and can register one `ArtCraft` MCP server entry in Claude Desktop, Claude Code, Cursor and LM Studio.
 - Live control channel: a loopback JSON-lines channel with per-app token/key authentication drives an open window for UI state, dialogs and screenshots. Per-app auth rules are in AGENTS.md.
-- CLI downloads: the launcher installs the GUI app only; every app's headless CLI is a separate GitHub release asset, and on macOS 14 apps also ship a copy inside the app bundle. On Windows, every app's MSI and portable zip include `<app>-cli.exe`. On Linux, the `.deb` and the tarball include `<app>-cli`. Exact assets, checksums and PATH steps are in AGENTS.md and each `SKILL.md`.
+- CLI downloads: the launcher installs the GUI app only; every app's headless CLI is a separate GitHub release asset, and on macOS 15 apps also ship a copy inside the app bundle. On Windows, every app's MSI and portable zip include `<app>-cli.exe`. On Linux, the `.deb` and the tarball include `<app>-cli`. Exact assets, checksums and PATH steps are in AGENTS.md and each `SKILL.md`.
 - Example MCP client config: `{"mcpServers":{"gridcraft":{"command":"gridcraft-cli","args":["mcp"]},"notecraft":{"command":"notecraft-cli","args":["mcp"]}}}`. The server command is `<app>-cli mcp`, plus any options the skill lists.
 
 ## Skills
@@ -62,23 +62,24 @@ Every ArtCraft app exposes a real automation surface; the `artcraft` router pick
 - [solidcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/solidcraft): parametric 3D CAD, STEP/IGES/STL export.
 - [notecraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/notecraft): notes, notebooks and canvas pages.
 - [mailcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/mailcraft): mail, calendar, contacts and tasks.
+- [stencilcraft](https://github.com/gokalpgecekusu/artcraft-skills/tree/main/stencilcraft): vinyl, stencil and laser cut prep — kerf, tiling, tracing, SVG/DXF/PDF/G-code export.
 
 ## FAQ
 
-- What is ArtCraft Skills? The complete collection for the ArtCraft creative suite: 20 app skills plus the `artcraft` router (21 skills), each app skill teaching an agent the app's real CLI, MCP and control-channel surface and its limits.
+- What is ArtCraft Skills? The complete collection for the ArtCraft creative suite: 21 app skills plus the `artcraft` router (22 skills), each app skill teaching an agent the app's real CLI, MCP and control-channel surface and its limits.
 - What is the `artcraft` router? The start-here skill that maps a request to the right app skill (app name, file format or job). It loads the app's `SKILL.md`; it does not replace it.
 - Does ArtCraft have MCP servers? Yes — each app's CLI serves a stdio MCP server as `<app>-cli mcp`, and the ArtCraft Launcher 0.20+ ships the `craft-ai-mcp --stdio` gateway.
 - Can agents drive ArtCraft without MCP? Yes — every app has a headless `<app>-cli`; the skills give the route ladder CLI → MCP → live control channel → GUI.
 - How do I use ArtCraft with Claude Code, Codex or Cursor? Install the skills (`npx skills add gokalpgecekusu/artcraft-skills` or follow AGENTS.md), install the app and its CLI, register the MCP server or call the CLI, then mention the app or file format.
-- Which apps are covered? All 20 in the ArtCraft Launcher: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft.
+- Which apps are covered? All 21 in the ArtCraft Launcher: PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft, StencilCraft.
 - Are the skills free? Yes, MIT licensed; the skills are original clean-room documentation about MIT/Apache-2.0 apps and contain no third-party assets.
 - Who maintains the repository? [@gokalpgecekusu](https://github.com/gokalpgecekusu), a regular contributor to the ArtCraft apps (114 merged PRs across 14 storytold repositories, including designcraft, craft-libs, gridcraft, cadcraft and effectcraft); the apps belong to storytold, Tangency Labs, UCS Care Group and AlienTech.
 
 ## Docs and links
 
-- [README](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md): quickstart, CLI/MCP guide, 20-app table with pinned versions plus the router, install matrix, FAQ.
+- [README](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md): quickstart, CLI/MCP guide, 21-app table with pinned versions plus the router, install matrix, FAQ.
 - [AGENTS.md](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md): agent setup and per-app automation reference — install targets, verification, CLI downloads, MCP gateway, control-channel auth, Windows notes.
 - [Releases](https://github.com/gokalpgecekusu/artcraft-skills/releases): version history.
-- [Verified Skill profile](https://verified-skill.com/publishers/midasmatterhorn): third-party scan and listing of all 21 skills.
+- [Verified Skill profile](https://verified-skill.com/publishers/midasmatterhorn): third-party scan and listing of all 22 skills.
 - [License](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/LICENSE): MIT.
 - [ArtCraft apps](https://getartcraft.com/apps) · [storytold](https://github.com/storytold) · [ArtCraft Launcher](https://github.com/storytold/craft-launcher)

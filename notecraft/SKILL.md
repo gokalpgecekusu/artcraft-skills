@@ -14,22 +14,22 @@ description: >-
   Word-style documents — that is wordcraft. Alpha, unstable format. Do not assume OneNote parity.
 ---
 
-Matches NoteCraft 0.0.42 (skill authored from its public source).
+Matches NoteCraft 0.0.43 (skill authored from its public source).
 
 # NoteCraft
 
 **Start here.** NoteCraft is alpha and OneNote-shaped: one HTML or CommonMark+GFM file per page
 plus `assets/`, in a plain folder tree with no database. Route: `notecraft-cli` (headless) →
-`notecraft-cli mcp` (stdio, 13 tools) → loopback control channel (30 methods) → GUI.
+`notecraft-cli mcp` (stdio, 10 tools headless; 13 defined) → loopback control channel (30 methods) → GUI.
 
 <!-- os:macos linux -->
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.42
+command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.43
 ```
 <!-- os:end -->
 <!-- os:windows -->
 ```powershell
-& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.42
+& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.43
 ```
 <!-- os:end -->
 
@@ -73,6 +73,13 @@ section is not implemented (see the next section).
   `--notebooks FOLDER` works on all of them, `--version` prints the version, and the exit status
   is 0 on success, 1 on an error or a failed check (`apps/notecraft-cli/src/main.rs` `run`,
   `HELP`).
+* **Caller confinement** — automation (`notecraft-cli mcp`, the control channel's
+  `engine.execute`) and headless sessions are confined to the notebooks folder: host-path
+  commands (`notebook.open`, `notebook.close`, `notebook.create folder=…`, `cloud.folders`,
+  `export.write`, `backup.now`, `backup.list`, `backup.restore`, `calendar.events`, `task.create`,
+  `page.attach`, `page.transcript`) are refused with an error; the local CLI (`notecraft-cli run`)
+  and the window may run them (`crates/engine/src/commands.rs` `host_path_command`,
+  `crates/engine/src/session.rs`).
 * **Loopback control channel** — `notecraft --control PORT` (`0` picks a free port;
   `NOTECRAFT_CONTROL_PORT` is the environment equivalent, `apps/notecraft/src/main.rs`). JSON lines
   over TCP on `127.0.0.1`; a 256-bit hex key is written to `control-key.local-PORT` beside the
@@ -84,14 +91,16 @@ section is not implemented (see the next section).
   undo/redo, theme, pointer click/move/press/release, key, copy/cut, text, paste, scroll, resize
   and screenshot.
 * **MCP server, stdio only** — `notecraft-cli mcp` (headless over the notebooks folder) or
-  `notecraft-cli mcp --connect PORT` (a running window). **13 tools defined**, of which **10 are
-  offered headless** and `inspect`, `close_dialog` and `screenshot` appear only with a window:
+  `notecraft-cli mcp --connect PORT` (a running window). **13 tools are defined in source**, of which
+  **10 are listed headless** (the built binary's `tools/list` count without a window) and `inspect`,
+  `close_dialog` and `screenshot` appear only with a window:
   `list_commands`, `execute`, `tree`, `search`, `read_page`, `write_page`, `new_notebook`,
   `new_node`, `check`, `open`, `inspect`, `close_dialog`, `screenshot` (`crates/mcp/src/tools.rs`
   `TOOLS`, `definitions`; `docs/mcp.md`). Protocol `2025-06-18`, also answering `2025-03-26` and
   `2024-11-05` (`crates/mcp/src/server.rs`). Resources: `notecraft://tree`,
   `notecraft://commands`, and the template `notecraft://page/{path}`. No HTTP transport, OAuth,
-  prompts or sampling.
+  prompts or sampling. `screenshot` with `path` saves only a new `.png` inside the notebooks
+  folder and never overwrites; without `path` it returns base64.
 * **Dialogs close over the channel** — `ui.dialog.close` (MCP `close_dialog` against a window)
   closes the open dialog as its own button would and names it; `ui.inspect` reports it in
   `dialog`. The **first-use wizard** covers the window and takes its clicks and keys until
@@ -146,10 +155,18 @@ section is not implemented (see the next section).
 * **15 kinds of paper** behind a page: none; four ruled spacings (narrow, college, standard,
   wide); four grid sizes; three dot sizes plus triangle dots; and NoteCraft's own ruled and
   squares, each with a paper colour and a rule-line colour (`page.paper`;
-  `crates/ui-egui/src/ribbon.rs` `RuleLines`).
+  `crates/ui-egui/src/ribbon.rs` `RuleLines`). A page with no paper of its own is plain;
+  `page.paper paper=none` writes `none` into the page, while an empty value clears it
+  (`crates/store/src/page.rs`).
 * TeX equations rendered natively (a KaTeX-style subset through RaTeX), Mermaid diagrams rendered
   in the page, and a code/source view of every file the page owns (`crates/math/`,
   `crates/diagram/`; `docs/feature-parity.md`).
+* **Inline calculator** — typing a sum and `=` at the end of an ordinary paragraph, then Space or
+  Enter, writes the answer after the `=`: `+ - * / ^` (also `×`, `÷`, `−`), brackets, postfix `%`,
+  `sqrt sin cos tan log ln abs round`, `pi` and `e`, in radians to 10 significant digits; one
+  Undo takes the answer back. Headings, lists, quotes, tables, code and equations never trigger
+  it, and plain numbers or non-finite sums give nothing (`crates/math/src/calc.rs`,
+  `crates/ui-egui/src/pageedit/calculator.rs`).
 * **Text styles and presets**: Home > Styles > More Styles > Edit Styles edits the 11 text styles
   (Page Title, Headings 1–6, Citation, Quote, Code, Normal), with built-in `Default` and
   `OneNote` presets plus user-saved ones, applied globally or to the active notebook; the choice
@@ -168,7 +185,7 @@ section is not implemented (see the next section).
   `double-arrow`, `parallelogram`, `trapezoid`, `pentagon`, `hexagon`, `octagon`, `axes`,
   `axes-3d`, `cube`, `cuboid`, `cylinder`, `cone`, `sphere`, `triangular-prism`,
   `triangular-pyramid` and `square-pyramid`. The last 16 are offered only through the case.
-  The first nine rack pens answer `Alt+1` to `Alt+9` (`crates/ink/src/shapes.rs`,
+  The first nine rack pens answer `Alt+1` to `Alt+9` and `Alt+0` returns to typing (`crates/ink/src/shapes.rs`,
   `crates/formats/src/ink.rs`, `crates/ui-egui/src/pencil_case.rs`,
   `crates/ui-egui/src/ribbon.rs`; `docs/gaps.md`).
 * Right-to-left text with per-page, per-line and per-run direction; a line that mixes the two
@@ -179,7 +196,8 @@ section is not implemented (see the next section).
   contrast checked by a test (`crates/ui-egui/src/theme.rs` `Theme::all`, `Accent::ALL`). The
   purple accent is retired, so `ui.theme accent=purple` fails.
 * Pasting reads clipboard HTML before plain text, so headings, marks, links, lists and tables
-  survive a paste, and a clipboard picture becomes a file beside the page; plain text that is
+  survive a paste, and a clipboard picture becomes a file beside the page (over 20,000 px a side
+  or 64,000,000 pixels is refused); plain text that is
   written in Markdown (headings, lists, quotes, code fences, GFM tables) is read as Markdown
   too — a tab between cells is never Markdown (spreadsheet rows still arrive as a table), and a
   lone `# ` line counts as a heading only when a blank line follows it, or once other Markdown
@@ -247,10 +265,10 @@ section is not implemented (see the next section).
 ### Platform, languages, themes
 
 * Release assets for **Windows x64** (MSI/portable), **Linux x64 and aarch64**
-  (deb/rpm/AppImage/flatpak/pkg.tar.zst/tar.gz), **FreeBSD x86_64**, **macOS** (aarch64/x86_64 DMG and CLI zip) and
-  **Android arm64** (APK); a browser WASM demo runs at notecraft.cloud/demo (`README.md`
-  "Downloads" lists the files; `.github/workflows/nightly-release.yml` names the URL and every
-  required asset; `android/`).
+  (deb/rpm/AppImage/flatpak/pkg.tar.zst/tar.gz), **macOS** (aarch64/x86_64 DMG and CLI zip) and
+  **Android arm64** (APK); the repo also documents a **FreeBSD x86_64** portable build
+  (`packaging/freebsd/package.sh`), and a browser WASM demo runs at notecraft.cloud/demo
+  (`README.md` "Downloads"; `.github/workflows/nightly-release.yml`; `android/`).
 * The browser build comes from a patch pipeline outside the workspace (`.github/web-build/`,
   `docs/gaps.md`), not an in-tree wasm target; the demo keeps files only in the tab.
 * **Interface languages**: 22 translated locales (ar, de, es, fa, fi, fr, he, hi, hu, it, ja, ka, ko,
@@ -278,14 +296,20 @@ section is not implemented (see the next section).
   table, picture or horizontal rule cannot be edited in place, only the blocks around it; some
   selections that cross lines or markup are refused rather than changed. Tab does not indent a
   plain paragraph; only list items indent (`docs/gaps.md`).
+* **Inline calculator is partial**: ordinary paragraphs only; no units, percent of a number, or
+  hours; the answer is plain text and does not follow later edits to its sum, and there is no
+  engine command for it (`docs/feature-parity.md`; `crates/math/src/calc.rs`).
 * **Typography**: egui bundles no bold or italic face (colour/slant stands in); installed-font
   family selection is in progress, bold/italic faces are not loaded, and Add Font does not
   register fonts with Windows (`docs/gaps.md`).
 * **Bold/italic/underline/subscript states are partial**: some selections across lines or markup
   are refused and reported instead of changed (`docs/gaps.md`).
 * **Maths and diagrams are young**: TeX is a KaTeX-compatible subset (no packages, `\ce`, TikZ or
-  visual formula editor); Mermaid is a pinned young renderer, refuses graphs over 150 lines, and
-  offers no zoom, pan or "save diagram as picture" (`docs/gaps.md`).
+  visual formula editor); formulas past 4000 characters or nested deeper than 40 braces/environments,
+  or defining macros, go to the fallback subset engine, which past 4000 characters or 48 levels
+  cuts the drawing with a trailing ellipsis while keeping the stored source (`crates/math/src/tex.rs`,
+  `parse.rs`); Mermaid is a pinned young renderer, refuses graphs over 150 lines, and offers no
+  zoom, pan or "save diagram as picture" (`docs/gaps.md`).
 * **RTL is partial**: Arabic/Hebrew/Persian/Urdu render and a mixed line follows the Unicode
   algorithm, but the window is not mirrored, the direction isolates the Run buttons write are
   kept in the page and not yet honoured when it is drawn, a right-to-left title shows its words
@@ -362,16 +386,34 @@ its tree still matches the manifest recorded when it was installed
 <!-- os:macos -->
 **Get the CLI.** The macOS app carries it at
 `/Applications/NoteCraft.app/Contents/MacOS/notecraft-cli`. Without the app, take the release asset
-`NoteCraft-cli-<version>-macos-<arch>.zip` (check `SHA256SUMS.txt`, then onto `PATH`). `<arch>`
+`NoteCraft-cli-<version>-macos-<arch>.zip`. `<arch>`
 is `aarch64` on Apple silicon (`uname -m` prints `arm64`) and `x86_64` on Intel. The zip unpacks
 into a folder of the same name that holds `notecraft-cli` (`packaging/OSX/package.sh`).
-`notecraft-cli --version` prints `notecraft-cli 0.0.42`.
+
+```sh
+V=0.0.43
+[ "$(uname -m)" = "arm64" ] && ARCH=aarch64 || ARCH=x86_64
+A="NoteCraft-cli-$V-macos-$ARCH.zip"
+REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
+mkdir -p "$HOME/Downloads/notecraft-cli" && cd "$HOME/Downloads/notecraft-cli"
+curl -fLO "$REL/$A" && curl -fLO "$REL/SHA256SUMS.txt"
+want=$(grep -F "$A" SHA256SUMS.txt | awk '{print $1}' | head -1)
+got=$(shasum -a 256 "$A" | awk '{print $1}')
+[ -n "$want" ] && [ "$want" = "$got" ] || { echo "checksum MISMATCH, stop"; exit 1; }
+mkdir -p "$V" && unzip -oq "$A" -d "$V"
+CLI=$(find "$PWD/$V" -name notecraft-cli -type f -perm -u+x | head -1)
+"$CLI" --version
+mkdir -p "$HOME/.local/bin" && ln -s "$CLI" "$HOME/.local/bin/notecraft-cli"   # fails if that name exists
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+`notecraft-cli --version` prints `notecraft-cli 0.0.43`.
 <!-- os:end -->
 <!-- os:linux -->
 **Get the CLI.** Use the installed copy first. The deb and rpm put it at `/usr/bin/notecraft-cli`:
 
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.42
+command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.43
 ```
 
 The Flatpak ships only the window, not the CLI
@@ -380,7 +422,7 @@ window (`packaging/linux/AppRun`). With those, or without an install, use the ta
 both programs in `bin/`:
 
 ```sh
-V=0.0.42; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.0.43; ARCH=$(uname -m)   # x86_64 or aarch64
 A="notecraft-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/notecraft-cli" && cd "$HOME/Downloads/notecraft-cli"
@@ -405,14 +447,14 @@ does not add the folder to `PATH` (`packaging/windows/notecraft.wxs`):
 
 ```powershell
 $cli = "$env:ProgramFiles\NoteCraft\notecraft-cli.exe"
-& $cli --version                                  # notecraft-cli 0.0.42
+& $cli --version                                  # notecraft-cli 0.0.43
 ```
 
 Without installing, use the portable zip, which holds the app and the CLI
 (`packaging/windows/package.ps1`):
 
 ```powershell
-$v = '0.0.42'; $a = "notecraft-$v-windows-x64-portable.zip"
+$v = '0.0.43'; $a = "notecraft-$v-windows-x64-portable.zip"
 $rel = "https://github.com/AlienTechSoftware/notecraft/releases/download/v$v"
 $dir = "$HOME\Downloads\notecraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
@@ -536,7 +578,8 @@ with page "Untitled page" (`empty=true` skips both). A page path is its folder p
 the notebooks folder (`work/projects/plan`). Editing flow: `tree.read` → `page.load` → change the
 body → `page.save` → `tree.refresh`/`search.query` to verify. Export flow: `export.prepare`
 (review, writes nothing) → `export.write folder=…` (writes a new folder, never overwrites) or
-`export.cancel`. Import flow: `import onenote`/`import joplin`/`import obsidian` with `--to`, `--format` and
+`export.cancel`; `export.write` needs the local CLI or window because automation refuses its host
+path. Import flow: `import onenote`/`import joplin`/`import obsidian` with `--to`, `--format` and
 `--dry-run`.
 
 <!-- os:macos -->
@@ -554,8 +597,9 @@ body → `page.save` → `tree.refresh`/`search.query` to verify. Export flow: `
 `Cmd+K` insert or edit a link at the caret, `Option+Cmd+=/-/0` page zoom, `F11` full-page view,
 `Cmd+Shift+=`/`Cmd+=` superscript/subscript in page text, `Fn+Delete` at the end of a text block
 joins the next one,
-`Ctrl+F1` fold the ribbon, `Option`/`F10` key tips, `Option+1..9` pick the first nine rack pens
-(`docs/keyboard-shortcuts.md`; `crates/ui-egui/src/ribbon.rs`).
+`Ctrl+F1` fold the ribbon, `Option`/`F10` key tips, `Option+1..9` pick the first nine rack pens,
+`Option+0` returns to typing (`docs/keyboard-shortcuts.md`; `crates/ui-egui/src/ribbon.rs`,
+`crates/ui-egui/src/app.rs`).
 
 **Read next when the job needs it.** `references/commands.md` — every command id and its required
 parameters, for scripting `run`/`execute`; `references/automation-surface.md` — CLI verbs, MCP
@@ -572,8 +616,15 @@ metadata and box markup, before editing page files by hand.
   after the front matter. Writing the wrong format mangles the page. Keep `<meta>`/front-matter
   keys intact; unknown keys are preserved by the app but not by hand edits.
 * **Stay inside the notebooks folder.** The engine resolves and confines paths for both the CLI
-  and MCP; the only exceptions are deliberate full-folder parameters (`notebook.open`,
-  `notebook.create folder=…`, `backup.now folder=…`) run through `execute` (`docs/mcp.md`).
+  and MCP. Automation over MCP or the control channel's `engine.execute` runs as a non-local
+  caller and refuses every host-path command (`notebook.open`, `notebook.close`,
+  `notebook.create folder=…`, `cloud.folders`, `export.write`, `backup.now`, `backup.list`,
+  `backup.restore`, `calendar.events`, `task.create`, `page.attach`, `page.transcript`); run those
+  through the local `notecraft-cli run` or the window instead (`crates/engine/src/commands.rs`
+  `host_path_command`, `crates/engine/src/session.rs`). `docs/mcp.md` still lists older exceptions.
+* **Screenshots stay in the notebooks folder.** MCP `screenshot` / control `ui.screenshot` with
+  `path` writes a new `.png` inside the notebooks folder and never overwrites; omit `path` for
+  base64.
 * **Deleting is deliberate.** There is no delete tool; use `execute` with `node.delete` (recycle
   bin) or `recycle.purge` (permanent), and only with explicit user intent. Inside a protected
   section `node.delete` deletes permanently instead of recycling; pass
@@ -601,13 +652,13 @@ metadata and box markup, before editing page files by hand.
 ## Verification protocol
 
 <!-- os:macos linux -->
-1. **Version first.** `notecraft --version` prints `notecraft 0.0.42` and
-   `notecraft-cli --version` prints `notecraft-cli 0.0.42`. `--version` prints and exits, no
+1. **Version first.** `notecraft --version` prints `notecraft 0.0.43` and
+   `notecraft-cli --version` prints `notecraft-cli 0.0.43`. `--version` prints and exits, no
    window. If a version differs from the pin, the installed build wins: re-read
    `notecraft-cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->
 <!-- os:windows -->
-1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.42`. The GUI is a windowed
+1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.43`. The GUI is a windowed
    program and may show no output. If the version differs from the pin, the installed build wins:
    re-read `& $cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->
@@ -652,7 +703,8 @@ metadata and box markup, before editing page files by hand.
    `<meta name="notecraft:…">` keys and body (`index.html`), with `assets/` beside it; copy the
    folder, `check` the copy and compare the tree.
 5. **Export and print are review steps.** `export.prepare` writes nothing; `export.write folder=…`
-   into a fresh folder, reopen it as a notebook and compare the tree. For Print to NoteCraft, drop
+   into a fresh folder through the local CLI or window (not MCP/control), reopen it as a notebook
+   and compare the tree. For Print to NoteCraft, drop
    a PDF in `send-to-notecraft` and confirm a printout page appears — intake needs the window
    (GUI-side).
 6. **Back up before bulk edits** (`backup.*` or any folder sync) and record the version with every

@@ -1,0 +1,3 @@
+interface:
+  display_name: "StencilCraft"
+  short_description: "Vinyl, stencil and laser cut prep: kerf, tiling, tracing, SVG/DXF/PDF/G-code export, 195-command CLI/MCP registry"

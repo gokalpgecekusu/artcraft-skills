@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1000 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d">
-  <title id="t">Paste one line, get 21 skills</title>
-  <desc id="d">A speech bubble says: Read AGENTS.md and install the ArtCraft skills. The twenty ArtCraft app icons gather beside it.</desc>
+  <title id="t">Paste one line, get 22 skills</title>
+  <desc id="d">A speech bubble says: Read AGENTS.md and install the ArtCraft skills. The twenty-one ArtCraft app icons gather beside it.</desc>
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #000; }
     .h { font-size: 52px; font-weight: 800; letter-spacing: -1.4px; }
@@ -10,7 +10,7 @@
     @media (prefers-reduced-motion: reduce) { .i { animation: none; } }
   </style>
   <rect width="1000" height="332" rx="18" fill="#FFCB05"/>
-  <text class="h" x="36" y="72">Paste one line,<tspan x="36" dy="49">get 21 skills</tspan></text>
+  <text class="h" x="36" y="72">Paste one line,<tspan x="36" dy="49">get 22 skills</tspan></text>
   <path d="M58 154 H514 a22 22 0 0 1 22 22 V204 L580 226 L536 242 V276 a22 22 0 0 1 -22 22 H58 a22 22 0 0 1 -22 -22 V176 a22 22 0 0 1 22 -22 Z" fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
   <text class="p" x="64" y="216">Read AGENTS.md and install</text>
   <text class="p" x="64" y="260">the ArtCraft skills.</text>
