@@ -14,7 +14,7 @@ description: >-
   Word-style documents — that is wordcraft. Alpha, unstable format. Do not assume OneNote parity.
 ---
 
-Matches NoteCraft 0.0.44 (skill authored from its public source).
+Matches NoteCraft 0.0.45 (skill authored from its public source).
 
 # NoteCraft
 
@@ -24,12 +24,12 @@ plus `assets/`, in a plain folder tree with no database. Route: `notecraft-cli` 
 
 <!-- os:macos linux -->
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.44
+command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.45
 ```
 <!-- os:end -->
 <!-- os:windows -->
 ```powershell
-& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.44
+& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.45
 ```
 <!-- os:end -->
 
@@ -39,8 +39,8 @@ format 0 and no `.one` writer — never promise OneNote parity, OneNote export o
 
 ## Overview
 
-NoteCraft is an open-source, clean-room reimplementation of Microsoft OneNote's notebook
-experience, written in pure Rust with an egui/eframe window (`README.md`, `Cargo.toml`). A
+NoteCraft is an open-source, clean-room note-taking and organization app with a OneNote-shaped
+notebook model, written in pure Rust with an egui/eframe window (`README.md`, `Cargo.toml`). A
 notebook, section group, section and page are all **plain folders** on disk: pages are one HTML
 or CommonMark+GFM file plus an `assets/` folder, with no database, account or NoteCraft server
 (`docs/folder-format.md`). It is a **community** app in the ArtCraft launcher catalog (publisher
@@ -152,13 +152,18 @@ section is not implemented (see the next section).
 ### Writing and page content
 
 * Block-based editing in the page's finished look, with autosave through a temporary file and a
-  rename; pages over 50 MB and attachments over 512 MB are refused (`README.md`;
+  rename (a page file that is a link is written in place); pages over 50 MB and attachments over
+  512 MB are refused (`README.md`;
   `crates/store/src/page.rs` `MAX_PAGE_BYTES`, `assets.rs` `MAX_ASSET_BYTES`).
 * Headings, paragraphs, bold/italic/underline/strikethrough, links, quotes, lists, task boxes,
   code blocks, tables with cell editing/merge/shading, inline images and file attachments
   (`crates/formats/src/markdown.rs`, `html.rs`; `docs/feature-parity.md`). Lists take **22 named
   bullet styles and 8 numbering styles** (decimal, alpha and Roman, plain or parenthesised),
   stored by style name (`crates/formats/src/list_style.rs` `BULLETS`, `NUMBERINGS`).
+* **Several lines in a table cell**: Enter or Alt+Enter starts a new line in the cell, and pasted
+  lines stay lines of that cell; a pasted list or picture goes under the table, with everything
+  after it. On disk the break is `<br>` (`crates/ui-egui/src/pageedit.rs` `inline_paste_spans`;
+  `docs/gaps.md`).
 * **12 built-in tags** (To Do, Important, Question, Remember, Definition, Highlight, Contact,
   Address, Phone, Website, Idea, Critical) stored as plain text plus custom tags
   (`crates/model/src/tag.rs` `Tag::ALL`).
@@ -179,7 +184,7 @@ section is not implemented (see the next section).
   `crates/ui-egui/src/pageedit/calculator.rs`).
 * **Text styles and presets**: Home > Styles > More Styles > Edit Styles edits the 11 text styles
   (Page Title, Headings 1–6, Citation, Quote, Code, Normal), with built-in `Default` and
-  `OneNote` presets plus user-saved ones, applied globally or to the active notebook; the choice
+  `Classic` (id `onenote`) presets plus user-saved ones, applied globally or to the active notebook; the choice
   lives in settings (`style_presets`, `style_preset`, `style_overrides`) and per-notebook
   overrides in the notebook's `_node.toml` — there is no engine command for it
   (`crates/model/src/styles.rs`, `crates/ui-egui/src/editstyles.rs`,
@@ -203,6 +208,12 @@ section is not implemented (see the next section).
   The first nine rack pens answer `Alt+1` to `Alt+9` and `Alt+0` returns to typing (`crates/ink/src/shapes.rs`,
   `crates/formats/src/ink.rs`, `crates/ui-egui/src/pencil_case.rs`,
   `crates/ui-egui/src/ribbon.rs`; `docs/gaps.md`).
+* **A drawing over 16 MiB or 20,000 strokes cannot be saved**: the page keeps its last saved ink,
+  and the desktop window shows an `ink-too-large` dialog and keeps a recovery copy in
+  `ink-recovery` beside the settings file (no password; none for a protected section). While the
+  ink is unsaved, `engine.execute` refuses commands other than `export.*` and `app.quit` does not
+  close the window; `ui.dialog.close` closes the dialog and leaves the ink unsaved
+  (`crates/ink/src/svg.rs` `MAX_BYTES`, `crates/ui-egui/src/app/ink_recovery.rs`; `docs/gaps.md`).
 * Right-to-left text with per-page, per-line and per-run direction; a line that mixes the two
   directions is laid out by the Unicode algorithm, so a number inside Arabic keeps its digits in
   order, while the window itself is not mirrored (`crates/formats/src/render.rs`; `docs/gaps.md`
@@ -216,7 +227,9 @@ section is not implemented (see the next section).
   written in Markdown (headings, lists, quotes, code fences, GFM tables) is read as Markdown
   too — a tab between cells is never Markdown (spreadsheet rows still arrive as a table), and a
   lone `# ` line counts as a heading only when a blank line follows it, or once other Markdown
-  marks are present — while Paste > Keep text only pastes the text as it is; RTF and copied file
+  marks are present — while Paste > Keep text only pastes the text as it is; in a paste of
+  several lines, a line starting `[ ]`, `[x]` or a ballot box is a to-do, and copied list lines
+  keep their marks; RTF and copied file
   lists are not read (`crates/ui-egui/src/clipboard.rs`, `crates/ui-egui/src/pageedit.rs`
   `pasted`, `crates/formats/src/pasted_text.rs`; `docs/gaps.md`).
 * Search across every page of every open notebook, tag search across scopes, optional spoken-word
@@ -228,7 +241,8 @@ section is not implemented (see the next section).
   `crates/store/src/backup.rs`).
 * OCR of printed text in pictures and ink with local `ocrs` models, used for search and copying;
   alt text can be written per picture (**partial**: needs model files, handwriting is read less
-  reliably; `ocr.refresh`, `ocr.text`, `alt.set`; `crates/ocr/`).
+  reliably, and a picture over 64,000,000 pixels is not read; `ocr.refresh`, `ocr.text`,
+  `alt.set`; `crates/ocr/`).
 * Optional **voice** feature for local reviewed dictation (**partial**: the desktop packages are
   built with the microphone path in, a plain `cargo build` has none, and recognition plus device
   behaviour are unverified; `voice.*`, `Cargo.toml` feature `voice`, `crates/voice-core/`,
@@ -245,7 +259,9 @@ section is not implemented (see the next section).
   (`crates/import/tests/styles_import.rs`).
 * **Imports Joplin** `.jex` archives: notebooks → notebooks, folders → sections, notes → pages,
   resources → `assets/`. Only regular tar entries are read, so a symlink or hardlink entry in an
-  archive from elsewhere is skipped, never followed, and the source is only read
+  archive from elsewhere is skipped, never followed, and the source is only read. The report names
+  each skipped item: folders nested more than 64 deep are left out, a notebook that fails does not
+  stop the others, and folders in a parent cycle become top-level notebooks
   (`crates/import/src/joplin.rs`; `notecraft-cli import joplin --help`).
 * **Imports Obsidian vaults**: `notecraft-cli import obsidian VAULT` (or File > Open > Import
   Obsidian vault) makes the vault one notebook named after its folder: a folder of notes becomes
@@ -254,7 +270,8 @@ section is not implemented (see the next section).
   page, embedded or linked pictures and files are copied into the page's `assets/` folder,
   front matter and `%%comments%%` are left out, hidden folders (such as `.obsidian` and
   `.trash`) are skipped, and files a note names that are not in the vault are listed in
-  `missing-files.txt` in the notebook; the vault is only read
+  `missing-files.txt` in the notebook; the vault is only read. Folders nested more than 64 deep
+  are left out and named in the report
   (`crates/import/src/obsidian.rs`; `notecraft-cli import obsidian --help`).
 * **Imports images and files**: PNG, JPEG, GIF and WebP; JPEG XL is decoded, never written
   (`Cargo.toml` `image`, `jxl-oxide`; `docs/gaps.md`).
@@ -281,15 +298,15 @@ section is not implemented (see the next section).
 ### Platform, languages, themes
 
 * Release assets for **Windows x64** (MSI/portable), **Linux x64 and aarch64**
-  (deb/rpm/AppImage/flatpak/pkg.tar.zst/tar.gz), **macOS** (aarch64/x86_64 DMG and CLI zip) and
-  **Android arm64** (APK); the repo also documents a **FreeBSD x86_64** portable build
-  (`packaging/freebsd/package.sh`), and a browser WASM demo runs at notecraft.cloud/demo
+  (deb/rpm/AppImage/flatpak/pkg.tar.zst/tar.gz), **macOS** (aarch64/x86_64 DMG and CLI zip),
+  **Android arm64** (APK) and **FreeBSD x86_64** (portable tar.gz,
+  `packaging/freebsd/package.sh`), and a browser WASM demo runs at notecraft.cloud/demo
   (`README.md` "Downloads"; `.github/workflows/nightly-release.yml`; `android/`).
 * The browser build comes from a patch pipeline outside the workspace (`.github/web-build/`,
   `docs/gaps.md`), not an in-tree wasm target; the demo keeps files only in the tab.
 * **Interface languages**: 22 translated locales (ar, de, es, fa, fi, fr, he, hi, hu, it, ja, ka, ko,
-  nl, pl, pt-BR, ru, sv, tr, uk, ur, zh) plus English and two pseudo-locales (`en-XA`, `ar-XB`),
-  so `i18n/` holds 25 `.tsv` catalogs (`crates/ui-egui/src/i18n.rs` `EMBEDDED`, `OFFERED`); the
+  nl, pl, pt-BR, ru, sv, tr, uk, ur, zh) plus English,
+  so `i18n/` holds 23 `.tsv` catalogs (`crates/ui-egui/src/i18n.rs` `EMBEDDED`, `OFFERED`); the
   Automatic choice shows the system language it stands for (`crates/ui-egui/src/language_flag.rs`).
   Georgian has its own face, `NotoSansGeorgian.ttf` (`crates/text/src/lib.rs`).
 
@@ -310,7 +327,7 @@ section is not implemented (see the next section).
   note embeds (they become links), canvases and the vault's attachment-folder setting are not
   carried (`docs/gaps.md` "Import is not finished").
 * **Editing edges**: a page whose markup the writer cannot reproduce opens **read-only**; a
-  table, picture or horizontal rule cannot be edited in place, only the blocks around it; some
+  horizontal rule is only moved or deleted with the blocks around it; some
   selections that cross lines or markup are refused rather than changed. Tab does not indent a
   plain paragraph; only list items indent (`docs/gaps.md`).
 * **Inline calculator is partial**: ordinary paragraphs only; no units, percent of a number, or
@@ -363,8 +380,9 @@ section is not implemented (see the next section).
   (`.github/workflows/nightly-release.yml`, `packaging/OSX/package.sh` `sign`).
 <!-- os:end -->
 <!-- os:linux -->
-* **Signing**: the Linux files are **not signed** (`.github/workflows/nightly-release.yml`). Check
-  every download against `SHA256SUMS.txt`.
+* **Signing**: the Linux files are **not code-signed** (`.github/workflows/nightly-release.yml`). Check
+  every download against `SHA256SUMS.txt`. The release also ships a GPG signature for that list,
+  `SHA256SUMS.txt.asc`, and its key, `notecraft-linux-signing.public.asc`.
 <!-- os:end -->
 <!-- os:windows -->
 * **Signing**: the Windows files are **not signed**, so SmartScreen may warn
@@ -392,7 +410,8 @@ check a download against `SHA256SUMS.txt`.
 <!-- os:end -->
 <!-- os:windows -->
 The release file is `notecraft-<version>-windows-x64.msi` (x64 only). It installs for all users
-into `C:\Program Files\NoteCraft\` and adds Start Menu and desktop shortcuts that run
+into `C:\Program Files\NoteCraft\` and adds a Start Menu shortcut and, unless turned off (an
+installer checkbox, or `DESKTOPSHORTCUT=0` for a silent install), a desktop shortcut to
 `notecraft.exe` (`packaging/windows/notecraft.wxs`). Launch it from a shortcut, or run
 `Start-Process "$env:ProgramFiles\NoteCraft\notecraft.exe"`.
 <!-- os:end -->
@@ -412,7 +431,7 @@ is `aarch64` on Apple silicon (`uname -m` prints `arm64`) and `x86_64` on Intel.
 into a folder of the same name that holds `notecraft-cli` (`packaging/OSX/package.sh`).
 
 ```sh
-V=0.0.44
+V=0.0.45
 [ "$(uname -m)" = "arm64" ] && ARCH=aarch64 || ARCH=x86_64
 A="NoteCraft-cli-$V-macos-$ARCH.zip"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
@@ -428,22 +447,29 @@ mkdir -p "$HOME/.local/bin" && ln -s "$CLI" "$HOME/.local/bin/notecraft-cli"   #
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-`notecraft-cli --version` prints `notecraft-cli 0.0.44`.
+`notecraft-cli --version` prints `notecraft-cli 0.0.45`.
 <!-- os:end -->
 <!-- os:linux -->
 **Get the CLI.** Use the installed copy first. The deb and rpm put it at `/usr/bin/notecraft-cli`:
 
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.44
+command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.45
 ```
 
 The Flatpak ships only the window, not the CLI
-(`packaging/linux/flatpak/com.alientechsoftware.notecraft.bundle.yml`), and the AppImage starts the
-window (`packaging/linux/AppRun`). With those, or without an install, use the tarball, which holds
-both programs in `bin/`:
+(`packaging/linux/flatpak/com.alientechsoftware.notecraft.bundle.yml`). The AppImage starts the
+window, and runs the CLI when called through a link named `notecraft-cli`
+(`packaging/linux/AppRun`):
 
 ```sh
-V=0.0.44; ARCH=$(uname -m)   # x86_64 or aarch64
+# use the real AppImage path; it must be executable
+mkdir -p "$HOME/.local/bin" && ln -s /path/to/notecraft.AppImage "$HOME/.local/bin/notecraft-cli"
+```
+
+With the Flatpak, or without an install, use the tarball, which holds both programs in `bin/`:
+
+```sh
+V=0.0.45; ARCH=$(uname -m)   # x86_64 or aarch64
 A="notecraft-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/notecraft-cli" && cd "$HOME/Downloads/notecraft-cli"
@@ -468,14 +494,14 @@ does not add the folder to `PATH` (`packaging/windows/notecraft.wxs`):
 
 ```powershell
 $cli = "$env:ProgramFiles\NoteCraft\notecraft-cli.exe"
-& $cli --version                                  # notecraft-cli 0.0.44
+& $cli --version                                  # notecraft-cli 0.0.45
 ```
 
 Without installing, use the portable zip, which holds the app and the CLI
 (`packaging/windows/package.ps1`):
 
 ```powershell
-$v = '0.0.44'; $a = "notecraft-$v-windows-x64-portable.zip"
+$v = '0.0.45'; $a = "notecraft-$v-windows-x64-portable.zip"
 $rel = "https://github.com/AlienTechSoftware/notecraft/releases/download/v$v"
 $dir = "$HOME\Downloads\notecraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
@@ -581,7 +607,7 @@ From a working folder that holds `Cargo.toml` or
 ```
 <!-- os:end -->
 <!-- os:linux -->
-With the tarball, give the full path of `notecraft-cli` as the command.
+With the tarball or an AppImage link, give the full path of `notecraft-cli` as the command.
 <!-- os:end -->
 <!-- os:windows -->
 ```json
@@ -676,13 +702,13 @@ metadata and box markup, before editing page files by hand.
 ## Verification protocol
 
 <!-- os:macos linux -->
-1. **Version first.** `notecraft --version` prints `notecraft 0.0.44` and
-   `notecraft-cli --version` prints `notecraft-cli 0.0.44`. `--version` prints and exits, no
+1. **Version first.** `notecraft --version` prints `notecraft 0.0.45` and
+   `notecraft-cli --version` prints `notecraft-cli 0.0.45`. `--version` prints and exits, no
    window. If a version differs from the pin, the installed build wins: re-read
    `notecraft-cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->
 <!-- os:windows -->
-1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.44`. The GUI is a windowed
+1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.45`. The GUI is a windowed
    program and may show no output. If the version differs from the pin, the installed build wins:
    re-read `& $cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->

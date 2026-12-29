@@ -13,7 +13,7 @@ description: >-
   for the app skill itself: load the matching SKILL.md before acting.
 ---
 
-Matches ArtCraft Skills 4.1.2 (router, 2026-12-27).
+Matches ArtCraft Skills 4.1.3 (router, 2026-12-29).
 
 # ArtCraft Skills
 

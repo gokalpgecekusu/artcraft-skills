@@ -335,7 +335,7 @@ Authentication differs per app — check the app's SKILL.md before connecting:
 - **SolidCraft**: `SOLIDCRAFT_CONTROL_TOKEN` or the app's token file for that port (the token
   is scoped to the port the app opened; 32 random bytes, 64 hex, `SOLIDCRAFT_CONTROL_DIR`, loopback
   only, 16 connections, 16 MiB lines, **off on a new install**, port 27878). The control channel
-  documents **107 method/command ids** (unique ids across the tables in `docs/control-protocol.md`);
+  documents **115 method/command ids** (unique ids across the tables in `docs/control-protocol.md`);
   among them `ui.describe` (settled UI tree, stable node ids, host capabilities) and `ui.intent`
   (post a node activation or a batch to the desktop intent queue), and `control/current.port` is
   written atomically with 0600/0700 permissions. The app ID is `io.tangencylabs.solidcraft` (it was

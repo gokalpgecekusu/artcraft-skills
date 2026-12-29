@@ -96,7 +96,9 @@ Write neither by hand; the Edit Styles dialog owns them (`crates/model/src/style
   backslashes carries the suffix `[[nc-alt-v2:terminal-backslash-run]]` so it round-trips. Prefer
   `alt.set` over hand-editing that quoting (`docs/folder-format.md`).
 * Tables use `<br>` for a cell line break; `<br data-nc-break="crlf">` and `…="cr"` preserve
-  the original break bytes.
+  the original break bytes. Keep a break outside inline code and maths: end the span before it and
+  start again after it, or the tag reads back as part of its words
+  (`crates/formats/src/render.rs` `break_code_at_lines`).
 * Markdown subset: headings, paragraphs, bullet/numbered/task lists, block quotes, fenced code,
   tables, rules, images, bold, italic, strikethrough, inline code, links. Font size uses
   `<span style="font-size: Npt">` with N from 8 to 72.
@@ -138,7 +140,11 @@ Deleting or rewriting these by hand loses versions, recovery or a protected sect
 
 * Page file over **50 MiB** refused; attachment over **512 MiB** refused.
 * Pages are written to a temp file and renamed over the original, so a crash cannot leave half a
-  page.
+  page. A page file that is a symbolic link is instead written in place through the link, so a
+  crash can cut it short (page versions are the way back); a link pointing outside its notebook
+  is refused (`crates/store/src/page.rs` `linked_page_file`).
+* A drawing over **16 MiB** or **20,000 strokes** is not saved; the last saved ink stays
+  (`crates/ink/src/svg.rs`).
 * Export refuses more than **4096 files**, **256 MiB**, depth **64**, symlinks, or references
   outside the exported scope (`crates/store/src/export.rs`).
 * A page with the same `id` as another in the notebook is a `check` problem; never invent ids by

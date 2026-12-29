@@ -51,6 +51,13 @@ notecraft-cli commands | run ID key=value ... | tree | check NOTEBOOK | search T
   `%%comments%%` are dropped, hidden folders are skipped, and missing files are listed in
   `missing-files.txt` in the notebook. The vault is only read
   (`crates/import/src/obsidian.rs`; `notecraft-cli import obsidian --help`).
+* The Joplin and Obsidian reports name each skipped item, and the import exits 1 when anything was
+  skipped for a reason other than already being there. Folders nested more than 64 deep are left
+  out. Obsidian `--existing replace` keeps the old notebook when anything was skipped. Joplin
+  withholds the replacement of a notebook with notes past that depth; without a replacement it
+  keeps the rest under a `Joplin partial ...` title, and a rerun of the same source refuses that
+  notebook until the partial copy is removed, unless `--existing keep`
+  (`crates/import/src/joplin.rs`, `obsidian.rs`; `apps/notecraft-cli/src/main.rs`).
 * `check` exits 1 on any problem and reports missing/duplicate ids, broken names, conflict copies
   and over-long paths.
 
@@ -74,6 +81,11 @@ Client entry:
 ```json
 {"mcpServers":{"notecraft":{"command":"C:\\Program Files\\NoteCraft\\notecraft-cli.exe","args":["mcp"]}}}
 ```
+<!-- os:end -->
+
+<!-- os:linux -->
+The AppImage runs `notecraft-cli` when called through a link of that name; give the link's full
+path as the command (`packaging/linux/AppRun`; `docs/mcp.md`).
 <!-- os:end -->
 
 Transport: JSON-RPC 2.0 over stdin/stdout, one object per line; stdout carries only protocol
@@ -191,7 +203,7 @@ Methods:
 | `ui.key` | `key` (egui key name), modifiers | a key press |
 | `ui.copy`, `ui.cut` | none | send copy or cut as Ctrl+C / Ctrl+X does (the desktop window's own events) |
 | `ui.text` | `text` | typed into the focused widget |
-| `ui.paste` | `text` | paste as a paste event (tab-separated text becomes a table; plain text written in Markdown is read as Markdown) |
+| `ui.paste` | `text` | paste as a paste event (tab-separated text becomes a table; plain text written in Markdown is read as Markdown; among several lines, `[ ]`/`[x]` lines become to-dos; in a table cell, plain lines stay in the cell) |
 | `ui.scroll` | `y`, `x`, `shift` | scroll the canvas |
 | `ui.resize` | `width`, `height` | window size |
 | `ui.screenshot` | `path` (optional) | a new `.png` inside the notebooks folder, never overwriting; without `path`, base64 |

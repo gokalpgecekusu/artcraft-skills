@@ -314,7 +314,7 @@ GUI flags: `--control PORT`, `--control-token TOKEN`, `--control-token-file PATH
 | Command | What it does |
 |---|---|
 | `info FILE` | JSON: slides, layouts, theme fonts, sections, slide size (`document.inspect`) |
-| `render (FILE \| --sample) [--slide N \| --all] [--scale S] [--edit] [--transparent] OUT` | PNG per slide; `--all` writes `slide-01.png…` in directory OUT; `--slide N` writes the single file OUT (a directory is refused: `Is a directory (os error 21)`); default scale 2; `--slide` 0-based |
+| `render (FILE \| --sample) [--slide N \| --all] [--scale S] [--edit] [--transparent] OUT` | PNG per slide; `--all` writes `slide-01.png…` in directory OUT; `--slide N` writes the single file OUT (a directory is refused; on macOS and Linux with `Is a directory (os error 21)`); default scale 2; `--slide` 0-based |
 | `render-transition FILE --slide N --t T[,T...] [--width PX] OUT.png` | Frames of the transition into slide N |
 | `convert IN OUT` | Save in OUT's extension through `file.export`: `.deckcraft`, `.pptx`/`.potx`/`.ppsx`, `.pdf`, `.txt`/`.md`/`.rtf`, `.png`/`.jpg` (first slide), `.gif`; other extensions are refused |
 | `run [--in FILE \| --sample] [--cmd ID[=JSON] \| --cmd-file FILE]... [--save OUT] [--export OUT [--export-params JSON]] [--print]` | Run commands, then save as `.deckcraft`/`.pptx`/`.potx`/`.ppsx` (`--save`) or export a copy (`--export`); stops and saves nothing on the first error |

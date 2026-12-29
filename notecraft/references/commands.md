@@ -168,7 +168,7 @@ Automation over MCP or the control channel's `execute` refuses the host-path com
 
 | Command | Required params | What it does |
 |---|---|---|
-| `cloud.folders` | — | List the cloud storage folders on this machine (OneDrive, Google Drive, Dropbox, kDrive, Nextcloud, ownCloud, iCloud Drive). |
+| `cloud.folders` | — | List the cloud storage folders on this machine (OneDrive, Google Drive, Dropbox, kDrive, Nextcloud, ownCloud, pCloud, iCloud Drive). |
 
 ## `window`
 
