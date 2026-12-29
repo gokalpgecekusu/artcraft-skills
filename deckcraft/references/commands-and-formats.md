@@ -94,7 +94,7 @@ Notes for agents:
   all of them (`crates/engine/src/cmd/format.rs`). `format.paragraph`/`format.paragraphDialog` error on
   an unknown align; `format.align` still silently falls back to left (`crates/engine/src/cmd/format/paragraph.rs`).
 - **Save policy:** `file.save`, `file.saveAs`, `file.saveTemplate` and `run --save` accept only `.deckcraft`, `.pptx`, `.potx` and `.ppsx`; an explicit `format` must match the path's extension; export-only and unknown formats are refused before any write (`validate_presentation_save`, `crates/engine/src/cmd/file.rs`). `file.export` needs a writable extension or an extensionless path with an explicit `format`, and a conflicting `format` is refused.
-- **Validation tightened:** `slide.new` refuses nonempty `title`/`body` when the layout has no matching placeholder; `text.replace`'s `at` must be a complete valid match location; `table.insertColumnLeft`/`Right` refuse a non-bool `keepWidth`; `format.margins`, `format.paragraph`, `picture.adjust` and `shape.effects` need at least one key; `animation.add`/`timing` take `smoothStart`/`smoothEnd`/`bounceEnd` (0–1); `format.painterApply`, `shape.fill`, `shape.move`, `shape.setBounds` and `text.set` take an optional `slide` with explicit ids; `slide.selectSlides` takes an `anchor`; `slide.notes` takes `coalesce`; `design.theme`/`colors`/`fonts` take `{opened: true}`; `smartArt` commands return regenerated `ids`.
+- **Validation tightened:** `slide.new` refuses nonempty `title`/`body` when the layout has no matching placeholder; `slide.new` inserts after the *current* slide, and a freshly opened file (`run --in`) has slide 0 current, so separate CLI runs that add slides without `at` all insert at index 1 (pass `at` when scripting across runs); `text.replace`'s `at` must be a complete valid match location; `table.insertColumnLeft`/`Right` refuse a non-bool `keepWidth`; `format.margins`, `format.paragraph`, `picture.adjust` and `shape.effects` need at least one key; `animation.add`/`timing` take `smoothStart`/`smoothEnd`/`bounceEnd` (0–1); `format.painterApply`, `shape.fill`, `shape.move`, `shape.setBounds` and `text.set` take an optional `slide` with explicit ids; `slide.selectSlides` takes an `anchor`; `slide.notes` takes `coalesce`; `design.theme`/`colors`/`fonts` take `{opened: true}`; `smartArt` commands return regenerated `ids`.
 - Photo albums: `insert.photoAlbum` takes at most **48 items**, **32 MiB a picture**, **64 MiB in
   all** and **400 characters of text a box**; `insert.photoAlbumEdit` seeds within those limits and **refuses** an album too large for
   the editor rather than replacing it with a truncated copy (`crates/engine/src/cmd/insert/album.rs`).
@@ -415,14 +415,16 @@ Read-back queries: `file.info`, `file.render {slide?, scale?, edit?, transparent
 
 - `info FILE` prints `document.inspect` JSON.
 - `render (FILE | --sample) [--slide N | --all] [--scale S] [--edit] [--transparent] OUT` — PNG per
-  slide; `--all` writes `slide-01.png…`; `--slide` 0-based; default scale 2.
+  slide; `--all` writes `slide-01.png…` in directory OUT; `--slide N` writes the single file OUT
+  (a directory is refused); `--slide` 0-based; default scale 2.
 - `render-transition FILE --slide N --t T[,T...] [--width PX] OUT.png`.
 - `convert IN OUT` — writes through `file.export` to `.deckcraft`, `.pptx`/`.potx`/`.ppsx`, `.pdf`, `.txt`/`.md`/`.rtf`,
   `.png`/`.jpg` (first slide only), `.gif`; other extensions are refused. An opened `.ppt` must be
   converted to `.pptx`/`.deckcraft` (no `.ppt` writer).
 - `run [--in FILE | --sample] [--cmd ID[=JSON] | --cmd-file FILE]... [--save OUT] [--export OUT
   [--export-params JSON]] [--print]` — commands in order; stops and saves nothing on the first
-  failure; `--print` prints answers (not a printer flag). `--save OUT` is an editable presentation
+  failure; `--print` prints answers (not a printer flag), one line per command prefixed
+  `<command> → ` before its JSON or plain value. `--save OUT` is an editable presentation
   (`.deckcraft`, `.pptx`, `.potx`, `.ppsx`); `--export OUT` writes copies (`file.export`, e.g. PDF,
   outline, PNG/JPEG, GIF). `--cmd-file` reads one command a line from a UTF-8 file (blank lines and
   full-line `#` comments skipped, CRLF and a BOM accepted, 16 MiB a line) and may repeat and mix

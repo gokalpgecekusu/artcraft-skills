@@ -314,7 +314,7 @@ GUI flags: `--control PORT`, `--control-token TOKEN`, `--control-token-file PATH
 | Command | What it does |
 |---|---|
 | `info FILE` | JSON: slides, layouts, theme fonts, sections, slide size (`document.inspect`) |
-| `render (FILE \| --sample) [--slide N \| --all] [--scale S] [--edit] [--transparent] OUT` | PNG per slide; `--all` writes `slide-01.png…`; default scale 2; `--slide` 0-based |
+| `render (FILE \| --sample) [--slide N \| --all] [--scale S] [--edit] [--transparent] OUT` | PNG per slide; `--all` writes `slide-01.png…` in directory OUT; `--slide N` writes the single file OUT (a directory is refused: `Is a directory (os error 21)`); default scale 2; `--slide` 0-based |
 | `render-transition FILE --slide N --t T[,T...] [--width PX] OUT.png` | Frames of the transition into slide N |
 | `convert IN OUT` | Save in OUT's extension through `file.export`: `.deckcraft`, `.pptx`/`.potx`/`.ppsx`, `.pdf`, `.txt`/`.md`/`.rtf`, `.png`/`.jpg` (first slide), `.gif`; other extensions are refused |
 | `run [--in FILE \| --sample] [--cmd ID[=JSON] \| --cmd-file FILE]... [--save OUT] [--export OUT [--export-params JSON]] [--print]` | Run commands, then save as `.deckcraft`/`.pptx`/`.potx`/`.ppsx` (`--save`) or export a copy (`--export`); stops and saves nothing on the first error |
@@ -364,12 +364,12 @@ $cmds = 'slide.new={"layout":"titleOnly","title":"Q3 results"}',
 & $cli run --in q3.deckcraft --export q3.rtf
 ```
 <!-- os:end -->
-`--print` prints each command's **answer**; it is not a printer flag. `convert` writes through `file.export`, so it gives no PDF-layout options and only the first slide for PNG/JPEG; use `run --export` or `file.export` for notes/handouts and all slides.
+`--print` prints each command's **answer**; it is not a printer flag. Each answer is printed on one line prefixed `<command> → ` (for example `file.new → {"document":1,"slides":1}`), so a script parsing `--print` output must strip the prefix before the JSON. `convert` writes through `file.export`, so it gives no PDF-layout options and only the first slide for PNG/JPEG; use `run --export` or `file.export` for notes/handouts and all slides.
 
 ### Conventions that prevent most automation bugs
 - Coordinates are **points** on a 960×540 (16:9) slide unless the deck says otherwise; a rect is `[x, y, width, height]`.
 - **Slide indices are 0-based**; `render --all` names files from 1 (`slide-01.png`), while `file.export all` names `stem1.png`, `stem2.png`.
-- **Shape ids are looked up on the page being edited** — the current slide in Normal view, the master/layout/notes page in Master views — never another slide; `slide.go {index}` changes the current slide; `slide.new` inserts after it and selects the new slide (pass `at` for an index), and rejects a nonempty `title`/`body` when the layout has no matching placeholder.
+- **Shape ids are looked up on the page being edited** — the current slide in Normal view, the master/layout/notes page in Master views — never another slide; `slide.go {index}` changes the current slide; `slide.new` inserts after it and selects the new slide (pass `at` for an index), and rejects a nonempty `title`/`body` when the layout has no matching placeholder. **A freshly opened file has slide 0 current**, so separate CLI runs that each add a slide without `at` all insert at index 1 and the deck ends up in reverse order — pass `at`, or `slide.go` to the last slide first, when scripting across runs.
 - Commands that add a shape select it; `format.*` acts on the selection, while many shape commands take `ids` directly — **`ids` entries that don't resolve are an error, not a silent fall back to the selection**.
 - Text bodies use `\n` for a new paragraph and a leading tab per level for bullets.
 - **Every index parameter is strict:** a negative or fractional `index`/`from`/`at`/`master`/`layout` is an error; a valid index past the last slide is also an error; `review.spellingChange` rejects an overflowing `start`; `text.replace`'s `at` must be a complete valid match location; `comment.next`/`comment.prev` reject a malformed `index`; animation remove/move/timing/options reject invalid indexes; table row/column and `cells` commands reject invalid cells and out-of-table entries, and column inserts refuse a non-bool `keepWidth`; `shape.adjust`/`shape.quickStyle` reject a negative/fractional `index` (values past 16/41 clamp); `format.margins`, `format.paragraph`, `picture.adjust` and `shape.effects` need at least one key.
