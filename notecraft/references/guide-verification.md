@@ -5,13 +5,13 @@ Source: this skill’s version-pinned documentation. Paths beginning with `refer
 ## Verification protocol
 
 <!-- os:macos linux -->
-1. **Version first.** `notecraft --version` prints `notecraft 0.0.45` and
-   `notecraft-cli --version` prints `notecraft-cli 0.0.45`. `--version` prints and exits, no
+1. **Version first.** `notecraft --version` prints `notecraft 0.0.46` and
+   `notecraft-cli --version` prints `notecraft-cli 0.0.46`. `--version` prints and exits, no
    window. If a version differs from the pin, the installed build wins: re-read
    `notecraft-cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->
 <!-- os:windows -->
-1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.45`. The GUI is a windowed
+1. **Version first.** `& $cli --version` prints `notecraft-cli 0.0.46`. The GUI is a windowed
    program and may show no output. If the version differs from the pin, the installed build wins:
    re-read `& $cli commands` and the MCP `tools/list`, then correct the counts here.
 <!-- os:end -->

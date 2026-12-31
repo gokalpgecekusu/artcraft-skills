@@ -14,7 +14,7 @@ description: >-
   Supports skill workflows on macOS, Windows and Linux.
 ---
 
-Matches ArtCraft Skills 5.0.0 (router, 2026-12-30).
+Matches ArtCraft Skills 5.0.1 (router, 2027-01-01).
 
 # ArtCraft Skills
 

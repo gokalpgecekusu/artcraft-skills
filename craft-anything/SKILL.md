@@ -14,22 +14,24 @@ description: >-
   Supports skill workflows on macOS, Windows and Linux.
 ---
 
-Matches Craft Anything 0.7.0.
+Matches Craft Anything 0.8.0.
+
+[Release 0.8.0 · 44739ae](https://github.com/storytold/craft-anything/releases/tag/v0.8.0) — Review the spending cap and command timeout before starting a build. API-key builds stop at the spending limit. Auto mode can refuse commands that affect files outside the project. Keep writes inside the project and inspect the proposed command before retrying.
 
 # Craft Anything
 
 **Start here.** Pick this when someone wants to learn how a website, app, game or file works and have a coding agent build a matching project, then check the copy against the original. Not for ordinary development where nothing is studied or compared.
 <!-- os:macos -->
 Route: `/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli` (every tool) → `craft-anything-cli mcp` (the same tools over stdio) → no loopback control channel → the GUI (`open -a "Craft Anything"`), where the person answers questions, approvals and asset spending; a `craft-anything-cli` on `PATH` is a separate install.
-Version: `"/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli" --version` must print `craft-anything-cli 0.7.0`.
+Version: `"/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli" --version` must print `craft-anything-cli 0.8.0`.
 <!-- os:end -->
 <!-- os:linux -->
 Route: `craft-anything-cli` (every tool) → `craft-anything-cli mcp` (the same tools over stdio) → no loopback control channel → the GUI (`craft-anything`), where the person answers questions, approvals and asset spending. If `craft-anything-cli` is not on `PATH`, see [Getting the CLI](references/guide-operation.md).
-Version: `craft-anything-cli --version` must print `craft-anything-cli 0.7.0`.
+Version: `craft-anything-cli --version` must print `craft-anything-cli 0.8.0`.
 <!-- os:end -->
 <!-- os:windows -->
 Route: `craft-anything-cli.exe` (every tool) → `craft-anything-cli mcp` (the same tools over stdio) → no loopback control channel → the GUI (`craft-anything.exe`, Start Menu "Craft Anything"), where the person answers questions, approvals and asset spending. The installer does not add the CLI to `PATH`: in this guide `craft-anything-cli` means `& $cli`, set in [Getting the CLI](references/guide-operation.md).
-Version: `& "$env:ProgramFiles\Craft Anything\craft-anything-cli.exe" --version` must print `craft-anything-cli 0.7.0`.
+Version: `& "$env:ProgramFiles\Craft Anything\craft-anything-cli.exe" --version` must print `craft-anything-cli 0.8.0`.
 <!-- os:end -->
 On any other version the installed build wins: re-run `capabilities` and `commands` before trusting an id, a count or a flag below.
 Biggest limit: Clean room is not an OS sandbox — it only withholds Craft Anything's own look-inside tools, and the coding agent you sign in still acts with your permissions.

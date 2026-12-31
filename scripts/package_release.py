@@ -17,7 +17,10 @@ out.mkdir(parents=True, exist_ok=True)
 version = "v" + json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
 skills = {p.parent.name for p in ROOT.glob("*/SKILL.md")}
 paths = [Path(p) for p in subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode("utf-8").split("\0") if p]
-paths = sorted(p for p in paths if p == Path("AGENTS.md") or p.parts[0] in skills)
+paths = sorted(
+    (p for p in paths if p == Path("AGENTS.md") or p.parts[0] in skills),
+    key=Path.as_posix,  # ZIP names use case-sensitive POSIX ordering on every host.
+)
 assert len(skills) == 22 and all(Path(s, "SKILL.md") in paths for s in skills)
 marker = re.compile(r"^\s*<!-- os:(.*?) -->\s*$")
 def filtered(data: bytes, platform: str) -> bytes:
@@ -47,7 +50,7 @@ for platform in ("macos","windows","linux"):
             z.writestr(path.as_posix(),data)
     with ZipFile(file) as z:
         assert z.testzip() is None
-        assert sorted(z.namelist()) == [p.as_posix() for p in paths]
+        assert z.namelist() == sorted(p.as_posix() for p in paths)
         for path in paths:
             data=(ROOT/path).read_bytes()
             expected=filtered(data,platform) if path.suffix==".md" else data

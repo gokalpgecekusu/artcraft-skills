@@ -5,19 +5,19 @@ Source: this skill’s version-pinned documentation. Paths beginning with `refer
 ## Verification protocol
 
 <!-- os:macos -->
-1. **Installed version first**: `"/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli" --version` must print `craft-anything-cli 0.7.0`. A different version means the installed build wins — run `capabilities` and `commands` again before trusting any id, count or flag in this skill.
+1. **Installed version first**: `"/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli" --version` must print `craft-anything-cli 0.8.0`. A different version means the installed build wins — run `capabilities` and `commands` again before trusting any id, count or flag in this skill.
 <!-- os:end -->
 <!-- os:linux -->
-1. **Installed version first**: `craft-anything-cli --version` must print `craft-anything-cli 0.7.0`. A different version means the installed build wins: run `capabilities` and `commands` again before trusting any id, count or flag in this skill.
+1. **Installed version first**: `craft-anything-cli --version` must print `craft-anything-cli 0.8.0`. A different version means the installed build wins: run `capabilities` and `commands` again before trusting any id, count or flag in this skill.
 <!-- os:end -->
 <!-- os:windows -->
-1. **Installed version first**: `& $cli --version` must print `craft-anything-cli 0.7.0`. A different version means the installed build wins: run `capabilities` and `commands` again before trusting any id, count or flag in this skill.
+1. **Installed version first**: `& $cli --version` must print `craft-anything-cli 0.8.0`. A different version means the installed build wins: run `capabilities` and `commands` again before trusting any id, count or flag in this skill.
 <!-- os:end -->
 <!-- os:macos linux -->
-2. **Counts that prove the tool surface**: `craft-anything-cli capabilities` prints `"version":"0.7.0"`, `"tools":334` and 17 toolsets with each tool's `available` flag; `craft-anything-cli commands --json | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'` prints `334`; a stdio `tools/list` to `mcp --deep --all-tools` returns 334 and the same request without `--deep` (Clean room) 117, while `prompts/list` returns 6.
+2. **Counts that prove the tool surface**: `craft-anything-cli capabilities` prints `"version":"0.8.0"`, `"tools":334` and 17 toolsets with each tool's `available` flag; `craft-anything-cli commands --json | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'` prints `334`; a stdio `tools/list` to `mcp --deep --all-tools` returns 334 and the same request without `--deep` (Clean room) 117, while `prompts/list` returns 6.
 <!-- os:end -->
 <!-- os:windows -->
-2. **Counts that prove the tool surface**: `& $cli capabilities` prints `"version":"0.7.0"`, `"tools":334` and 17 toolsets with each tool's `available` flag; `(& $cli commands --json | ConvertFrom-Json).Count` prints `334`; a stdio `tools/list` to `mcp --deep --all-tools` returns 334 and the same request without `--deep` (Clean room) 117, while `prompts/list` returns 6.
+2. **Counts that prove the tool surface**: `& $cli capabilities` prints `"version":"0.8.0"`, `"tools":334` and 17 toolsets with each tool's `available` flag; `(& $cli commands --json | ConvertFrom-Json).Count` prints `334`; a stdio `tools/list` to `mcp --deep --all-tools` returns 334 and the same request without `--deep` (Clean room) 117, while `prompts/list` returns 6.
 <!-- os:end -->
 3. **Environment, not guesswork**: `craft-anything-cli doctor` ends `"healthy":true`; read every `warn` (a stale installed skill is the usual one) and the `mcp:self-test` line, which names the protocol and the number of tools a default client gets. Ghidra, JADX, Frida and the rest are optional — `capabilities` `engines[].found` is the live answer.
 4. **Prove one read end to end**: `craft-anything-cli --deep core-text-read --path <absolute path to a scratch .md> --limit 20` returns one evidence record with `operation` `core_text_read`, `coverage.examined`/`total`, `environment.clean_room` and `subject.sha256`; a zero byte in the first 8 KiB is refused as binary, which is the documented limit, not a bug.

@@ -15,7 +15,9 @@ description: >-
   Supports skill workflows on macOS, Windows and Linux.
 ---
 
-Matches SolidCraft 0.76.0.
+Matches SolidCraft 0.79.0.
+
+[Release 0.79.0 · 5aa5a23](https://github.com/tangency-labs/solidcraft/releases/tag/v0.79.0) — MCP file access now defaults to the permissions of the user running SolidCraft. Start with `solidcraft-cli mcp --allow-path DIR` to restrict access. For installed assistants, choose **Ask first** to review file operations. Save before starting another design. For older models, check sketch placement on reopen. Section Analysis measures between cut edges and corners, Rib and Web support independent ends, and Zebra Analysis offers Isophotes.
 
 # SolidCraft
 
@@ -30,7 +32,7 @@ CLI from the MSI: `C:\Program Files\SolidCraft\solidcraft-cli.exe`.
 <!-- os:linux -->
 CLI from the deb package: `/usr/bin/solidcraft-cli`.
 <!-- os:end -->
-Version: `solidcraft-cli --version` must print `solidcraft-cli 0.76.0`; if it differs, the installed build wins — re-run `solidcraft-cli commands` and re-check ids and counts before acting.
+Version: `solidcraft-cli --version` must print `solidcraft-cli 0.79.0`; if it differs, the installed build wins — re-run `solidcraft-cli commands` and re-check ids and counts before acting.
 Before a non-trivial model, read `solidcraft-cli skill` (or MCP `skill_reference`; the modelling guide's `code-mode.md` teaches `run_script`); commands are ids, never dialogs.
 Biggest limit: 42 `drawing.*` ids are planned, 28 with no implementation — a parts list goes through `drawing.table.add {kind: "parts_list"}`, not `drawing.parts_list`.
 Also: the kernel is solidcore only (no CAM, no SolidWorks/CATIA/NX/Inventor/SAT files; Creo import is experimental), and the control channel is off until the user enables it.

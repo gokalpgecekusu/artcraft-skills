@@ -7,7 +7,7 @@ Companion to `SKILL.md`. The behaviour below comes from `crates/cli/src/lib.rs`,
 
 <!-- os:macos -->
 `anicraft-cli` ships inside the app bundle next to the GUI binary, and as the release asset
-`anicraft-cli-0.3.0-macos-universal.zip`; `Getting the CLI (the launcher installs the app, not the CLI)`
+`anicraft-cli-0.4.0-macos-universal.zip`; `Getting the CLI (the launcher installs the app, not the CLI)`
 in `SKILL.md` covers both — the bundle copy, or the zip checksum-verified against `SHA256SUMS.txt` and
 installed into `~/.local/bin`. The installed app is a universal Mach-O signed with a Developer ID and a
 stapled notarization ticket. 
@@ -15,13 +15,13 @@ stapled notarization ticket.
 <!-- os:windows -->
 `anicraft-cli.exe` sits beside `anicraft.exe`: in `%LOCALAPPDATA%\Programs\ArtCraft\AniCraft` (the
 installer default), in `C:\Program Files\ArtCraft\AniCraft` (install for everyone), and at the root of
-`anicraft-0.3.0-windows-x64-portable.zip`. The installer does not add it to `PATH`.
+`anicraft-0.4.0-windows-x64-portable.zip`. The installer does not add it to `PATH`.
 `Getting the CLI (the launcher installs the app, not the CLI)` in `SKILL.md` shows how to find it or
 download it with a checksum check. The project README lists the installers and executables as code-signed.
 <!-- os:end -->
 <!-- os:linux -->
 `anicraft-cli` sits beside `anicraft`: in `/usr/bin` for a deb or rpm install, in `bin/` of the
-`anicraft-0.3.0-linux-<arch>.tar.gz` tarball, and inside the Flatpak (`flatpak run
+`anicraft-0.4.0-linux-<arch>.tar.gz` tarball, and inside the Flatpak (`flatpak run
 --command=anicraft-cli ai.storyteller.anicraft`). The AppImage starts the desktop app only.
 `Getting the CLI (the launcher installs the app, not the CLI)` in `SKILL.md` shows how to find it or
 download it with a checksum check.
@@ -51,7 +51,7 @@ transports are argv, stdin/stdout and files.
 | `bench` | `[--layers N] [--shapes N] [--frames N]` / `--check yes` | Stress-document timing probe; `--check` compares the default scenario with `TIME_BUDGETS` in `crates/cli/src/lib.rs` and needs a release build. |
 | `serve` | `[file\|--sample]` | JSON-lines control channel. |
 | `mcp` | `[file\|--sample] --automation-read-root <folder> --automation-write-root <folder> [--bridge <port>]` | MCP server (stdio JSON-RPC); both roots are required on this build. |
-| `--version` / `-V` | none | `anicraft-cli 0.3.0`; there is no `version` subcommand. |
+| `--version` / `-V` | none | `anicraft-cli 0.4.0`; there is no `version` subcommand. |
 | `help` / `--help` / `-h` | none | The usage block. |
 
 `--plugins <folder>` works on any subcommand (or set `ANICRAFT_PLUGINS`). It first runs
@@ -81,7 +81,7 @@ fails if that binary is absent); do not use it in a headless agent loop.
 Startup prints one line:
 
 ```json
-{"app":"AniCraft","ready":true,"version":"0.3.0"}
+{"app":"AniCraft","ready":true,"version":"0.4.0"}
 ```
 
 Then one request per line:
@@ -146,7 +146,7 @@ sample animation, or omit the file for an empty document. An older or differentl
 `anicraft-cli` may not take the roots: run `anicraft-cli mcp --help` first and follow its usage
 line. The server speaks MCP's stdio transport: JSON-RPC 2.0, one message per line. Protocol
 revisions: **2025-06-18** (preferred), 2025-03-26, 2024-11-05; an unknown revision is answered with
-2025-06-18. serverInfo: `{"name":"anicraft","title":"AniCraft","version":"0.3.0"}`.
+2025-06-18. serverInfo: `{"name":"anicraft","title":"AniCraft","version":"0.4.0"}`.
 
 To act on the open window instead of a file, start AniCraft with `anicraft --control 9878` (or set
 `ANICRAFT_CONTROL_PORT`; close the app to stop it) and add `--bridge 9878` to the MCP args. The

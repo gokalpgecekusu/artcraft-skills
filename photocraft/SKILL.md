@@ -14,7 +14,9 @@ description: >-
   Supports skill workflows on macOS, Windows and Linux.
 ---
 
-Matches PhotoCraft 0.24.6.
+Matches PhotoCraft 0.25.0.
+
+[Release 0.25.0 · ce1b4ec](https://github.com/storytold/photocraft/releases/tag/v0.25.0) — For PSD handoff, reopen the export and inspect editable effects and DNG keywords. Check the layer choice for TIFF and compact settings for PNG. Export preferences persist after a successful export. RAW Defaults now includes resolution units. Delete immediately after Add Anchor Point removes the new point without deleting the layer.
 
 # PhotoCraft
 
@@ -23,7 +25,7 @@ layers, live type, vectors and smart objects, with real PSD read/write and PDF p
 raster artboards.
 
 - Route ladder: headless `photocraft-cli convert|info|run|batch|commands` (no GUI, no token) → `photocraft-cli mcp --headless` with both automation roots → `photocraft-cli mcp` on the person's open window → `--control <port>` for UI state, dialogs or pointer work → GUI last.
-- Installed version: `--version` must start with `photocraft-cli 0.24.6` followed by build metadata; on any other build the installed app wins — re-check counts and ids before acting.
+- Installed version: `--version` must start with `photocraft-cli 0.25.0` followed by build metadata; on any other build the installed app wins — re-check counts and ids before acting.
   <!-- os:macos -->
   - macOS: `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version`
   <!-- os:end -->

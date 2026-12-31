@@ -44,7 +44,7 @@ is `aarch64` on Apple silicon (`uname -m` prints `arm64`) and `x86_64` on Intel.
 into a folder of the same name that holds `notecraft-cli` (`packaging/OSX/package.sh`).
 
 ```sh
-V=0.0.45
+V=0.0.46
 [ "$(uname -m)" = "arm64" ] && ARCH=aarch64 || ARCH=x86_64
 A="NoteCraft-cli-$V-macos-$ARCH.zip"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
@@ -60,13 +60,13 @@ mkdir -p "$HOME/.local/bin" && ln -s "$CLI" "$HOME/.local/bin/notecraft-cli"   #
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-`notecraft-cli --version` prints `notecraft-cli 0.0.45`.
+`notecraft-cli --version` prints `notecraft-cli 0.0.46`.
 <!-- os:end -->
 <!-- os:linux -->
 **Get the CLI.** Use the installed copy first. The deb and rpm put it at `/usr/bin/notecraft-cli`:
 
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.45
+command -v notecraft-cli && notecraft-cli --version             # notecraft-cli 0.0.46
 ```
 
 The Flatpak ships only the window, not the CLI
@@ -82,7 +82,7 @@ mkdir -p "$HOME/.local/bin" && ln -s /path/to/notecraft.AppImage "$HOME/.local/b
 With the Flatpak, or without an install, use the tarball, which holds both programs in `bin/`:
 
 ```sh
-V=0.0.45; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.0.46; ARCH=$(uname -m)   # x86_64 or aarch64
 A="notecraft-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/AlienTechSoftware/notecraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/notecraft-cli" && cd "$HOME/Downloads/notecraft-cli"
@@ -107,14 +107,14 @@ does not add the folder to `PATH` (`packaging/windows/notecraft.wxs`):
 
 ```powershell
 $cli = "$env:ProgramFiles\NoteCraft\notecraft-cli.exe"
-& $cli --version                                  # notecraft-cli 0.0.45
+& $cli --version                                  # notecraft-cli 0.0.46
 ```
 
 Without installing, use the portable zip, which holds the app and the CLI
 (`packaging/windows/package.ps1`):
 
 ```powershell
-$v = '0.0.45'; $a = "notecraft-$v-windows-x64-portable.zip"
+$v = '0.0.46'; $a = "notecraft-$v-windows-x64-portable.zip"
 $rel = "https://github.com/AlienTechSoftware/notecraft/releases/download/v$v"
 $dir = "$HOME\Downloads\notecraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot

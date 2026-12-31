@@ -12,15 +12,15 @@ On macOS, the ArtCraft Launcher installs `SolidCraft.app`; it does not put `soli
 It **does** ship a copy inside the bundle at
 `/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli`, the same build as the app, so a
 launcher install can use that binary directly. The CLI is published on the app's GitHub release as
-**arch-specific** zips: `solidcraft-cli-0.76.0-macos-aarch64.zip` or
-`solidcraft-cli-0.76.0-macos-x86_64.zip` under
-`https://github.com/tangency-labs/solidcraft/releases/download/v0.76.0/` — so `solidcraft-cli`
+**arch-specific** zips: `solidcraft-cli-0.79.0-macos-aarch64.zip` or
+`solidcraft-cli-0.79.0-macos-x86_64.zip` under
+`https://github.com/tangency-labs/solidcraft/releases/download/v0.79.0/` — so `solidcraft-cli`
 answering *command not found* means "not installed yet", not "not supported".
 
 Find it, in this order:
 
 1. **On `PATH`** — `command -v solidcraft-cli`. If it answers, `solidcraft-cli --version` must
-   report `0.76.0`. A different version means the CLI and the app have drifted:
+   report `0.79.0`. A different version means the CLI and the app have drifted:
    re-check `solidcraft-cli commands` before trusting ids.
 2. **Bundle copy** — `"/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli" --version`; to
    make it callable as `solidcraft-cli`, link it: `mkdir -p ~/.local/bin && ln -sf
@@ -28,7 +28,7 @@ Find it, in this order:
 3. **Install it from the release** — user-local, no `sudo`:
 
 ```sh
-APP_VER=0.76.0
+APP_VER=0.79.0
 REL="https://github.com/tangency-labs/solidcraft/releases/download/v$APP_VER"
 # pick the archive for this Mac: aarch64 on Apple silicon, x86_64 on Intel
 [ "$(uname -m)" = "arm64" ] && ARCH=aarch64 || ARCH=x86_64
@@ -56,7 +56,7 @@ the app.
 
 #### Windows
 
-The CLI-only asset is `solidcraft-cli-0.76.0-windows-x64.zip` (`arm64` and `x86` zips exist too). The MSI and the `-portable.zip` also hold a `solidcraft-cli.exe`. It is a small launcher that runs `solidcraft.exe --cli`, so keep it beside the app.
+The CLI-only asset is `solidcraft-cli-0.79.0-windows-x64.zip` (`arm64` and `x86` zips exist too). The MSI and the `-portable.zip` also hold a `solidcraft-cli.exe`. It is a small launcher that runs `solidcraft.exe --cli`, so keep it beside the app.
 
 Find it, in this order:
 
@@ -65,7 +65,7 @@ Find it, in this order:
 3. **Download the CLI zip**, in PowerShell:
 
 ```powershell
-$v = '0.76.0'; $a = "solidcraft-cli-$v-windows-x64.zip"
+$v = '0.79.0'; $a = "solidcraft-cli-$v-windows-x64.zip"
 $rel = "https://github.com/tangency-labs/solidcraft/releases/download/v$v"
 $dir = "$HOME\Downloads\solidcraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
@@ -91,7 +91,7 @@ machine without the app.
 <!-- os:linux -->
 #### Linux
 
-The CLI-only asset is `solidcraft-cli-0.76.0-linux-x86_64.tar.gz` (an `aarch64` tarball exists too). It
+The CLI-only asset is `solidcraft-cli-0.79.0-linux-x86_64.tar.gz` (an `aarch64` tarball exists too). It
 holds the real CLI and licence files. The deb and the full tarball hold `solidcraft-cli` as a small
 launcher that runs `solidcraft --cli`, so keep it beside the app.
 
@@ -106,7 +106,7 @@ Find it, in this order:
 4. **Download the CLI tarball** from the release:
 
 ```sh
-V=0.76.0; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.79.0; ARCH=$(uname -m)   # x86_64 or aarch64
 A="solidcraft-cli-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/tangency-labs/solidcraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/solidcraft-cli" && cd "$HOME/Downloads/solidcraft-cli"

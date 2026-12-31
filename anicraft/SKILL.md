@@ -12,7 +12,9 @@ description: >-
   not infer Animate or SWF behaviour.
 ---
 
-Matches AniCraft 0.3.0.
+Matches AniCraft 0.4.0.
+
+[Release 0.4.0 · 7d1f5c7](https://github.com/storytold/anicraft/releases/tag/v0.4.0) — A red slash on a Tools swatch means No colour. Closing the picker returns input to the stage. Watch the status bar for failed background-tab autosaves, which retry automatically. On Publish, check the report for failed formats and omitted artwork even if some outputs succeeded. Check GIF and sprite-sheet timing above 50 fps.
 
 # AniCraft
 
@@ -20,13 +22,13 @@ Matches AniCraft 0.3.0.
 
 - Route ladder: headless `anicraft-cli` → stdio `mcp` → JSON-lines `serve` → live-window bridge (`anicraft --control <port>`, `anicraft-cli mcp --bridge <port>`); the GUI has no click API.
 <!-- os:macos -->
-- Installed version: `"/Applications/AniCraft.app/Contents/MacOS/anicraft-cli" --version` must say `anicraft-cli 0.3.0`; the bundle's `CFBundleShortVersionString` must agree.
+- Installed version: `"/Applications/AniCraft.app/Contents/MacOS/anicraft-cli" --version` must say `anicraft-cli 0.4.0`; the bundle's `CFBundleShortVersionString` must agree.
 <!-- os:end -->
 <!-- os:windows -->
-- Installed version: `& "$env:LOCALAPPDATA\Programs\ArtCraft\AniCraft\anicraft-cli.exe" --version` must say `anicraft-cli 0.3.0` (all-users install: `C:\Program Files\ArtCraft\AniCraft`). The `ProductVersion` of `anicraft.exe` must agree.
+- Installed version: `& "$env:LOCALAPPDATA\Programs\ArtCraft\AniCraft\anicraft-cli.exe" --version` must say `anicraft-cli 0.4.0` (all-users install: `C:\Program Files\ArtCraft\AniCraft`). The `ProductVersion` of `anicraft.exe` must agree.
 <!-- os:end -->
 <!-- os:linux -->
-- Installed version: `anicraft-cli --version` must say `anicraft-cli 0.3.0`; a deb or rpm install puts it at `/usr/bin/anicraft-cli`.
+- Installed version: `anicraft-cli --version` must say `anicraft-cli 0.4.0`; a deb or rpm install puts it at `/usr/bin/anicraft-cli`.
 <!-- os:end -->
 - Biggest limit: no SWF in or out, and ActionScript is a bounded subset — never promise either.
 - Read `references/cli.md` before a client config: MCP needs two automation roots, and frame bases differ.

@@ -21,7 +21,7 @@ The window holds one document: a start screen offers New presets, Open, the samp
 The ArtCraft Launcher installs `AniCraft.app`; it does not put `anicraft-cli` on your `PATH`.
 It **does** ship a copy inside the bundle at `/Applications/AniCraft.app/Contents/MacOS/anicraft-cli`,
 the same build as the app, so a launcher install can use that binary directly. The CLI is published
-on the app's GitHub release, `anicraft-cli-0.3.0-macos-universal.zip` (24 MB), so `anicraft-cli`
+on the app's GitHub release, `anicraft-cli-0.4.0-macos-universal.zip` (28,246,350 bytes), so `anicraft-cli`
 answering *command not found* means "not installed yet", not "not supported".
 
 Find it, in this order:
@@ -35,7 +35,7 @@ Find it, in this order:
 3. **Install it from the release** — user-local, no `sudo`:
 
 ```sh
-APP_VER=0.3.0
+APP_VER=0.4.0
 REL="https://github.com/storytold/anicraft/releases/download/v$APP_VER"
 ASSET="anicraft-cli-$APP_VER-macos-universal.zip"
 mkdir -p "$HOME/.local/bin" "$HOME/Downloads/anicraft-cli" && cd "$HOME/Downloads/anicraft-cli"
@@ -78,7 +78,7 @@ Find it, in this order:
 3. **Download the portable zip** from the release, in Windows PowerShell:
 
 ```powershell
-$v = '0.3.0'; $a = "anicraft-$v-windows-x64-portable.zip"
+$v = '0.4.0'; $a = "anicraft-$v-windows-x64-portable.zip"
 $rel = "https://github.com/storytold/anicraft/releases/download/v$v"
 $dir = "$HOME\Downloads\anicraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
@@ -94,7 +94,7 @@ $cli = (Get-ChildItem "$dir\$v" -Recurse -Filter anicraft-cli.exe | Select-Objec
 & $cli --version
 ```
 
-`--version` must report `0.3.0`. A different version means the CLI and the app have drifted:
+`--version` must report `0.4.0`. A different version means the CLI and the app have drifted:
 re-check ids with `anicraft-cli commands` before trusting them. Where this skill writes
 `anicraft-cli`, call `& $cli`, or add its folder to `PATH` for this session:
 `$env:Path = "$(Split-Path $cli);$env:Path"`.
@@ -122,7 +122,7 @@ Find it, in this order:
 4. **Download the tarball** from the release:
 
 ```sh
-V=0.3.0; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.4.0; ARCH=$(uname -m)   # x86_64 or aarch64
 A="anicraft-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/storytold/anicraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/anicraft-cli" && cd "$HOME/Downloads/anicraft-cli"
@@ -135,7 +135,7 @@ CLI=$(find "$PWD/$V" -name anicraft-cli -type f -perm -u+x | head -1)
 "$CLI" --version
 ```
 
-`--version` must report `0.3.0`. A different version means the CLI and the app have drifted: re-check
+`--version` must report `0.4.0`. A different version means the CLI and the app have drifted: re-check
 ids with `anicraft-cli commands` before trusting them. To call it by name, link it:
 `mkdir -p ~/.local/bin && ln -s "$CLI" ~/.local/bin/anicraft-cli`, with `~/.local/bin` on `PATH`.
 
@@ -152,7 +152,7 @@ version without telling the user. Prefer an installed package.
 
 | Command | Use |
 |---|---|
-| `anicraft-cli --version` | `anicraft-cli 0.3.0` |
+| `anicraft-cli --version` | `anicraft-cli 0.4.0` |
 | `anicraft-cli info <file\|--sample>` | Document JSON: stage, scenes, layers, keyframes, library, sounds, selection, revision |
 | `anicraft-cli commands` | The 406-command registry as JSON |
 | `anicraft-cli formats` | Built-in and plug-in export formats as JSON |

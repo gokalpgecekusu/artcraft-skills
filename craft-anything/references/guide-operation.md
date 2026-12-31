@@ -76,13 +76,13 @@ The ArtCraft Launcher installs `Craft Anything.app`; it does not put `craft-anyt
 `PATH`. It **does** ship a copy inside the bundle at
 `/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli`, the same build as the app, so
 a launcher install can use that binary directly. The CLI is published on the app's GitHub release,
-`craft-anything-cli-0.7.0-macos-universal.zip` (30,864,762 bytes / 29.4 MB), so
+`craft-anything-cli-0.8.0-macos-universal.zip` (32,524,534 bytes), so
 `craft-anything-cli` answering *command not found* means "not installed yet", not "not supported".
 
 Find it, in this order:
 
 1. **On `PATH`** — `command -v craft-anything-cli`. If it answers, `craft-anything-cli --version`
-   must print `craft-anything-cli 0.7.0`. A different version means the CLI
+   must print `craft-anything-cli 0.8.0`. A different version means the CLI
    and the app have drifted: re-check `craft-anything-cli capabilities` before trusting ids.
 2. **Bundle copy** — `"/Applications/Craft Anything.app/Contents/MacOS/craft-anything-cli"
    --version`; to make it callable as `craft-anything-cli`, link it: `mkdir -p ~/.local/bin && ln -sf
@@ -91,7 +91,7 @@ Find it, in this order:
 3. **Install it from the release** — user-local, no `sudo`:
 
 ```sh
-APP_VER=0.7.0
+APP_VER=0.8.0
 REL="https://github.com/storytold/craft-anything/releases/download/v$APP_VER"
 ASSET="craft-anything-cli-$APP_VER-macos-universal.zip"
 mkdir -p "$HOME/.local/bin" "$HOME/Downloads/craft-anything-cli" && cd "$HOME/Downloads/craft-anything-cli"
@@ -122,21 +122,21 @@ Find it, in this order:
 1. **Installed copy**: the deb and rpm put it at `/usr/bin/craft-anything-cli`.
 
 ```sh
-command -v craft-anything-cli && craft-anything-cli --version    # craft-anything-cli 0.7.0
+command -v craft-anything-cli && craft-anything-cli --version    # craft-anything-cli 0.8.0
 ```
 
    A different version means the CLI and the app have drifted: re-check `craft-anything-cli capabilities` before trusting ids.
 2. **AppImage**: it carries the CLI. Run `<AppImage> --cli <command>`, or link the AppImage under the name `craft-anything-cli` (`README.md` "Linux"; `packaging/linux/apprun-test.sh`):
 
 ```sh
-mkdir -p "$HOME/.local/bin" && ln -s /full/path/to/craft-anything-0.7.0-linux-x86_64.AppImage "$HOME/.local/bin/craft-anything-cli"
+mkdir -p "$HOME/.local/bin" && ln -s /full/path/to/craft-anything-0.8.0-linux-x86_64.AppImage "$HOME/.local/bin/craft-anything-cli"
 ```
 
 3. **Flatpak**: `flatpak run --command=craft-anything-cli ai.storyteller.craft-anything --version` (`packaging/linux/flatpak-bundle.sh`). The sandbox cannot start a browser or use compilers on the computer. Use another package to study websites or to build (`README.md` "Linux").
 4. **Tarball from the release**, user-local, no `sudo`:
 
 ```sh
-V=0.7.0; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.8.0; ARCH=$(uname -m)   # x86_64 or aarch64
 A="craft-anything-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/storytold/craft-anything/releases/download/v$V"
 mkdir -p "$HOME/Downloads/craft-anything-cli" && cd "$HOME/Downloads/craft-anything-cli"
@@ -173,7 +173,7 @@ if (-not (Test-Path $cli)) {
   $dir = (Get-ItemProperty 'HKLM:\SOFTWARE\Craft Anything' -ErrorAction SilentlyContinue).InstallDir
   if ($dir) { $cli = Join-Path $dir 'craft-anything-cli.exe' }
 }
-& $cli --version                                  # craft-anything-cli 0.7.0
+& $cli --version                                  # craft-anything-cli 0.8.0
 ```
 
 2. **On `PATH`**: `Get-Command craft-anything-cli -ErrorAction SilentlyContinue`. If it answers, set
@@ -182,7 +182,7 @@ if (-not (Test-Path $cli)) {
 3. **Download the portable zip** from the release. It holds the app and the CLI, and needs no administrator rights:
 
 ```powershell
-$v = '0.7.0'; $a = "craft-anything-$v-windows-x64-portable.zip"
+$v = '0.8.0'; $a = "craft-anything-$v-windows-x64-portable.zip"
 $rel = "https://github.com/storytold/craft-anything/releases/download/v$v"
 $dir = "$HOME\Downloads\craft-anything-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot

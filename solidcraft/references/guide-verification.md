@@ -4,7 +4,7 @@ Source: this skill’s version-pinned documentation. Paths beginning with `refer
 
 ## Verification protocol
 
-1. **Print the installed version first**: `solidcraft-cli --version` must print `solidcraft-cli 0.76.0`. If it differs, the installed build wins: run `solidcraft-cli commands` and `commands --schemas` and re-check every count and id below before acting.
+1. **Print the installed version first**: `solidcraft-cli --version` must print `solidcraft-cli 0.79.0`. If it differs, the installed build wins: run `solidcraft-cli commands` and `commands --schemas` and re-check every count and id below before acting.
    <!-- os:macos -->
    With no `solidcraft-cli` on `PATH`, use the bundle copy: `/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli --version`.
    <!-- os:end -->

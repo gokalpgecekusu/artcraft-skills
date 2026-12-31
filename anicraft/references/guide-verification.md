@@ -5,13 +5,13 @@ Source: this skill’s version-pinned documentation. Paths beginning with `refer
 ## Verification protocol
 
 <!-- os:macos -->
-1. **Check the installed version first.** Run `"/Applications/AniCraft.app/Contents/MacOS/anicraft-cli" --version` (expect `anicraft-cli 0.3.0`) and `/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/AniCraft.app/Contents/Info.plist` (expect `0.3.0`). If they differ, the installed app wins: re-run `anicraft-cli commands` and re-check ids and counts before acting.
+1. **Check the installed version first.** Run `"/Applications/AniCraft.app/Contents/MacOS/anicraft-cli" --version` (expect `anicraft-cli 0.4.0`) and `/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' /Applications/AniCraft.app/Contents/Info.plist` (expect `0.4.0`). If they differ, the installed app wins: re-run `anicraft-cli commands` and re-check ids and counts before acting.
 <!-- os:end -->
 <!-- os:windows -->
-1. **Check the installed version first.** Run `& $cli --version` with `$cli` from `Getting the CLI` (expect `anicraft-cli 0.3.0`) and `(Get-Item "$(Split-Path $cli)\anicraft.exe").VersionInfo.ProductVersion` (expect `0.3.0`). If they differ, the installed app wins: re-run `anicraft-cli commands` and re-check ids and counts before acting.
+1. **Check the installed version first.** Run `& $cli --version` with `$cli` from `Getting the CLI` (expect `anicraft-cli 0.4.0`) and `(Get-Item "$(Split-Path $cli)\anicraft.exe").VersionInfo.ProductVersion` (expect `0.4.0`). If they differ, the installed app wins: re-run `anicraft-cli commands` and re-check ids and counts before acting.
 <!-- os:end -->
 <!-- os:linux -->
-1. **Check the installed version first.** Run `anicraft-cli --version` (expect `anicraft-cli 0.3.0`); with no `anicraft-cli` on `PATH`, run `"$CLI" --version` or the Flatpak command from `Getting the CLI`. If it differs, the installed build wins: re-run `anicraft-cli commands` and re-check ids and counts before acting.
+1. **Check the installed version first.** Run `anicraft-cli --version` (expect `anicraft-cli 0.4.0`); with no `anicraft-cli` on `PATH`, run `"$CLI" --version` or the Flatpak command from `Getting the CLI`. If it differs, the installed build wins: re-run `anicraft-cli commands` and re-check ids and counts before acting.
 <!-- os:end -->
 <!-- os:macos linux -->
 2. **Do a throwaway round trip** before touching real work: `anicraft-cli new --out test.anicraft` → `anicraft-cli exec test.anicraft draw.rect '{"x":10,"y":10,"w":50,"h":50}' --save test.anicraft --in-place` → `anicraft-cli info test.anicraft` → `anicraft-cli render test.anicraft --frame 1 --out check.png` → `anicraft-cli gif test.anicraft --out check.gif` → `anicraft-cli webp test.anicraft --out check.webp` → `anicraft-cli export test.anicraft --format lottie --out scene.json`. This catches silent no-ops and wrong frame bases.

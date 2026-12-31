@@ -15,7 +15,9 @@ description: >-
   Supports skill workflows on macOS, Windows and Linux.
 ---
 
-Matches NoteCraft 0.0.45 (skill authored from its public source).
+Matches NoteCraft 0.0.46 (skill authored from its public source).
+
+[Release 0.0.46 · d7eb160](https://github.com/AlienTechSoftware/notecraft/releases/tag/v0.0.46) — Use the Calendar template category for monthly and yearly planners. Choose a layout and colours, then place calendars side by side or add a ruled notes box. Apply paper and colour to an individual block to preserve the page background. Adding a file while editing a table cell keeps it in that cell, and a click follows a cell link.
 
 # NoteCraft
 
@@ -25,12 +27,12 @@ plus `assets/`, in a plain folder tree with no database. Route: `notecraft-cli` 
 
 <!-- os:macos linux -->
 ```sh
-command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.45
+command -v notecraft-cli && notecraft-cli --version             # must answer: notecraft-cli 0.0.46
 ```
 <!-- os:end -->
 <!-- os:windows -->
 ```powershell
-& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.45
+& "$env:ProgramFiles\NoteCraft\notecraft-cli.exe" --version     # must answer: notecraft-cli 0.0.46
 ```
 <!-- os:end -->
 

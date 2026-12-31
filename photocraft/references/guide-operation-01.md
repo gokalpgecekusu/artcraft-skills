@@ -37,7 +37,7 @@ photocraft /path/to/file.psd                   # open a file in the running inst
 photocraft --control 7878 --control-token-file "$HOME/.photocraft/control.token" \
      --automation-read-root "$PWD" --automation-write-root "$PWD"
 flatpak run ai.storyteller.photocraft          # Flatpak install
-./photocraft-0.24.6-linux-x86_64.AppImage      # AppImage
+./photocraft-0.25.0-linux-x86_64.AppImage      # AppImage
 ```
 
 - Binary: `/usr/bin/photocraft` for the deb and rpm, with `photocraft-cli` beside it. *Getting the CLI* below covers the other packages.
@@ -63,14 +63,14 @@ flatpak run ai.storyteller.photocraft          # Flatpak install
 The ArtCraft Launcher installs `PhotoCraft.app`; it does not put `photocraft-cli` on your `PATH`. It
 **does** ship a copy inside the bundle at `/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli`,
 the same build as the app, so a launcher install can use that binary directly. The CLI is
-published on the app's GitHub release, `photocraft-cli-0.24.6-macos-universal.zip`
-(142,933,916 bytes), so `photocraft-cli` answering *command not found* means "not installed yet",
+published on the app's GitHub release, `photocraft-cli-0.25.0-macos-universal.zip`
+(168,311,048 bytes), so `photocraft-cli` answering *command not found* means "not installed yet",
 not "not supported".
 
 Find it, in this order:
 
 1. **On `PATH`** — `command -v photocraft-cli`. If it answers, `photocraft-cli --version` must report
-   0.24.6. A different version means the CLI and the app have drifted: re-read the version pin at the
+   0.25.0. A different version means the CLI and the app have drifted: re-read the version pin at the
    top of this skill before trusting ids.
 2. **Bundle copy** — `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version`; to make
    it callable as `photocraft-cli`, link it: `mkdir -p ~/.local/bin && ln -sf
@@ -78,7 +78,7 @@ Find it, in this order:
 3. **Install it from the release** — user-local, no `sudo`:
 
 ```sh
-APP_VER=0.24.6
+APP_VER=0.25.0
 REL="https://github.com/storytold/photocraft/releases/download/v$APP_VER"
 ASSET="photocraft-cli-$APP_VER-macos-universal.zip"
 mkdir -p "$HOME/.local/bin" "$HOME/Downloads/photocraft-cli" && cd "$HOME/Downloads/photocraft-cli"
@@ -106,11 +106,11 @@ The MSI and the portable zip both put `photocraft-cli.exe` beside `photocraft.ex
 Find it, in this order:
 
 1. **Installed copy (primary):** `%LOCALAPPDATA%\Programs\ArtCraft\PhotoCraft\photocraft-cli.exe` by default, or `C:\Program Files\ArtCraft\PhotoCraft\photocraft-cli.exe` for an all-users install. For a custom folder, read `InstallDir` under `Software\PhotoCraft` in `HKCU` or `HKLM`.
-2. **On `PATH`:** `Get-Command photocraft-cli -ErrorAction SilentlyContinue`. It must report 0.24.6. A different version means the CLI and the app have drifted: re-read the version pin at the top of this skill before trusting ids.
-3. **Portable zip:** `photocraft-0.24.6-windows-x64-portable.zip` (216,408,913 bytes, SHA-256 `1ea07afe59fc0e750f3d6bc529fce1834fe36f7985e214e160e84cbe6300b5eb`). Its files sit at the zip root.
+2. **On `PATH`:** `Get-Command photocraft-cli -ErrorAction SilentlyContinue`. It must report 0.25.0. A different version means the CLI and the app have drifted: re-read the version pin at the top of this skill before trusting ids.
+3. **Portable zip:** `photocraft-0.25.0-windows-x64-portable.zip` (270,937,956 bytes, SHA-256 `02b8f66fe19fbb1f60e7d2754c1edd085d89cc8b0b275e1d56b384235621b9e5`). Its files sit at the zip root.
 
 ```powershell
-$v = '0.24.6'; $a = "photocraft-$v-windows-x64-portable.zip"
+$v = '0.25.0'; $a = "photocraft-$v-windows-x64-portable.zip"
 $rel = "https://github.com/storytold/photocraft/releases/download/v$v"
 $dir = "$HOME\Downloads\photocraft-cli"; New-Item -ItemType Directory -Force $dir | Out-Null
 $ProgressPreference = 'SilentlyContinue'   # the progress bar slows 5.1 downloads a lot
@@ -141,13 +141,13 @@ A portable copy keeps its settings in `PhotoCraftData\` beside its executables b
 
 The Linux packages ship `photocraft-cli` with the app. Find it, in this order:
 
-1. **Installed package (primary):** the deb and rpm install `/usr/bin/photocraft-cli`. `command -v photocraft-cli` finds it, and `photocraft-cli --version` must report 0.24.6. A different version means the CLI and the app have drifted: re-read the version pin at the top of this skill before trusting ids.
+1. **Installed package (primary):** the deb and rpm install `/usr/bin/photocraft-cli`. `command -v photocraft-cli` finds it, and `photocraft-cli --version` must report 0.25.0. A different version means the CLI and the app have drifted: re-read the version pin at the top of this skill before trusting ids.
 2. **Flatpak:** `flatpak run --command=photocraft-cli ai.storyteller.photocraft --version`. Use this CLI for a Flatpak app, because the app keeps its data in its own folder. The sandbox may not reach every folder.
-3. **AppImage:** `./photocraft-0.24.6-linux-x86_64.AppImage --cli --version`. A symlink to the AppImage named `photocraft-cli` also starts the CLI.
-4. **Tarball:** `photocraft-0.24.6-linux-x86_64.tar.gz` (208,252,657 bytes, SHA-256 `b4fe2594df1481a3c24348ecfaab2611e8594f757373b70975f5802635a27859`). The snippet also picks the `aarch64` tarball on an ARM machine.
+3. **AppImage:** `./photocraft-0.25.0-linux-x86_64.AppImage --cli --version`. A symlink to the AppImage named `photocraft-cli` also starts the CLI.
+4. **Tarball:** `photocraft-0.25.0-linux-x86_64.tar.gz` (257,678,602 bytes, SHA-256 `3fa2fd2bd61b9ed7703b2a7fabf7fe374d3dbf2318388fcf30605d076392038c`). The snippet also picks the `aarch64` tarball on an ARM machine.
 
 ```sh
-V=0.24.6; ARCH=$(uname -m)   # x86_64 or aarch64
+V=0.25.0; ARCH=$(uname -m)   # x86_64 or aarch64
 A="photocraft-$V-linux-$ARCH.tar.gz"
 REL="https://github.com/storytold/photocraft/releases/download/v$V"
 mkdir -p "$HOME/Downloads/photocraft-cli" && cd "$HOME/Downloads/photocraft-cli"

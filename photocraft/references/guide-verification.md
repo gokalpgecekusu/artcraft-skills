@@ -6,7 +6,7 @@ Source: this skill’s version-pinned documentation. Paths beginning with `refer
 
 PhotoCraft is alpha: verify every artefact, never trust a silent export.
 
-1. **Installed version first.** `--version` must start with `photocraft-cli 0.24.6` followed by build metadata. On any other build the installed app wins: recount the lines of `photocraft-cli commands` (1040 here) and re-check the ids, tool counts and format behaviour you are about to rely on before asserting them.
+1. **Installed version first.** `--version` must start with `photocraft-cli 0.25.0` followed by build metadata. On any other build the installed app wins: recount the lines of `photocraft-cli commands` (1040 here) and re-check the ids, tool counts and format behaviour you are about to rely on before asserting them.
    <!-- os:macos -->
    Run `"/Applications/PhotoCraft.app/Contents/MacOS/photocraft-cli" --version`, then `photocraft-cli commands | wc -l`.
    <!-- os:end -->
