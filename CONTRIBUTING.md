@@ -35,6 +35,10 @@ Please leave version numbers, release dates and zip files alone. The maintainer 
 - **Write it yourself.** Use the app's public source, docs and behavior. Do not copy text, images or code from commercial software or its manuals.
 - **Keep secrets out.** Use placeholders for tokens, passwords, email addresses and home folders.
 
+## Progressive disclosure
+
+Keep `SKILL.md` focused on selection, version pin, startup route, critical guardrails and direct links to relevant reference sections. Aim below 5,000 tokens and 500 lines; smaller is preferable where useful. Keep detailed format tables, command examples, workflow recipes and verification procedures in `references/`. Preserve unique app-specific behavior and OS markers; link every new reference directly from the entrypoint with an explanation of when it is needed. Read only the relevant reference sections during use. Run `python3 scripts/validate_skills.py` after changing a skill.
+
 ## Text for one system
 
 Most text applies to macOS, Windows and Linux. When a step differs, put each version between markers:

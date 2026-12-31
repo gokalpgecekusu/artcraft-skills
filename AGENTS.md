@@ -45,7 +45,7 @@ Windows PowerShell: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-
 
 From a release zip. Each release has three: `artcraft-skills-v<version>-macos.zip`, `-windows.zip` and
 `-linux.zip`. The skills are the same. Each zip gives only its own
-system's paths and commands. The 22 skill folders and this file sit at the zip root.
+system's paths and commands. The 22 skill folders (including every linked reference) and this file sit at the zip root. All 22 skills support macOS, Windows and Linux workflows; app and CLI binaries are separate downloads. Since v5, each compact SKILL.md links to detailed references: read only the references needed for the task.
 
 <!-- os:macos linux -->
 On macOS or Linux, point `ZIP` at the archive you downloaded:

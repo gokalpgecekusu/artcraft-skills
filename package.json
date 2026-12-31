@@ -1,8 +1,8 @@
 {
   "name": "artcraft-skills",
-  "version": "4.1.3",
+  "version": "5.0.0",
   "private": true,
-  "description": "21 app skills plus the artcraft router for the open-source ArtCraft creative suite.",
+  "description": "21 app skills plus the artcraft router for the open-source ArtCraft creative suite on macOS, Windows and Linux.",
   "license": "MIT",
   "author": "gokalpgecekusu",
   "homepage": "https://github.com/gokalpgecekusu/artcraft-skills#readme",

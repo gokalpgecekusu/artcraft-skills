@@ -1,17 +1,17 @@
 # ArtCraft Skills (`artcraft-skills`)
 
-> ArtCraft Skills is the complete set of 21 app skills plus the `artcraft` router for the open-source ArtCraft creative suite — PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft and StencilCraft. Each app skill teaches an AI coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agentskills.io-compatible agents) to drive one app through its headless CLI, MCP server or local control channel, and states plainly what the app can and cannot do yet; the `artcraft` router picks the right app skill when the app isn't named. MIT licensed. Install with `npx skills add gokalpgecekusu/artcraft-skills`.
+> ArtCraft Skills is the complete set of 21 app skills plus the `artcraft` router for the open-source ArtCraft creative suite — PhotoCraft, LightCraft, VectorCraft, FigCraft, DesignCraft, WordCraft, DeckCraft, GridCraft, PdfCraft, EffectCraft, FilmCraft, SoundCraft, CADCraft, AniCraft, Craft Anything, TextureCraft, MaterialCraft, SolidCraft, NoteCraft, MailCraft and StencilCraft. Each app skill teaches an AI coding agent (Claude Code, OpenAI Codex, Cursor, Gemini CLI, OpenCode, Antigravity and other agentskills.io-compatible agents) to drive one app through its headless CLI, MCP server or local control channel, and states plainly what the app can and cannot do yet; the `artcraft` router picks the right app skill when the app isn't named. Supports macOS, Windows and Linux. v5 uses compact entrypoints and task-specific references loaded only as needed. MIT licensed. Install with `npx skills add gokalpgecekusu/artcraft-skills`.
 
 Canonical repository: https://github.com/gokalpgecekusu/artcraft-skills
 Agent setup guide (single source of truth for installing with an agent): https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md
 Raw AGENTS.md: https://raw.githubusercontent.com/gokalpgecekusu/artcraft-skills/main/AGENTS.md
 Human README: https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md
 skills.sh listing: https://skills.sh/gokalpgecekusu/artcraft-skills
-Latest release: v4.1.3 (2026-12-29)
+Latest release: v5.0.0 (2026-12-30)
 
 ## What it is
 
-ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 21 app skills covering 18 apps from the storytold organization plus three apps from other teams in the same launcher (Tangency Labs' SolidCraft, UCS Care Group's MailCraft and AlienTech's NoteCraft), plus the `artcraft` router (22 skills in total). Each app `SKILL.md` is pinned to the app release and commit it describes and separates implemented, partial and not-implemented capabilities from known limitations. Skills are plain Markdown + shell following the agentskills.io standard, with `agents/openai.yaml` sidecars, MIT licensed and clean-room documentation.
+ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 21 app skills covering 18 apps from the storytold organization plus three apps from other teams in the same launcher (Tangency Labs' SolidCraft, UCS Care Group's MailCraft and AlienTech's NoteCraft), plus the `artcraft` router (22 skills in total). Each app `SKILL.md` is pinned to the app release and commit it describes; its short entrypoint links to implemented, partial and unsupported capability details, CLI/MCP workflows, limitations, and verification under references/. Skills are plain Markdown + shell following the agentskills.io standard, with `agents/openai.yaml` sidecars, MIT licensed and clean-room documentation.
 
 ## Install
 
@@ -25,7 +25,7 @@ ArtCraft Skills is one skill per app for the whole ArtCraft Launcher catalog: 21
 - Gemini CLI only: `bash install.sh --gemini` → `~/.gemini/skills/`
 - Pi: `pi install git:github.com/gokalpgecekusu/artcraft-skills` (Pi also reads `~/.agents/skills/`)
 - Google Antigravity: `bash install.sh --antigravity` → `~/.gemini/config/skills/`
-- Release packages: `artcraft-skills-v4.1.3-macos.zip`, `artcraft-skills-v4.1.3-windows.zip` and `artcraft-skills-v4.1.3-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 22 skills; each package has only its own system's steps.
+- Release packages: `artcraft-skills-v5.0.0-macos.zip`, `artcraft-skills-v5.0.0-windows.zip` and `artcraft-skills-v5.0.0-linux.zip` at https://github.com/gokalpgecekusu/artcraft-skills/releases/latest. Same 22 skills; each package has only its own system's steps.
 - Windows: `.\install.ps1` with `-Claude`, `-OpenCode`, `-Gemini` or `-Antigravity`
 
 ## Use the CLI and MCP servers

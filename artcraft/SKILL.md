@@ -11,16 +11,17 @@ description: >-
   deckcraft, gridcraft, pdfcraft, effectcraft, filmcraft, soundcraft, cadcraft, anicraft,
   craft-anything, texturecraft, materialcraft, solidcraft, notecraft, mailcraft, stencilcraft. Not a substitute
   for the app skill itself: load the matching SKILL.md before acting.
+  Supports skill workflows on macOS, Windows and Linux.
 ---
 
-Matches ArtCraft Skills 4.1.3 (router, 2026-12-29).
+Matches ArtCraft Skills 5.0.0 (router, 2026-12-30).
 
 # ArtCraft Skills
 
 **Start here.** This is the router for the [ArtCraft Skills](https://github.com/gokalpgecekusu/artcraft-skills)
 collection: 21 app skills plus this router for the open-source ArtCraft creative suite. This file
-only picks the right skill — the app's `SKILL.md` carries the commands, capabilities, limits and
-verification protocol. Load it before answering.
+only picks the right skill — the app's `SKILL.md` carries startup instructions and routes to task-specific
+commands, capabilities, limits and verification references. Load it before answering, then read only the references required for the task.
 
 - Every app follows the same route ladder: headless CLI (`<app>-cli`) → stdio MCP
   (`<app>-cli mcp`) → live control channel → GUI last. The app skill gives the exact args.
@@ -100,20 +101,7 @@ formats; do not describe an app from another app's skill.
 
 ## Install and update
 
-The full collection — this router plus 21 app skills — is MIT licensed and lives at
-<https://github.com/gokalpgecekusu/artcraft-skills>.
-
-```sh
-npx skills add gokalpgecekusu/artcraft-skills              # all 22 skills
-npx skills add gokalpgecekusu/artcraft-skills --skill artcraft   # just this router (then add app skills)
-```
-
-For per-agent install targets, the separate CLI downloads, the unified `craft-ai-mcp --stdio`
-gateway and control-channel authentication, read the repository's
-[`AGENTS.md`](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/AGENTS.md). The
-[`README.md`](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/README.md) is the human
-overview; [`llms.txt`](https://github.com/gokalpgecekusu/artcraft-skills/blob/main/llms.txt) is the
-short machine-readable summary.
+See [installation and updates](references/install-and-update.md) only when setting up or updating the suite.
 
 ## Working with an AI agent
 
